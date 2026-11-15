@@ -406,6 +406,16 @@ def test_calendar_file(client, db, tutor, student):
     assert session.starts_at.strftime("DTSTART:%Y%m%dT%H%M%SZ") in text
 
 
+def test_calendar_file_text_cant_add_lines(db, tutor, student):
+    """Phase 7 security pass: a typed line break can't start a new field."""
+    session = book(student, tutor, mode="online")
+    session.meeting_link = "https://meet.example.com/x\r\nATTENDEE:evil@example.com\rURL:x"
+    db.session.commit()
+    lines = booking.calendar_file(session, student).split("\r\n")
+    assert not any(line.startswith(("ATTENDEE", "URL")) for line in lines)
+    assert all("\r" not in line and "\n" not in line for line in lines)
+
+
 def test_booking_pages_flow(client, db, tutor, student):
     sign_in(client, email="sam@example.com")
     assert b"Book" in client.get("/my/tutors").data

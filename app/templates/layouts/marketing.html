@@ -6,8 +6,9 @@
       <a href="{{ url_for('public.index') }}" class="text-headline font-semibold text-text no-underline">{{ app_name }}</a>
       <span class="ml-auto"></span>
       {% if current_user.is_authenticated %}
-        {{ link_button("Open " ~ app_name, url_for('account.settings'), kind="primary") }}
+        {{ link_button("Open " ~ app_name, url_for('home.index'), kind="primary") }}
       {% else %}
+        {% if request.endpoint == 'public.index' %}<a href="#tutors" class="btn btn-plain hidden sm:inline-flex">For tutors</a>{% endif %}
         <a href="{{ url_for('auth.login') }}" class="btn btn-plain">Sign in</a>
         {{ link_button("Get started", url_for('auth.signup'), kind="primary") }}
       {% endif %}

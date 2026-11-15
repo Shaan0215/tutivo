@@ -271,6 +271,22 @@ def test_next_url_must_be_on_this_site(client, db):
     assert response.location.endswith("/account")
 
 
+@pytest.mark.parametrize(
+    "target",
+    ["//evil.example.com", "/\t/evil.example.com", "/\n/evil.example.com", "/\\evil", "/ /x"],
+)
+def test_tricky_next_urls_go_home(client, db, target):
+    """Phase 7 security pass: browsers drop tabs and newlines, so "/<tab>/x"
+    would have become "//x", another site."""
+    make_user(db, role="student")
+    response = client.post(
+        "/auth/login",
+        query_string={"next": target},
+        data={"email": "ana@example.com", "password": PASSWORD},
+    )
+    assert response.status_code == 302 and response.location.endswith("/home")
+
+
 def test_logout_needs_post(client, db):
     make_user(db)
     sign_in(client)

@@ -433,3 +433,75 @@ def test_admin_pages(page, live_server, live_app, path):
         path = f"/admin/reports/{live_app.config['BROWSER_REPORT_ID']}"
     page.goto(live_server + path)
     check(page)
+
+
+# --- Phase 7: the pages no other test visits -------------------------------------------------
+
+REMAINING_PAGES = [
+    ("avery@example.com", "/account"),
+    ("sam@example.com", "/account"),
+    ("avery@example.com", "/tutor/clients/{BROWSER_CONNECTION_ID}"),
+    ("avery@example.com", "/sessions/{BROWSER_SESSION_ID}/reschedule"),
+    ("sam@example.com", "/sessions/book/{BROWSER_TUTOR_ID}"),
+    ("pat@example.com", "/my/learners/{BROWSER_LEARNER_ID}"),
+    ("operator@example.com", "/admin/users/{BROWSER_STUDENT_ID}"),
+    ("leaving@example.com", "/account/deletion"),
+    (None, "{BROWSER_RESET_PATH}"),
+]
+
+
+@pytest.mark.parametrize("who, path", REMAINING_PAGES)
+def test_remaining_pages(page, live_app, live_server, who, path):
+    if who:
+        sign_in(page, live_server, email=who)
+    page.goto(live_server + path.format(**live_app.config))
+    assert page.locator("h1").count() == 1
+    check(page)
+
+
+# --- Phase 7: every main page at every width (DESIGN.md breakpoints) ------------------------------
+
+WIDTHS = [360, 390, 768, 1024, 1440]
+RESPONSIVE_PAGES = [
+    (None, "/"),
+    (None, "/auth/signup"),
+    (None, "/privacy"),
+    (None, "/t/avery-d"),
+    ("avery@example.com", "/home"),
+    ("avery@example.com", "/sessions"),
+    ("avery@example.com", "/sessions/calendar?view=week"),
+    ("avery@example.com", "/sessions/{BROWSER_SESSION_ID}"),
+    ("avery@example.com", "/tutor/open-times"),
+    ("avery@example.com", "/tutor/earnings"),
+    ("avery@example.com", "/messages/with/{BROWSER_STUDENT_ID}"),
+    ("sam@example.com", "/my/tutors"),
+    ("sam@example.com", "/sessions/book/{BROWSER_TUTOR_ID}"),
+    ("operator@example.com", "/admin/metrics"),
+]
+
+
+@pytest.mark.parametrize("width", WIDTHS)
+def test_no_sideways_scrolling_at_any_width(browser, live_app, live_server, width):
+    """Layout doesn't depend on the theme, so one theme is enough here; axe
+    runs in both themes in the tests above."""
+    tab = browser.new_context(viewport={"width": width, "height": 900}).new_page()
+    signed_in_as = "nobody"
+    for who, path in RESPONSIVE_PAGES:
+        if who and who != signed_in_as:
+            tab.context.clear_cookies()
+            sign_in(tab, live_server, email=who)
+            signed_in_as = who
+        elif not who and signed_in_as != "nobody":
+            tab.context.clear_cookies()
+            signed_in_as = "nobody"
+        tab.goto(live_server + path.format(**live_app.config))
+        tab.wait_for_load_state("networkidle")
+        wide = tab.evaluate(
+            """() => [...document.querySelectorAll('body *')]
+                .filter(e => e.getBoundingClientRect().right > window.innerWidth + 1
+                             && !e.closest('.overflow-x-auto, .table-scroll, [data-scroll-x]'))
+                .slice(0, 3).map(e => e.tagName + '.' + e.className)"""
+        )
+        overflow = tab.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+        assert not overflow, (width, path, wide)
+    tab.context.close()

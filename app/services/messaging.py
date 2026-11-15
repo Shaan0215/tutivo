@@ -135,15 +135,3 @@ def inbox(user: User) -> list[dict]:
         )
         rows.append({"conversation": conversation, "other": other, "last": last, "unread": unread})
     return rows
-
-
-def unread_total(user: User) -> int:
-    return db.session.scalar(
-        db.select(func.count(Message.id))
-        .join(Conversation, Conversation.id == Message.conversation_id)
-        .where(
-            (Conversation.user_a_id == user.id) | (Conversation.user_b_id == user.id),
-            Message.sender_id != user.id,
-            Message.read_at.is_(None),
-        )
-    )

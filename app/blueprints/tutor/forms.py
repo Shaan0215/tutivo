@@ -13,7 +13,7 @@ from wtforms import (
 from wtforms.validators import InputRequired, Length, NumberRange, Optional, Regexp
 from wtforms.widgets import CheckboxInput, ListWidget
 
-from app.forms import strip
+from app.forms import one_line, strip
 from app.models.availability import WEEKDAYS
 from app.utils.money import parse_money_to_cents
 from app.utils.timeutil import parse_time_input
@@ -22,21 +22,21 @@ MAX_RATE_CENTS = 100_000  # $1,000 an hour: anything above is almost surely a ty
 
 
 class SubjectsStepForm(FlaskForm):
-    subjects = FieldList(StringField("Subject", filters=[strip]), min_entries=1, max_entries=12)
+    subjects = FieldList(StringField("Subject", filters=[one_line]), min_entries=1, max_entries=12)
     levels = FieldList(
-        StringField("Level (optional)", filters=[strip]), min_entries=1, max_entries=12
+        StringField("Level (optional)", filters=[one_line]), min_entries=1, max_entries=12
     )
 
 
 class SubjectForm(FlaskForm):
     name = StringField(
         "Subject",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter a subject."), Length(max=80)],
     )
     level = StringField(
         "Level (optional)",
-        filters=[strip],
+        filters=[one_line],
         validators=[Optional(), Length(max=40)],
         description="For example Latin I, AP, or middle school.",
     )
@@ -47,19 +47,19 @@ class WhereForm(FlaskForm):
     offers_in_person = BooleanField("In person")
     city = StringField(
         "City",
-        filters=[strip],
+        filters=[one_line],
         validators=[Length(max=80)],
         render_kw={"autocomplete": "address-level2"},
     )
     region = StringField(
         "State",
-        filters=[strip],
+        filters=[one_line],
         validators=[Length(max=80)],
         render_kw={"autocomplete": "address-level1"},
     )
     zip = StringField(
         "ZIP code",
-        filters=[strip],
+        filters=[one_line],
         validators=[
             Optional(),
             Regexp(r"^\d{5}$", message="Enter a 5-digit ZIP code."),
@@ -69,7 +69,7 @@ class WhereForm(FlaskForm):
     )
     default_meeting_link = StringField(
         "Your meeting link (optional)",
-        filters=[strip],
+        filters=[one_line],
         validators=[
             Optional(),
             Length(max=500),
@@ -100,13 +100,13 @@ class PaymentForm(FlaskForm):
     )
     rate = StringField(
         "Hourly rate",
-        filters=[strip],
+        filters=[one_line],
         render_kw={"inputmode": "decimal"},
         description="For example 45 or 45.50. Clients see the full price before they book.",
     )
-    price_30 = StringField("30 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
-    price_45 = StringField("45 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
-    price_60 = StringField("60 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
+    price_30 = StringField("30 minutes", filters=[one_line], render_kw={"inputmode": "decimal"})
+    price_45 = StringField("45 minutes", filters=[one_line], render_kw={"inputmode": "decimal"})
+    price_60 = StringField("60 minutes", filters=[one_line], render_kw={"inputmode": "decimal"})
 
     def validate(self, extra_validators=None):
         ok = super().validate(extra_validators)
@@ -143,7 +143,7 @@ class PaymentForm(FlaskForm):
 class DetailsForm(FlaskForm):
     headline = StringField(
         "Headline",
-        filters=[strip],
+        filters=[one_line],
         validators=[Length(max=120)],
         description="One line, like “Latin tutor, Latin I to AP”.",
     )
@@ -203,14 +203,14 @@ class HoursForm(FlaskForm):
     )
     start = StringField(
         "From",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter a start time, like 4:00 PM.")],
         render_kw={"autocomplete": "off"},
         description="Like 4pm or 16:00.",
     )
     end = StringField(
         "To",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter an end time, like 6:00 PM.")],
         render_kw={"autocomplete": "off"},
     )
@@ -273,12 +273,14 @@ class BlockForm(FlaskForm):
 class PaymentMethodsForm(FlaskForm):
     """How connected clients can pay. Only connected clients ever see these."""
 
-    venmo = StringField("Venmo username", filters=[strip], description="Without the @.")
-    paypal = StringField("PayPal.me name", filters=[strip], description="From paypal.me/yourname.")
-    cashapp = StringField("Cash App $cashtag", filters=[strip], description="Without the $.")
-    zelle = StringField("Zelle email", filters=[strip], render_kw={"inputmode": "email"})
+    venmo = StringField("Venmo username", filters=[one_line], description="Without the @.")
+    paypal = StringField(
+        "PayPal.me name", filters=[one_line], description="From paypal.me/yourname."
+    )
+    cashapp = StringField("Cash App $cashtag", filters=[one_line], description="Without the $.")
+    zelle = StringField("Zelle email", filters=[one_line], render_kw={"inputmode": "email"})
     other = StringField(
         "Other ways to pay",
-        filters=[strip],
+        filters=[one_line],
         description="For example: cash or check at the session.",
     )

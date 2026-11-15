@@ -753,6 +753,27 @@
     @apply bg-surface-2;
   }
 
+  /* Landing page: text beside a real screenshot, alternating sides on wide screens. */
+  .landing-row {
+    @apply grid items-center gap-12 py-12 md:grid-cols-2 md:gap-16;
+  }
+
+  .landing-row:nth-of-type(even) > div {
+    @apply md:order-2;
+  }
+
+  .landing-text {
+    @apply max-w-[680px] py-12;
+  }
+
+  .shot {
+    @apply mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border border-border;
+  }
+
+  .shot img {
+    @apply block h-auto w-full;
+  }
+
   /* Reading text (legal pages). */
   .prose-reading {
     @apply max-w-[680px] text-body;
@@ -844,4 +865,28 @@
   button.list-row:active {
     transform: none !important;
   }
+}
+
+/* Landing screenshots follow the theme (system setting or the person's choice).
+   Outside the components layer on purpose, so these win over `.shot img`. */
+.shot-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .shot-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .shot-dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .shot-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .shot-dark {
+  display: block;
 }

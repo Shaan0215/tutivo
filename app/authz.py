@@ -6,7 +6,7 @@ Rule: if someone asks for a record that isn't theirs, they get the same 404
 
 from functools import wraps
 
-from flask import abort, flash, redirect, url_for
+from flask import abort
 from flask_login import current_user, login_required
 
 
@@ -24,20 +24,6 @@ def role_required(*roles: str):
         return wrapped
 
     return decorator
-
-
-def verified_required(view):
-    """Signed in with a verified email (messaging, autopay, invites)."""
-
-    @wraps(view)
-    @login_required
-    def wrapped(*args, **kwargs):
-        if current_user.email_verified_at is None:
-            flash("Confirm your email address first. We sent you a link.", "info")
-            return redirect(url_for("account.settings"))
-        return view(*args, **kwargs)
-
-    return wrapped
 
 
 def get_or_404(model, record_id: int, *, allowed) -> object:

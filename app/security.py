@@ -1,5 +1,7 @@
 """Security headers and the signed-in user check (TRUST_AND_SAFETY.md §2)."""
 
+from urllib.parse import urlsplit
+
 from flask import Flask, request
 from flask_login import current_user
 
@@ -70,7 +72,15 @@ def load_user(session_token: str):
 
 
 def is_safe_next_url(target: str | None) -> bool:
-    """Only redirect to pages on this site after sign-in."""
-    if not target or not target.startswith("/") or target.startswith("//"):
+    """Only redirect to pages on this site after sign-in.
+
+    Browsers drop tabs and newlines from web addresses, so "/<tab>/evil.com"
+    would become "//evil.com", another website. Anything with a space or a
+    control character is refused before the other checks.
+    """
+    if not target or any(ord(ch) <= 0x20 or ord(ch) == 0x7F for ch in target):
         return False
-    return "\\" not in target and request.host not in target
+    if not target.startswith("/") or target.startswith("//") or "\\" in target:
+        return False
+    parts = urlsplit(target)
+    return not parts.scheme and not parts.netloc and request.host not in target

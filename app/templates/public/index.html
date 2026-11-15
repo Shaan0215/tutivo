@@ -1,11 +1,66 @@
 {% extends "layouts/marketing.html" %}
 {% from "components/ui.html" import link_button %}
 {% block title %}{{ app_name }}: scheduling and payments for tutors{% endblock %}
+
+{# A real screen from demo data, in light or dark to match the page (DESIGN.md §6). #}
+{% macro shot(name, alt, eager=false) -%}
+  <figure class="shot">
+    <img src="{{ url_for('static', filename='img/landing/' ~ name ~ '-light.webp') }}" alt="{{ alt }}" width="390" height="780" class="shot-light"{% if not eager %} loading="lazy"{% endif %} decoding="async">
+    <img src="{{ url_for('static', filename='img/landing/' ~ name ~ '-dark.webp') }}" alt="{{ alt }}" width="390" height="780" class="shot-dark" loading="lazy" decoding="async">
+  </figure>
+{%- endmacro %}
+
 {% block content %}
-  <section class="max-w-[680px] py-12">
-    <h1 class="text-display font-semibold md:text-[56px] md:leading-[60px]">{{ app_name }}</h1>
-    <p class="mt-4 text-title-3 font-normal text-secondary">Sessions, scheduling, and payment tracking for tutors, students, and families.</p>
-    <p class="mt-4 text-callout text-secondary">This site is being built. Sign up opens soon.</p>
-    <div class="mt-8">{{ link_button("Get started", url_for('auth.signup'), kind="primary") }}</div>
+  <section class="landing-row pt-0 md:pt-12" aria-labelledby="hero-title">
+    <div>
+      <h1 id="hero-title" class="text-display font-semibold md:text-[56px] md:leading-[60px]">Scheduling and payments for independent tutors</h1>
+      <p class="mt-6 text-title-3 font-normal text-secondary">Share one link with your students. They book your open times, you see what's coming up, and everyone knows what's been paid.</p>
+      <div class="mt-8">{{ link_button("Get started", url_for('auth.signup'), kind="primary") }}</div>
+      <p class="mt-4 text-callout text-secondary">Free for tutors, students, and families.</p>
+    </div>
+    {{ shot("dashboard", "A tutor's home screen with a session request to confirm and the next session", eager=true) }}
+  </section>
+
+  <section id="tutors" class="landing-row" aria-labelledby="invite-title">
+    <div>
+      <h2 id="invite-title" class="text-title-1">Invite clients with one link</h2>
+      <p class="mt-4 text-body text-secondary">Text or email your link to a student or parent. When they sign up with it, they're connected to you right away, with nothing for you to approve.</p>
+    </div>
+    {{ shot("invite", "The Clients page with an invite link and a Copy link button") }}
+  </section>
+
+  <section class="landing-row" aria-labelledby="booking-title">
+    <div>
+      <h2 id="booking-title" class="text-title-1">Booking from your open times</h2>
+      <p class="mt-4 text-body text-secondary">Set your weekly hours once. Clients pick a time that's actually free, see the price first, and book in three taps.</p>
+    </div>
+    {{ shot("booking", "Open times grouped by day, with lengths of 30 to 90 minutes and the price") }}
+  </section>
+
+  <section class="landing-row" aria-labelledby="summary-title">
+    <div>
+      <h2 id="summary-title" class="text-title-1">Session summaries families can see</h2>
+      <p class="mt-4 text-body text-secondary">After a session, write a few lines about what you covered and what's next. Students and parents find them on their home screen.</p>
+    </div>
+    {{ shot("summary", "A student's home screen with their tutor, a Book button, and a recent session summary") }}
+  </section>
+
+  <section class="landing-row" aria-labelledby="pay-title">
+    <div>
+      <h2 id="pay-title" class="text-title-1">Know who has paid</h2>
+      <p class="mt-4 text-body text-secondary">Clients pay you the way you already accept, like Venmo, Zelle, or cash, with the amount filled in. You mark it received, and your earnings add up by month.</p>
+    </div>
+    {{ shot("earnings", "The Earnings page with money collected and still due") }}
+  </section>
+
+  <section class="landing-text" aria-labelledby="price-title">
+    <h2 id="price-title" class="text-title-1">What it costs</h2>
+    <p class="mt-4 text-body">Free for tutors, students, and families. {{ app_name }} takes no cut of what you charge. Card payments are coming later. When they arrive, the card processor's fee will be shown before anyone pays.</p>
+  </section>
+
+  <section class="landing-text" aria-labelledby="who-title">
+    <h2 id="who-title" class="text-title-1">Who builds this</h2>
+    <p class="mt-4 text-body">{{ app_name }} is run by {{ operator_name }} and built by a high school student developer, working with AI coding tools. It's a small, free project, not a company. It doesn't check tutors' backgrounds, so you decide who you work with. <a href="{{ url_for('public.about') }}">More about {{ app_name }}</a></p>
+    <p class="mt-6 text-footnote text-secondary">Screenshots show demo data.</p>
   </section>
 {% endblock %}

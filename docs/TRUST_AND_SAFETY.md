@@ -111,7 +111,7 @@ The only services that touch user data are listed here and in the Privacy Policy
 
 - [x] Fonts: system fonts only, nothing bundled. SF Pro is referenced by name, never shipped (Apple's license forbids it).
 - [x] Icons: custom SVGs, or a permissively licensed set with the license kept in `static/icons/LICENSE`. No SF Symbols.
-- [ ] Images: only screenshots of Tutivo itself. No stock or AI-generated images.
+- [x] Images: only screenshots of Tutivo itself. No stock or AI-generated images. *(Phase 7: the landing page's screenshots come from demo data via `scripts/landing_shots.py`.)*
 - [ ] Python and JS dependencies: run `pip-licenses` and confirm every license is permissive (MIT, BSD, Apache 2.0, or similar). Record the result in `docs/THIRD_PARTY_LICENSES.md`.
 
 ---
@@ -240,7 +240,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 
 ## 9. Accessibility (WCAG 2.2 AA)
 
-- [ ] All color pairs pass contrast (DESIGN.md §2.3), verified automatically.
+- [x] All color pairs pass contrast (DESIGN.md §2.3), verified automatically. *(axe checks contrast on every page in light and dark.)*
 - [ ] Status and meaning are never shown by color alone.
 - [ ] Every image has alt text (`alt=""` for decorative images). Icon-only buttons have `aria-label`. Decorative icons have `aria-hidden="true"`.
 - [ ] Full keyboard support: logical tab order, a visible focus ring on everything, a "Skip to content" link, Escape closes dialogs, and arrow keys work in segmented controls, the calendar, and menus.
@@ -251,7 +251,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 - [x] `prefers-reduced-motion` and `prefers-reduced-transparency` are respected.
 - [x] Unique, descriptive `<title>` on every page. `<html lang="en">`.
 - [ ] No time limits on forms. Toasts don't hold essential information that disappears.
-- [ ] CI runs axe-core on every page with zero violations allowed. A manual VoiceOver and keyboard pass happens in Phase 7.
+- [ ] CI runs axe-core on every page with zero violations allowed. A manual VoiceOver and keyboard pass happens in Phase 7. *(Phase 7: CI now runs axe on every page, and an automated keyboard-only booking test. Still open: the VoiceOver run by a person.)*
 
 ---
 

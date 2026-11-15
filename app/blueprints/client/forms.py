@@ -2,14 +2,14 @@ from flask_wtf import FlaskForm
 from wtforms import SelectField, StringField, TextAreaField
 from wtforms.validators import InputRequired, Length
 
-from app.forms import strip
+from app.forms import one_line, strip
 from app.models.people import GRADE_LEVELS
 
 
 class LearnerForm(FlaskForm):
     first_name = StringField(
         "First name",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter their first name."), Length(max=50)],
         render_kw={"autocomplete": "off"},
     )
