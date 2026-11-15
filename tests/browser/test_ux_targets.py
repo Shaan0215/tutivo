@@ -51,7 +51,7 @@ def test_invite_link_to_booking_screen(browser, live_app, live_server):
     """Target: under 60 seconds. Taps from opening the link to the booking screen."""
     from app.services.email import outbox
 
-    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    page = browser.new_context(viewport={"width": 390, "height": 844}, motion=True).new_page()
     taps = Taps(page)
     page.goto(live_server + live_app.config["BROWSER_INVITE_PATH"])
     taps.click("text=Sign up to connect")
@@ -80,7 +80,7 @@ def test_invite_link_to_booking_screen(browser, live_app, live_server):
 
 def test_book_from_home_in_three_taps(browser, live_server):
     """Target: 4 taps or fewer from the home screen."""
-    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    page = browser.new_context(viewport={"width": 390, "height": 844}, motion=True).new_page()
     sign_in(page, live_server, email="sam@example.com")
     taps = Taps(page)
     page.goto(f"{live_server}/home")
@@ -95,7 +95,7 @@ def test_book_from_home_in_three_taps(browser, live_server):
 def test_tutor_sets_a_normal_week_in_one_tap(browser, live_app, live_server):
     """Target: under 2 minutes. A quick start is one tap."""
     _new_user(live_app, "fresh.tutor@example.com", "tutor", 30)
-    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    page = browser.new_context(viewport={"width": 390, "height": 844}, motion=True).new_page()
     sign_in(page, live_server, email="fresh.tutor@example.com")
     page.goto(f"{live_server}/tutor/open-times")
     taps = Taps(page)
@@ -135,7 +135,7 @@ def test_tutor_confirms_and_completes_in_one_tap_each(browser, live_app, live_se
         )
         db.session.commit()
 
-    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    page = browser.new_context(viewport={"width": 390, "height": 844}, motion=True).new_page()
     sign_in(page, live_server)
     page.goto(f"{live_server}/home")
     confirms = page.locator("button:has-text('Confirm')").count()
@@ -178,7 +178,7 @@ def _tab_to(page, selector, text="", limit=80):
 
 
 def test_book_a_session_with_only_the_keyboard(browser, live_server):
-    page = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
+    page = browser.new_context(viewport={"width": 1440, "height": 900}, motion=True).new_page()
     page.goto(f"{live_server}/auth/login")
     _tab_to(page, "#email")
     page.keyboard.type("sam@example.com")

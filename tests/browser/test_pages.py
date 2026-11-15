@@ -3,6 +3,7 @@
 from datetime import date
 
 import pytest
+from playwright.sync_api import expect
 
 from tests.browser.conftest import run_axe, sign_in
 
@@ -78,7 +79,10 @@ def test_theme_choice_applies_and_persists(page, live_server):
     assert page.evaluate("document.documentElement.dataset.theme") == "dark"
     page.click("label[for='theme-system']")
     page.wait_for_load_state("networkidle")
-    assert page.evaluate("document.documentElement.dataset.theme") is None
+    assert page.evaluate("document.documentElement.dataset.theme") == "system"
+    page.click("label[for='theme-light']")
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
 
 
 def test_dialog_opens_and_escape_closes(page, live_server):
@@ -87,7 +91,8 @@ def test_dialog_opens_and_escape_closes(page, live_server):
     trigger.click()
     assert page.locator("#demo-dialog").is_visible()
     page.keyboard.press("Escape")
-    assert not page.locator("#demo-dialog").is_visible()
+    # Closing animates (one frame with reduced motion), so wait for it.
+    expect(page.locator("#demo-dialog")).to_be_hidden(timeout=2000)
     assert page.evaluate("document.activeElement.dataset.dialogOpen") == "demo-dialog"
 
 
