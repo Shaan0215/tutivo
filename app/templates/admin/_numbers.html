@@ -1,0 +1,13 @@
+{% from "components/ui.html" import stat %}
+{% macro numbers_grid(n) -%}
+<div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+  {{ stat("Tutors", n.tutors, n.tutors_set_up ~ " finished setup") }}
+  {{ stat("Students", n.students) }}
+  {{ stat("Parents", n.parents) }}
+  {{ stat("Active connections", n.active_connections) }}
+  {{ stat("Sessions booked", n.sessions_booked) }}
+  {{ stat("Sessions completed", n.sessions_completed, n.sessions_this_week ~ " this week") }}
+  {{ stat("Hours tutored", n.hours_completed) }}
+  {{ stat("Weekly active people", n.weekly_active_users, ("4-week retention: " ~ n.four_week_retention_percent ~ "%") if n.four_week_retention_percent is not none else "Retention appears after 4 weeks") }}
+</div>
+{%- endmacro %}

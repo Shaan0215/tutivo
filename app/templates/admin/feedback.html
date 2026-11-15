@@ -1,0 +1,16 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card %}
+{% block title %}Feedback · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Feedback{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-4">
+    {% for f in entries %}
+      <div class="card">
+        <p class="text-footnote text-secondary">{{ f.created_at|day_label_local }} · {{ f.page or "unknown page" }} · {{ "account #" ~ f.user_id if f.user_id else "signed out" }}</p>
+        <p class="mt-2 whitespace-pre-line text-callout">{{ f.body }}</p>
+      </div>
+    {% else %}
+      {% call card() %}<p class="text-callout text-secondary">No feedback yet.</p>{% endcall %}
+    {% endfor %}
+  </div>
+{% endblock %}

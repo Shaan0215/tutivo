@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card, status %}
+{% from "components/icons.html" import icon %}
+{% block title %}Reports · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    <nav aria-label="Report status" class="segmented segmented-links self-start" data-count="3">
+      <span class="segmented-thumb seg-{{ ['open', 'actioned', 'dismissed'].index(current_status) }}" aria-hidden="true"></span>
+      {% for key, label in [('open', 'Open'), ('actioned', 'Actioned'), ('dismissed', 'Dismissed')] %}
+        <a href="{{ url_for('admin.reports', status=key) }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if key == current_status %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if reports %}
+      <div class="list-group" role="list">
+        {% for r in reports %}
+          {% if can_open(r) %}
+            <a href="{{ url_for('admin.report', report_id=r.id) }}" class="list-row" role="listitem">
+          {% else %}
+            <div class="list-row" role="listitem">
+          {% endif %}
+            <span class="flex min-w-0 flex-col gap-1">
+              <span class="list-row-title">#{{ r.id }} · {{ categories.get(r.category, r.category) }}</span>
+              <span class="list-row-subtitle">A {{ r.target_type }} · {{ r.created_at|day_label_local }}</span>
+              {% if r.escalated %}{{ status("Urgent: operator only", "red") }}{% endif %}
+            </span>
+            {% if can_open(r) %}<span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>{% else %}<span class="ml-auto text-footnote text-secondary">Sent to the operator</span>{% endif %}
+          {% if can_open(r) %}</a>{% else %}</div>{% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      {% call card() %}<p class="text-callout text-secondary">No {{ current_status }} reports.</p>{% endcall %}
+    {% endif %}
+  </div>
+{% endblock %}
