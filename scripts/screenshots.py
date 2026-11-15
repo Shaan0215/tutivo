@@ -1,9 +1,11 @@
 """Screenshot pages at phone and desktop widths, in light and dark.
 
-    .venv/bin/python scripts/screenshots.py OUTPUT_FOLDER [path ...]
+    .venv/bin/python scripts/screenshots.py OUTPUT_FOLDER [--as student] [path ...]
 
-Starts its own copy of the app with a throwaway database and a demo tutor, so
-nothing real is touched. With no paths, it takes the main pages.
+Starts its own copy of the app with a throwaway database, a demo tutor with
+open times, and a demo student connected to them, so nothing real is touched.
+Signs in as the tutor unless --as student is given. With no paths, it takes
+the main pages. "{tutor}" in a path is replaced with the tutor's id.
 """
 
 import os
@@ -47,10 +49,36 @@ def start_server():
         )
         user.set_password(PASSWORD)
         db.session.add(user)
+        student = User(
+            email="sam@example.com",
+            role="student",
+            first_name="Sam",
+            last_name="Demo",
+            timezone="America/New_York",
+            birth_month=1,
+            birth_year=date.today().year - 16,
+            email_verified_at=utcnow(),
+        )
+        student.set_password(PASSWORD)
+        db.session.add(student)
         db.session.commit()
+
+        from app.services import availability, connections
+        from app.services import tutors as tutor_service
+
+        profile = tutor_service.get_or_create_profile(user)
+        tutor_service.add_subject(profile, "Latin", "AP")
+        profile.payment_mode, profile.rate_cents = "manual", 4500
+        profile.cancellation_policy_text = "Please cancel a day ahead."
+        profile.setup_completed_at = utcnow()
+        for weekday in range(7):
+            availability.add_rule(user.id, weekday, 15 * 60 + 30, 19 * 60)
+        db.session.commit()
+        connections.connect_via_invite(connections.link_invite(user), student)
+        app.config["SCREENSHOT_TUTOR_ID"] = user.id
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    return f"http://127.0.0.1:{server.server_port}"
+    return f"http://127.0.0.1:{server.server_port}", app
 
 
 def main() -> int:
@@ -61,8 +89,13 @@ def main() -> int:
         return 1
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    paths = sys.argv[2:] or DEFAULT_PATHS
-    base = start_server()
+    args = sys.argv[2:]
+    email = "avery@example.com"
+    if args[:2] == ["--as", "student"]:
+        email, args = "sam@example.com", args[2:]
+    paths = args or DEFAULT_PATHS
+    base, app = start_server()
+    paths = [p.replace("{tutor}", str(app.config["SCREENSHOT_TUTOR_ID"])) for p in paths]
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -73,10 +106,10 @@ def main() -> int:
                 )
                 page = context.new_page()
                 page.goto(f"{base}/auth/login")
-                page.fill("#email", "avery@example.com")
+                page.fill("#email", email)
                 page.fill("#password", PASSWORD)
                 page.click("button:has-text('Sign in')")
-                page.wait_for_url("**/tutor/**")
+                page.wait_for_load_state("networkidle")
                 for path in paths:
                     page.goto(base + path)
                     page.wait_for_load_state("networkidle")

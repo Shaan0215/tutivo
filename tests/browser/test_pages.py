@@ -182,3 +182,43 @@ def test_custom_week_is_quick(browser, live_server):
     check_page = page  # the page with hours listed also passes the checks
     check_page.problems = []
     assert run_axe(check_page) == []
+
+
+def test_booking_end_to_end(browser, live_server):
+    """PLAN.md 4d done-when: the booking flow passes a browser test (3 taps)."""
+    student = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    student.problems = []
+    sign_in(student, live_server, email="sam@example.com")
+    student.goto(f"{live_server}/my/tutors")
+    student.click("a[aria-label^='Book a session']")  # tap 1
+    student.wait_for_url("**/sessions/book/**")
+    assert run_axe(student) == []
+    student.locator("section a.btn").first.click()  # tap 2: a time
+    student.wait_for_url("**/review**")
+    assert run_axe(student) == []
+    # (Prices are tested in tests/test_booking.py; an earlier browser test puts
+    # this shared demo tutor in free mode.)
+    student.click("button:has-text('Request session')")  # tap 3
+    student.wait_for_url("**/sessions/*")
+    assert "Pending" in student.content()
+    assert run_axe(student) == []
+    session_url = student.url
+
+    tutor = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
+    sign_in(tutor, live_server)
+    tutor.goto(session_url)
+    tutor.click("button:has-text('Confirm')")
+    tutor.wait_for_load_state("networkidle")
+    assert "Confirmed" in tutor.content()
+    assert run_axe(tutor) == []
+
+    student.goto(f"{live_server}/sessions")
+    assert "Confirmed" in student.content()
+    assert run_axe(student) == []
+
+
+@pytest.mark.parametrize("who", ["avery@example.com", "sam@example.com"])
+def test_sessions_list_page(page, live_server, who):
+    sign_in(page, live_server, email=who)
+    page.goto(f"{live_server}/sessions")
+    check(page)
