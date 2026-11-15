@@ -19,6 +19,7 @@ class NavItem:
 
 
 NAV_ITEMS = [
+    NavItem("Sessions", "calendar", "sessions.index", roles=("tutor", "student", "parent")),
     NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
     NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",)),
     NavItem("Profile", "person", "tutor.profile", roles=("tutor",)),
@@ -43,6 +44,7 @@ def is_current(item: NavItem) -> bool:
         "tutor.open_times": ("tutor.open_times",),
         "client.tutors": ("client.tutors", "client.request"),
         "client.learners": ("client.learners", "client.edit_learner"),
+        "sessions.index": ("sessions.",),
     }
     return any(endpoint.startswith(prefix) for prefix in groups.get(item.endpoint, ())) or (
         endpoint == item.endpoint

@@ -56,3 +56,21 @@ Hallway test: *not yet run.* (Owner task: a student goes from the invite link to
 Shortest path for a normal week: **1 tap** (a quick start). A custom week (Mon to Thu, 4 to 7 PM) takes 4 day taps, 2 times typed, and 1 tap: **5 taps plus 2 times**.
 
 Hallway test: *not yet run.*
+
+### 4d: Book a session (target: 4 taps or fewer from home)
+
+Home for students and parents is **Your tutors** (the dashboard arrives in 4e).
+
+1. Tap **Book** next to the tutor. The tutor's open times for the next two weeks appear, grouped by day. The length (30, 45, 60, or 90 minutes) starts at whatever was used last time, or 60. Times already taken, too soon, or on days off never appear (DESIGN.md §11.1 rule 5).
+2. Tap a time. The review screen shows everything prefilled from last time: subject, length, learner (for parents), online or in person, plus the **full price** and the tutor's cancellation policy. "Topics to cover" is optional.
+3. Tap **Request session**, or **Book session** if the tutor has auto-confirm on.
+
+Taps: **3** (Book, a time, Request). Changing the length or subject adds one tap each.
+
+**Tutor confirms:** the request email links straight to the session page, where **Confirm** is the main button: 1 tap. (The dashboard's one-tap confirm comes in 4e.)
+
+**After the session:** the tutor's session page shows **Mark completed** as the main button: 1 tap. Then an optional summary.
+
+**Reschedule:** on the session page, tap **Propose a new time**, then a time. The other person taps **Accept** or **Decline**.
+
+Hallway test: *not yet run.* (Owner task: a student books a session on their phone with no help.)

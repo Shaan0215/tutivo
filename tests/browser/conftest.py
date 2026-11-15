@@ -74,12 +74,17 @@ def live_app(tmp_path_factory):
             person.set_password(PASSWORD)
             db.session.add(person)
         db.session.commit()
-        from app.services import connections
+        from app.services import availability, connections
         from app.services import tutors as tutor_service
 
         profile = tutor_service.get_or_create_profile(user)
         tutor_service.add_subject(profile, "Latin", "AP")
+        profile.payment_mode, profile.rate_cents = "manual", 4500
+        for weekday in (4, 5, 6):  # Fri to Sun, all day, so there are always open times
+            availability.add_rule(user.id, weekday, 0, 1440)
         db.session.commit()
+        student = db.session.scalar(db.select(User).filter_by(email="sam@example.com"))
+        connections.connect_via_invite(connections.link_invite(user), student)
         app.config["BROWSER_INVITE_PATH"] = f"/i/{connections.link_invite(user).token}"
         app.config["BROWSER_TUTOR_ID"] = user.id
     return app

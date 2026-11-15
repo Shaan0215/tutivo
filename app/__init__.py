@@ -88,6 +88,24 @@ def _register_filters(app: Flask) -> None:
     app.add_template_filter(format_date, "day_label")
     app.add_template_filter(format_time, "clock")
 
+    @app.template_filter("day_label_local")
+    def day_label_local(moment):
+        return format_date(utc_to_local(moment, viewer_tz()))
+
+    @app.template_filter("clock_local")
+    def clock_local(moment):
+        return format_time(utc_to_local(moment, viewer_tz()))
+
+    @app.template_filter("when")
+    def when(session):
+        """Tue, Nov 18 · 4:00 to 5:00 PM, with the zone if the two people differ."""
+        from app.utils.timeutil import format_session_time
+
+        other = session.other_party(current_user.id) if current_user.is_authenticated else None
+        return format_session_time(
+            session.starts_at, session.ends_at, viewer_tz(), other.timezone if other else None
+        )
+
 
 def _photo_url(user) -> str | None:
     from flask import url_for

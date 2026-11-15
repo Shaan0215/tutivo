@@ -1,0 +1,42 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card, empty_state, link_button %}
+{% from "components/session_status.html" import session_status %}
+{% from "components/icons.html" import icon %}
+{% block title %}Sessions · {{ app_name }}{% endblock %}
+{% block page_title %}Sessions{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <nav aria-label="Which sessions" class="segmented segmented-links self-start" data-count="2">
+      <span class="segmented-thumb seg-{{ 1 if view == 'past' else 0 }}" aria-hidden="true"></span>
+      <a href="{{ url_for('sessions.index') }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if view == 'upcoming' %} aria-current="page"{% endif %}>Upcoming</a>
+      <a href="{{ url_for('sessions.index', view='past') }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if view == 'past' %} aria-current="page"{% endif %}>Past</a>
+    </nav>
+    {% if sessions %}
+      <div class="list-group" role="list">
+        {% for s in sessions %}
+          {% set other = s.other_party(current_user.id) %}
+          <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="list-row" role="listitem">
+            <span class="flex min-w-0 flex-col gap-1">
+              <span class="list-row-title truncate">{{ s.subject }} with {{ other.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
+              <span class="list-row-subtitle tabular-nums">{{ s|when }}</span>
+              {{ session_status(s, now) }}
+            </span>
+            <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% call card() %}
+        {% if view == 'upcoming' %}
+          {% if current_user.role == 'tutor' %}
+            {{ empty_state("Upcoming sessions appear here once clients book your open times.", "Set your open times", url_for('tutor.open_times')) }}
+          {% else %}
+            {{ empty_state("Upcoming sessions appear here. Book one from your tutors.", "Go to your tutors", url_for('client.tutors')) }}
+          {% endif %}
+        {% else %}
+          <p class="text-callout text-secondary">Past and cancelled sessions appear here.</p>
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+  </div>
+{% endblock %}

@@ -67,6 +67,16 @@ class WhereForm(FlaskForm):
         render_kw={"autocomplete": "postal-code", "inputmode": "numeric"},
         description="Used to find you in search. It's never shown.",
     )
+    default_meeting_link = StringField(
+        "Your meeting link (optional)",
+        filters=[strip],
+        validators=[
+            Optional(),
+            Length(max=500),
+            Regexp(r"^https://\S+$", message="Paste the full link, starting with https://"),
+        ],
+        description="Your Zoom, Meet, or Teams link. Added to online sessions for you.",
+    )
 
     def validate(self, extra_validators=None):
         ok = super().validate(extra_validators)

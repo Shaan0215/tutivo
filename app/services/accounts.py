@@ -100,6 +100,10 @@ def mark_verified(user: User) -> None:
         user.email_verified_at = utcnow()
         track("email.verified", user_id=user.id)
         db.session.commit()
+        # Booking requests made before confirming now go to the tutor (PLAN.md §6, Phase 2).
+        from app.services.booking import release_held_requests
+
+        release_held_requests(user)
 
 
 def send_password_reset(email: str) -> None:

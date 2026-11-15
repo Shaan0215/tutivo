@@ -12,7 +12,7 @@ A real provider (Resend or Postmark) is added in Phase 5.
 import sys
 from dataclasses import dataclass
 
-from flask import current_app
+from flask import current_app, has_request_context, url_for
 
 
 @dataclass(frozen=True)
@@ -51,3 +51,11 @@ def _print_to_console(message: Email) -> None:
         f"{message.text}\n{line}\n"
     )
     sys.stdout.flush()
+
+
+def external_url(endpoint: str, **values) -> str:
+    """A full link for emails. Works inside a web request and in scheduled jobs."""
+    if has_request_context():
+        return url_for(endpoint, _external=True, **values)
+    with current_app.test_request_context(base_url=current_app.config["BASE_URL"]):
+        return url_for(endpoint, _external=True, **values)

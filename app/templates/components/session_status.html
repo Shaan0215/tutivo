@@ -1,0 +1,13 @@
+{# Session status as a dot plus words (DESIGN.md §2.2). #}
+{% from "components/ui.html" import status %}
+{% macro session_status(s, now) -%}
+  {%- if s.status == "requested" -%}{{ status("Pending", "orange") }}
+  {%- elif s.status == "confirmed" and s.starts_at <= now < s.ends_at -%}{{ status("Live now", "red") }}
+  {%- elif s.status == "confirmed" and s.ends_at <= now -%}{{ status("Ended. Mark it completed.", "orange") }}
+  {%- elif s.status == "confirmed" -%}{{ status("Confirmed", "green") }}
+  {%- elif s.status == "completed" -%}{{ status("Completed") }}
+  {%- elif s.status == "declined" -%}{{ status("Declined") }}
+  {%- elif s.status == "no_show" -%}{{ status("No-show") }}
+  {%- else -%}{{ status("Late cancellation" if s.is_late_cancel else "Cancelled") }}
+  {%- endif -%}
+{%- endmacro %}
