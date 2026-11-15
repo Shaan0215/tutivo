@@ -40,7 +40,7 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 **Accounts and sessions**
 - [x] Passwords are hashed with werkzeug's default (scrypt) or argon2. They're never logged and never emailed.
 - [x] Minimum password length is 10, with no forced complexity rules. Passwords up to 128 characters are allowed, and pasting is allowed.
-- [ ] Email verification is required before booking, messaging, or sending invites.
+- [x] Email verification is required before booking, messaging, or sending invites.
 - [x] Login rate limit (per IP and per account), with a short lockout after repeated failures and a generic "Email or password is incorrect" message.
 - [x] Password reset tokens are single-use, expire after 30 minutes, and are invalidated by a password change. The response is the same whether or not the email exists.
 - [x] Changing the password or email requires the current password, notifies the old email, and signs out other sessions.
@@ -55,7 +55,7 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 - [x] Jinja autoescaping stays on. `|safe` is never used on user content. JS inserts user text with `textContent` only.
 - [x] Server-side length limits on every text field (for example bio 1,000, message 4,000, summary 4,000).
 - [x] `MAX_CONTENT_LENGTH` is set on the app.
-- [ ] Rate limits on signup, password reset, invites (for example 50 a day per tutor), messages (for example 30 a minute), and reports.
+- [x] Rate limits on signup, password reset, invites (for example 50 a day per tutor), messages (for example 30 a minute), and reports.
 - [ ] Invite, calendar feed, and unsubscribe tokens are random (`secrets.token_urlsafe(32)`), stored hashed where possible, and revocable.
 
 **Headers and configuration**
@@ -125,7 +125,7 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 - [x] Tutors aged 13 to 17 never appear in public search. They are found through invite links and program rosters.
 - [x] Students aged 13 to 17 searching for adult tutors: allowed by default (PLAN.md decision D11). When such a student sends a request to an adult they found in search, show the safety tips first.
 - [ ] A parent linked as a payer sees that student's sessions and charges, never their messages.
-- [ ] Report and block are one tap away in every conversation and on every session.
+- [x] Report and block are one tap away in every conversation and on every session.
 - [x] Contact between an adult and a 13 to 17 year old only exists after an invite link or accepted request, and stays inside the app.
 - [ ] Saving a card for autopay requires a payer aged 18 or older (PLAN.md §2).
 - [ ] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
@@ -220,9 +220,9 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 
 ## 8. Safety and moderation
 
-- [ ] Messaging only exists between connected users. Connecting requires an invite or an accepted request.
-- [ ] Block: the blocked person can't message, request, or book. The connection ends quietly (the blocked person sees "unavailable", not "you were blocked").
-- [ ] Report: on any profile, message, or session, with a reason category plus an optional note. A confirmation tells the reporter what happens next.
+- [x] Messaging only exists between connected users. Connecting requires an invite or an accepted request.
+- [x] Block: the blocked person can't message, request, or book. The connection ends quietly (the blocked person sees "unavailable", not "you were blocked").
+- [x] Report: on any profile, message, or session, with a reason category plus an optional note. A confirmation tells the reporter what happens next.
 - [ ] Admin reports queue: shows the reported item and enough context to decide. Admin access to message contents is limited to reported conversations and is logged in `audit_log`.
 - [ ] Admin actions: dismiss, warn (by email), deactivate the account, or delete the content.
 - [ ] **Escalation:** the owner is a minor. Any report involving an adult and a user under 18, anything sexual, threats, or self-harm goes straight to the operator (the owner's parent), who handles it. The report form sends these categories to the operator's email, and the owner doesn't review that content alone. `docs/OPERATIONS.md` says when to contact the police or the NCMEC CyberTipline, and the report confirmation tells users to call 911 in an emergency.

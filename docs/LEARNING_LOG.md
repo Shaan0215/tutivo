@@ -92,3 +92,12 @@ The key ideas from each phase, written so the owner can explain the project with
 - **A calendar without inline styles.** The security policy blocks `style="..."`, so the week grid places each session with CSS classes generated once into `calendar.css`. The grid has one row per 15 minutes, so a 4:30 to 5:30 PM session is "start at row X, span 4 rows". On phones the week shows as a list by day, because seven columns don't fit at 390px.
 - **Jinja macros and context.** A macro imported from another template can't see `current_user` or `csrf_token()` unless the import says `with context`. A test caught this right away.
 - **What the accessibility checks caught.** The week grid claimed to be a data table without the parts a table needs, days from the next month were too faint, and the month cells' screen-reader labels didn't match their visible text. All three are fixed.
+
+## Phase 4f: Messages
+
+- **Polling by id, not time.** The page asks "anything after message #41?" every 3 seconds, and only while the tab is visible. The original app asked "anything since 4:03:12?", which skips messages sent in the same second. A test sends eight messages in a burst and checks that none are missed, in two real browsers.
+- **Text is never treated as code.** The server escapes message text, and the browser inserts new messages with `textContent`, never as HTML, so a message like `<script>` shows up as plain text.
+- **Who can message whom.** Only connected people, the sender must have confirmed their email, and blocks work both ways. The answer is always "This conversation is unavailable", so a blocked person can't tell they were blocked.
+- **Block.** It ends the connection quietly and stops messages, requests, invites, booking, and search results between the two people. It can be undone in Settings.
+- **Report.** Available on any message, session, or profile, with a reason. Serious reasons (sexual content, threats, self-harm, an adult acting inappropriately with a minor), and any report between an adult and a teen, are emailed straight to the operator (the owner's parent) with ids only, never the content. The admin queue comes in Phase 6.
+- **Accessibility caught a design color.** The primary button's hover blue was 4.3:1 against white text, just under the 4.5:1 rule. It's now slightly darker, and DESIGN.md records why.

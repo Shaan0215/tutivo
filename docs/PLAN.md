@@ -494,10 +494,10 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** a tutor can confirm a request in one tap from the dashboard.
 
 **4f: Messages**
-- [ ] Models: conversations, messages.
-- [ ] Conversation list with unread counts. Thread view. Send.
-- [ ] Polling by message id, only while visible. Read tracking.
-- [ ] Length limit, rate limit, report a message, block.
+- [x] Models: conversations, messages.
+- [x] Conversation list with unread counts. Thread view. Send.
+- [x] Polling by message id, only while visible. Read tracking.
+- [x] Length limit, rate limit, report a message, block.
 
 **Done when:** two browsers exchange messages without a refresh and none are skipped (test sends several in the same second).
 
