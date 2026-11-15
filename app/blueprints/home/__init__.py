@@ -19,12 +19,15 @@ def index():
         profile = tutor_service.get_or_create_profile(current_user._get_current_object())
         if profile.setup_completed_at is None:
             return redirect(url_for("tutor.setup"))
-        invite = connections.link_invite(current_user)
+        invite_url = None
+        if current_user.is_verified:  # TRUST_AND_SAFETY.md §2
+            invite = connections.link_invite(current_user)
+            invite_url = url_for("public.invite", token=invite.token, _external=True)
         return render_template(
             "home/tutor.html",
             home=home_service.build(current_user),
             checklist=tutor_service.checklist(profile),
-            invite_url=url_for("public.invite", token=invite.token, _external=True),
+            invite_url=invite_url,
             button_form=ButtonForm(formdata=None),
             now=utcnow(),
         )

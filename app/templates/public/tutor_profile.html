@@ -64,6 +64,6 @@
       {% endcall %}
     {% endif %}
 
-    <p class="text-footnote text-secondary">{{ app_name }} doesn't check or vet tutors. Tutors are independent.</p>
+    <p class="text-footnote text-secondary">{{ app_name }} doesn't check or vet tutors. Tutors are independent.{% if current_user.is_authenticated and current_user.id != tutor.id %} <a href="{{ url_for('account.report', target_type='user', target_id=tutor.id) }}" class="text-secondary">Report this profile</a>{% endif %}</p>
   </article>
 {% endblock %}

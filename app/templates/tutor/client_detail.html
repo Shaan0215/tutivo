@@ -11,6 +11,7 @@
         <p class="text-headline">{{ client.display_name }}</p>
         <p class="text-footnote text-secondary">{{ client.role|capitalize }} · Connected through {{ 'your invite link' if connection.source == 'invite' else 'a request' }}</p>
       </div>
+      <a href="{{ url_for('messages.thread', user_id=client.id) }}" class="btn btn-secondary ml-auto">Message</a>
     </div>
 
     {% if learners %}

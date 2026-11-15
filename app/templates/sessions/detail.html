@@ -15,6 +15,7 @@
           <p class="text-headline">{{ other.display_name }}{% if s.learner %} <span class="font-normal text-secondary">· for {{ s.learner.first_name }} ({{ s.learner.grade_level }})</span>{% endif %}</p>
           <p class="text-callout tabular-nums">{{ s|when }}</p>
         </div>
+        <a href="{{ url_for('messages.thread', user_id=other.id) }}" class="btn btn-secondary ml-auto shrink-0">Message</a>
       </div>
       <div>{{ session_status(s, now) }}</div>
       <p class="text-callout text-secondary">
@@ -99,6 +100,19 @@
         {% endif %}
       {% endcall %}
     {% endif %}
+
+    <div class="flex flex-wrap items-center gap-3 text-footnote">
+      <a href="{{ url_for('account.report', target_type='session', target_id=s.id) }}" class="text-secondary">Report a problem with this session</a>
+      <button type="button" class="btn btn-plain text-footnote" data-dialog-open="block-person">Block {{ other.first_name }}</button>
+    </div>
+    {% call dialog("block-person", "Block " ~ other.first_name ~ "?") %}
+      <p class="text-callout text-secondary">{{ other.first_name }} won't be able to message, request, or book you, and your connection ends. They won't be told they were blocked. You can unblock them in Settings.</p>
+      <form method="post" action="{{ url_for('account.block', user_id=other.id) }}" class="mt-6 flex justify-end gap-3">
+        {{ button_form.csrf_token }}
+        <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+        <button type="submit" class="btn btn-destructive">Block {{ other.first_name }}</button>
+      </form>
+    {% endcall %}
 
     {% if active and not started %}
       <div class="flex flex-wrap gap-3">

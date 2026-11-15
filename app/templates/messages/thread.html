@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, button, dialog %}
+{% block title %}{{ other.display_name }} · Messages · {{ app_name }}{% endblock %}
+{% block page_title %}{{ other.display_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <a href="{{ url_for('messages.index') }}" class="text-callout">All messages</a>
+      <span class="ml-auto flex gap-2">
+        <a href="{{ url_for('account.report', target_type='user', target_id=other.id) }}" class="btn btn-plain">Report</a>
+        <button type="button" class="btn btn-plain" data-dialog-open="block-person">Block</button>
+      </span>
+    </div>
+
+    <ol id="thread" class="flex flex-col gap-2" aria-live="polite" aria-label="Messages with {{ other.first_name }}"
+        data-poll-url="{{ url_for('messages.poll', user_id=other.id) }}" data-last-id="{{ last_id }}"
+        data-report-base="{{ url_for('account.report', target_type='message', target_id=0)[:-1] }}">
+      {% for m in history %}
+        {% set mine = m.sender_id == current_user.id %}
+        <li id="m{{ m.id }}" data-id="{{ m.id }}" class="message {{ 'message-mine' if mine else 'message-theirs' }}">
+          <p class="message-body">{{ m.body }}</p>
+          <p class="message-meta">{{ label(m.created_at) }}{% if not mine %} · <a href="{{ url_for('account.report', target_type='message', target_id=m.id) }}">Report</a>{% endif %}</p>
+        </li>
+      {% else %}
+        <li class="text-callout text-secondary" data-empty>No messages yet. Say hello.</li>
+      {% endfor %}
+    </ol>
+
+    {% if blocked_reason %}
+      <p class="rounded-xl border border-border bg-surface px-4 py-3 text-callout text-secondary">{{ blocked_reason }}</p>
+    {% else %}
+      <form id="send-form" method="post" action="{{ url_for('messages.send', user_id=other.id) }}" class="card flex flex-col gap-3 p-4">
+        {{ button_form.csrf_token }}
+        <label for="body" class="sr-only">Message to {{ other.first_name }}</label>
+        <textarea id="body" name="body" class="input h-auto min-h-20 py-2" rows="3" maxlength="{{ max_length }}" required></textarea>
+        <p id="send-error" class="field-error" role="alert" hidden></p>
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-footnote text-secondary">Keep it about tutoring. Don't share phone numbers or addresses.</p>
+          {{ button("Send", kind="primary") }}
+        </div>
+      </form>
+    {% endif %}
+
+    {% call dialog("block-person", "Block " ~ other.first_name ~ "?") %}
+      <p class="text-callout text-secondary">{{ other.first_name }} won't be able to message, request, or book you, and your connection ends. They won't be told they were blocked. You can unblock them in Settings.</p>
+      <form method="post" action="{{ url_for('account.block', user_id=other.id) }}" class="mt-6 flex justify-end gap-3">
+        {{ button_form.csrf_token }}
+        <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+        <button type="submit" class="btn btn-destructive">Block {{ other.first_name }}</button>
+      </form>
+    {% endcall %}
+  </div>
+  <script src="{{ url_for('static', filename='js/messages.js') }}" type="module"></script>
+{% endblock %}

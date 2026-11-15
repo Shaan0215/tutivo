@@ -1,0 +1,15 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import link_button, button_form %}
+{% block title %}Report sent · {{ app_name }}{% endblock %}
+{% block page_title %}Thanks for telling us{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-4 text-callout">
+    <p>Your report was sent. {{ reported.first_name }} isn't told who reported them.</p>
+    <p class="text-secondary">Serious reports go straight to the adult who runs {{ app_name }}, who reviews them as soon as possible and may contact you by email. If someone is in danger right now, call 911.</p>
+    <p class="text-secondary">You can also block {{ reported.first_name }} so they can't contact you.</p>
+    <div class="flex flex-wrap gap-3">
+      {{ button_form(url_for('account.block', user_id=reported.id), "Block " ~ reported.first_name, kind="destructive") }}
+      {{ link_button("Go home", url_for('home.index'), kind="primary") }}
+    </div>
+  </div>
+{% endblock %}
