@@ -1,0 +1,32 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card, link_button %}
+{% from "admin/_numbers.html" import numbers_grid %}
+{% block title %}Metrics · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Metrics{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    {{ numbers_grid(numbers) }}
+    {% call card("Where people stop", title_id="funnels") %}
+      <div class="list-group" role="list">
+        {% for f in numbers.funnels %}
+          <div class="list-row" role="listitem">
+            <span class="list-row-title">{{ f.label }}</span>
+            <span class="list-row-meta">{% if f.percent is not none %}{{ f.finished }} of {{ f.started }} ({{ f.percent }}%){% elif f.started is none %}Comes with autopay{% else %}No one yet{% endif %}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endcall %}
+    {% call card("Weekly snapshots", title_id="snapshots") %}
+      <p class="mb-4 text-callout text-secondary">Saved by the scheduled job each week. The current week updates until it ends.</p>
+      {% if snapshots %}
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Weekly snapshots table">
+          <table class="w-full text-left text-callout tabular-nums">
+            <thead class="text-footnote"><tr><th scope="col" class="py-2 pr-4 font-medium">Week of</th><th scope="col" class="py-2 pr-4 font-medium">Tutors</th><th scope="col" class="py-2 pr-4 font-medium">Students</th><th scope="col" class="py-2 pr-4 font-medium">Parents</th><th scope="col" class="py-2 pr-4 font-medium">Completed</th><th scope="col" class="py-2 pr-4 font-medium">Active</th></tr></thead>
+            <tbody>{% for s in snapshots %}<tr class="border-t border-border"><td class="py-2 pr-4">{{ s.week_start }}</td><td class="py-2 pr-4">{{ s.data.tutors }}</td><td class="py-2 pr-4">{{ s.data.students }}</td><td class="py-2 pr-4">{{ s.data.parents }}</td><td class="py-2 pr-4">{{ s.data.sessions_completed }}</td><td class="py-2 pr-4">{{ s.data.weekly_active_users }}</td></tr>{% endfor %}</tbody>
+          </table>
+        </div>
+      {% else %}<p class="text-callout text-secondary">The first snapshot is saved the next time scheduled jobs run.</p>{% endif %}
+      <div class="mt-4">{{ link_button("Download all weeks (CSV)", url_for('admin.metrics_csv')) }}</div>
+    {% endcall %}
+  </div>
+{% endblock %}

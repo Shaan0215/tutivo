@@ -33,6 +33,8 @@ def home_url() -> str:
     """Where people land after signing in: their home screen (Phase 4e)."""
     if current_user.is_authenticated and current_user.role in ("tutor", "student", "parent"):
         return url_for("home.index")
+    if current_user.is_authenticated and current_user.role == "admin":
+        return url_for("admin.index")
     return url_for("account.settings")
 
 

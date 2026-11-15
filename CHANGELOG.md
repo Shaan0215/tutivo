@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Phase 6b: the admin area (reports queue with operator-only urgent reports, user lookup, deactivate and reactivate, deletions log, feedback) and a metrics page with weekly snapshots and a CSV download.
 - Phase 6a: Download my data, Delete my account (with a 14-day grace period), a Send feedback link on every page, the cookie notice, and the Cookie Policy.
 - Phase 4g: manual payments (payment due after each paid session, pay links with the amount filled in, I've paid, Received, reminders), fixed prices, balances per client, and an Earnings page. Volunteer tutors see hours, never money.
 - Phase 4f: messages between connected people that update live, with unread counts, report (with urgent reports sent to the operator), and block.

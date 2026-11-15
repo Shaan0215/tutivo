@@ -1,0 +1,64 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import button, card, dialog, status %}
+{% block title %}Report #{{ report.id }} · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Report #{{ report.id }}{% endblock %}
+{% block content %}
+  {% set reported = context.reported %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    <div class="card flex flex-col gap-2 text-callout">
+      <p><span class="font-semibold">{{ category }}</span>{% if report.escalated %} · {{ status("Urgent", "red") }}{% endif %}</p>
+      <p class="text-secondary">Reported {{ report.created_at|day_label_local }} · {{ report.target_type|capitalize }} #{{ report.target_id }} · Status: {{ report.status }}</p>
+      {% if report.note %}<p class="whitespace-pre-line">Reporter's note: {{ report.note }}</p>{% endif %}
+      <p>Reported account: {% if reported %}<a href="{{ url_for('admin.user', user_id=reported.id) }}">{{ reported.display_name }}</a> ({{ reported.role }}{% if reported.age_group() %}, {{ reported.age_group()|replace('_', ' ')|replace('18 plus', '18+') }}{% endif %}){% else %}unknown{% endif %}</p>
+      <p>Reporter: {% if context.reporter %}{{ context.reporter.display_name }} ({{ context.reporter.role }}){% else %}deleted account{% endif %}</p>
+    </div>
+
+    {% if context.thread %}
+      {% call card("Conversation around the message", title_id="thread") %}
+        <p class="mb-4 text-footnote text-secondary">Opening this was recorded in the audit log.</p>
+        <ol class="flex flex-col gap-2">
+          {% for m in context.thread %}
+            <li class="rounded-xl border {{ 'border-red' if m.id == context.message.id else 'border-border' }} px-4 py-2">
+              <p class="text-footnote text-secondary">{{ m.sender.display_name }} · {{ m.created_at|day_label_local }} {{ m.created_at|clock_local }}{% if m.id == context.message.id %} · <span class="font-semibold text-text">Reported</span>{% endif %}</p>
+              <p class="whitespace-pre-wrap text-callout">{{ m.body or "Message deleted" }}</p>
+            </li>
+          {% endfor %}
+        </ol>
+      {% endcall %}
+    {% elif context.session %}
+      {% call card("Session", title_id="session") %}
+        {% set s = context.session %}
+        <p class="text-callout">{{ s.subject }} · {{ s.tutor.display_name }} and {{ s.client.display_name }} · {{ s.starts_at|day_label_local }} · {{ s.status }}</p>
+      {% endcall %}
+    {% endif %}
+
+    {% if report.status == "open" %}
+      <div class="flex flex-wrap gap-3">
+        <form method="post" action="{{ url_for('admin.report_action', report_id=report.id, action='dismiss') }}">{{ button_form.csrf_token }}{{ button("Dismiss") }}</form>
+        <button type="button" class="btn btn-secondary" data-dialog-open="warn">Warn</button>
+        {% if context.message %}<form method="post" action="{{ url_for('admin.report_action', report_id=report.id, action='remove_message') }}">{{ button_form.csrf_token }}{{ button("Remove message", kind="destructive") }}</form>{% endif %}
+        {% if reported %}<button type="button" class="btn btn-destructive" data-dialog-open="deactivate">Deactivate account</button>{% endif %}
+      </div>
+      {% call dialog("warn", "Warn " ~ (reported.first_name if reported else "this person") ~ "?") %}
+        <form method="post" action="{{ url_for('admin.report_action', report_id=report.id, action='warn') }}" class="flex flex-col gap-4">
+          {{ button_form.csrf_token }}
+          <div class="field"><label for="note" class="field-label">Add a sentence (optional)</label><textarea id="note" name="note" class="input h-auto py-2" rows="3" maxlength="500"></textarea></div>
+          <div class="flex justify-end gap-3"><button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>{{ button("Send warning", kind="primary") }}</div>
+        </form>
+      {% endcall %}
+      {% if reported %}
+        {% call dialog("deactivate", "Deactivate " ~ reported.display_name ~ "?") %}
+          <p class="text-callout text-secondary">They're signed out and can't sign in, be found, booked, or messaged. You can reactivate the account later.</p>
+          <form method="post" action="{{ url_for('admin.report_action', report_id=report.id, action='deactivate') }}" class="mt-6 flex justify-end gap-3">
+            {{ button_form.csrf_token }}
+            <button type="button" class="btn btn-secondary" data-dialog-close>Cancel</button>
+            <button type="submit" class="btn btn-destructive">Deactivate</button>
+          </form>
+        {% endcall %}
+      {% endif %}
+    {% else %}
+      <form method="post" action="{{ url_for('admin.report_action', report_id=report.id, action='reopen') }}">{{ button_form.csrf_token }}{{ button("Reopen") }}</form>
+    {% endif %}
+    {% if report.escalated %}<p class="text-footnote text-secondary">If someone is in danger, call 911. See docs/OPERATIONS.md for when to contact the police or the NCMEC CyberTipline.</p>{% endif %}
+  </div>
+{% endblock %}

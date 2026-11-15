@@ -1,0 +1,15 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card, link_button %}
+{% from "admin/_numbers.html" import numbers_grid %}
+{% block title %}Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Admin{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    {% call card("Reports", title_id="reports") %}
+      <p class="mb-4 text-callout">{{ open_reports }} open report{{ '' if open_reports == 1 else 's' }}.</p>
+      {{ link_button("Open the reports queue", url_for('admin.reports'), kind="primary" if open_reports else "secondary") }}
+    {% endcall %}
+    {{ numbers_grid(numbers) }}
+    <p class="text-callout"><a href="{{ url_for('admin.metrics_page') }}">All metrics and weekly snapshots</a> · <a href="{{ url_for('admin.feedback') }}">Feedback</a> · <a href="{{ url_for('admin.deletions') }}">Deletions</a></p>
+  </div>
+{% endblock %}

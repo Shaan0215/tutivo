@@ -1,0 +1,19 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card %}
+{% block title %}Deletions · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Deletions{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    {% call card("Waiting to be deleted", title_id="waiting") %}
+      {% if waiting %}
+        <ul class="flex flex-col gap-2 text-callout tabular-nums">{% for u in waiting %}<li>Account #{{ u.id }} · deletes on {{ (u.deletion_requested_at + grace)|day_label_local }}</li>{% endfor %}</ul>
+      {% else %}<p class="text-callout text-secondary">None.</p>{% endif %}
+    {% endcall %}
+    {% call card("Deletion log", title_id="log") %}
+      <p class="mb-3 text-footnote text-secondary">Internal ids only. No personal data is kept here.</p>
+      {% if log %}
+        <ul class="flex flex-col gap-2 text-callout tabular-nums">{% for e in log %}<li>Account #{{ e.target_id }} · deleted {{ e.created_at|day_label_local }}, {{ e.created_at.year }}</li>{% endfor %}</ul>
+      {% else %}<p class="text-callout text-secondary">No deletions yet.</p>{% endif %}
+    {% endcall %}
+  </div>
+{% endblock %}

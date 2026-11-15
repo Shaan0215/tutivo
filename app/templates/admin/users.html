@@ -1,0 +1,25 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import button, card %}
+{% block title %}Users · Admin · {{ app_name }}{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    <form method="get" role="search" class="card flex flex-col gap-3 sm:flex-row sm:items-end">
+      <div class="field flex-1"><label for="q" class="field-label">Email (at least 3 characters)</label><input id="q" name="q" class="input" value="{{ query }}" autocomplete="off"></div>
+      {{ button("Search", kind="primary", icon_name="search") }}
+    </form>
+    {% if searched %}
+      {% if users %}
+        <div class="list-group" role="list">
+          {% for u in users %}
+            <a href="{{ url_for('admin.user', user_id=u.id) }}" class="list-row" role="listitem">
+              <span class="flex min-w-0 flex-col"><span class="list-row-title truncate">{{ u.email }}</span><span class="list-row-subtitle">{{ u.display_name }} · {{ u.role }}{% if u.deactivated_at %} · deactivated{% endif %}{% if u.deletion_requested_at %} · deletion pending{% endif %}</span></span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        {% call card() %}<p class="text-callout text-secondary">No matches.</p>{% endcall %}
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

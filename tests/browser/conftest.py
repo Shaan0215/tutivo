@@ -98,6 +98,32 @@ def live_app(tmp_path_factory):
         student = db.session.scalar(db.select(User).filter_by(email="sam@example.com"))
         connections.connect_via_invite(connections.link_invite(user), student)
         app.config["BROWSER_STUDENT_ID"] = student.id
+
+        # The operator's admin account, and one report to look at.
+        from app.services import messaging, safety
+
+        app.config["OPERATOR_EMAIL"] = "operator@example.com"
+        admin = User(
+            email="operator@example.com",
+            role="admin",
+            first_name="Op",
+            last_name="Erator",
+            timezone="America/New_York",
+            email_verified_at=utcnow(),
+        )
+        admin.set_password(PASSWORD)
+        db.session.add(admin)
+        db.session.commit()
+        message = messaging.send(student, user, "A message someone reported")
+        report = safety.report(
+            user,
+            target_type="message",
+            target_id=message.id,
+            reported=student,
+            category="spam",
+            note="Testing the queue",
+        )
+        app.config["BROWSER_REPORT_ID"] = report.id
         app.config["BROWSER_INVITE_PATH"] = f"/i/{connections.link_invite(user).token}"
         app.config["BROWSER_TUTOR_ID"] = user.id
     return app

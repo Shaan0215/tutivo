@@ -229,8 +229,8 @@ Built in Stripe **test mode** first. Everything about Stripe's behavior and fees
 - [x] "Send feedback" link on every page.
 
 **Admin**
-- [ ] Reports queue, user lookup, deactivate or reactivate, deletion log.
-- [ ] Metrics page (§6 Phase 6).
+- [x] Reports queue, user lookup, deactivate or reactivate, deletion log.
+- [x] Metrics page (§6 Phase 6).
 
 ### Session rules
 
@@ -557,10 +557,10 @@ Follow TRUST_AND_SAFETY.md.
 
 - [ ] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2).
 - [x] Download my data. Delete my account (§6).
-- [ ] Report and block flows complete. Admin reports queue with the escalation rule (§8).
-- [ ] Admin area.
-- [ ] Metrics page from the `events` and core tables: tutors, students, parents, active connections, sessions booked and completed, hours, weekly active users, 4-week retention, and funnel completion for signup, open-times setup, first booking, and autopay setup. A "Save weekly snapshot" job writes dated numbers to a table and a downloadable file.
-- [ ] "Send feedback" link on every page, stored in `feedback` and shown in admin.
+- [x] Report and block flows complete. Admin reports queue with the escalation rule (§8).
+- [x] Admin area.
+- [x] Metrics page from the `events` and core tables: tutors, students, parents, active connections, sessions booked and completed, hours, weekly active users, 4-week retention, and funnel completion for signup, open-times setup, first booking, and autopay setup. A "Save weekly snapshot" job writes dated numbers to a table and a downloadable file.
+- [x] "Send feedback" link on every page, stored in `feedback` and shown in admin.
 - [ ] Data inventory (§1) verified against the models.
 
 **Done when:** every applicable checkbox in TRUST_AND_SAFETY.md is ticked and the operator has approved the legal pages.

@@ -123,3 +123,14 @@ Taps: open the tab, tap a conversation, type, then **Send**: **3 taps**.
 - **Changed your mind?** Sign in within 14 days and you'll see "Your account is scheduled for deletion on {date}" with **Keep my account**: 1 tap.
 - **Send feedback:** a link in the footer of every page and in the app's sidebar opens a single text box.
 - **Cookie notice:** a small bar at the bottom on your first visit with one **OK** button. It doesn't block the page.
+
+### 6b: Admin (the operator)
+
+The admin account is created only from the command line (`flask create-admin`) and lands on **Admin**:
+
+1. **Reports.** Open reports, newest first, urgent ones marked. Tap one to see what was reported, with just enough context to decide (the reported message plus a few around it, the session, or the profile). Then one of four actions: **Dismiss**, **Warn** (sends an email), **Deactivate account**, or **Remove message**. Every look at message content, and every action, is written to the audit log.
+2. **Urgent reports** (sexual content, threats, self-harm, minor safety, or adult and teen) can only be opened by the operator's own admin account (the one whose email is `OPERATOR_EMAIL`), so the owner never reviews them alone (TRUST_AND_SAFETY.md §8).
+3. **Users:** search by email, then deactivate or reactivate. Admins never see passwords or messages here.
+4. **Deletions:** accounts waiting to be deleted, and the log of finished deletions (internal ids only).
+5. **Feedback:** what people sent with "Send feedback".
+6. **Metrics:** the numbers from PLAN.md Phase 6, a weekly snapshot saved by the scheduled job, and a CSV download.

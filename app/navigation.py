@@ -35,6 +35,12 @@ NAV_ITEMS = [
     NavItem("Find", "search", "client.find", roles=("student", "parent"), in_tab_bar=False),
     NavItem("Payments", "wallet", "client.payments", roles=("student", "parent"), in_tab_bar=False),
     NavItem("Learners", "person", "client.learners", roles=("parent",), in_tab_bar=False),
+    NavItem("Admin", "home", "admin.index", roles=("admin",)),
+    NavItem("Reports", "alert", "admin.reports", roles=("admin",)),
+    NavItem("Users", "people", "admin.users", roles=("admin",)),
+    NavItem("Metrics", "calendar", "admin.metrics_page", roles=("admin",)),
+    NavItem("Feedback", "message", "admin.feedback", roles=("admin",), in_tab_bar=False),
+    NavItem("Deletions", "close", "admin.deletions", roles=("admin",), in_tab_bar=False),
     NavItem("Settings", "settings", "account.settings"),
 ]
 
@@ -56,6 +62,8 @@ def is_current(item: NavItem) -> bool:
         "client.learners": ("client.learners", "client.edit_learner"),
         "sessions.index": ("sessions.",),
         "messages.index": ("messages.",),
+        "admin.reports": ("admin.report",),
+        "admin.users": ("admin.user",),
     }
     return any(endpoint.startswith(prefix) for prefix in groups.get(item.endpoint, ())) or (
         endpoint == item.endpoint
