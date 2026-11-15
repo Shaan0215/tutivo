@@ -55,3 +55,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Safe photos.** An uploaded file is never trusted or stored as it came. Pillow opens it and draws a brand-new WebP image at most 800px wide, which drops hidden data like GPS location and breaks any file pretending to be a picture. It gets a random name and is stored outside `static/`. A student's photo is only shown to them (and later to their tutors). A tutor's photo is public, like their profile.
 - **No pre-picked choices.** Setup doesn't choose a payment mode for the tutor. Showing the hourly rate box only when "I collect payment myself" is chosen is done in CSS (`:has(...)`), so it works without JavaScript.
 - **Migrations by hand when needed.** Adding a required column to a table that already has rows needs a temporary default value, and Alembic doesn't notice check constraints, so those lines were written by hand and tested on a database with old rows.
+
+## Phase 4b: Finding and connecting
+
+- **Connections are the gate.** A `Connection` row links one tutor and one client (student or parent). Booking and messaging will only work between connected people, so every safety rule about who can reach whom lives in one file: `app/services/connections.py`.
+- **Three ways to connect.** An invite link connects at once. A request from search waits for the tutor to accept or decline, and the person who asked can never accept their own request. Program rosters arrive in 4i.
+- **Invite links.** The link holds a long random token (`secrets.token_urlsafe(32)`). The database looks it up by its SHA-256 hash. "Make a new link" switches the old one off. If you open the link before signing up, the token is remembered in your session and used the moment your account exists, so you're connected without any extra step.
+- **Search rules.** Only adult tutors who chose to be listed appear. Results are alphabetical, with no paid boosting. Teen tutors are never listed and can't be requested; families reach them through their invite link. D11 is one setting, `TEEN_SEARCH_ENABLED`: on (the owner's choice) lets 13 to 17 year olds request adult tutors after a safety note.
+- **Learners.** A parent adds each child with only a first name and grade. Connected tutors see the names ("Parent of Sam"), and nobody else does.
+- **404 for other people's things.** Another tutor's client page, another parent's learner, and a stranger's photo all answer "not found".
+- **A migration lesson.** Always run `flask db upgrade` before `flask db migrate`. My local database was one change behind, so the new migration tried to add a column twice. The migration test in CI would have caught it.
