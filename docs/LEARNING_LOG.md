@@ -145,3 +145,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **The landing page.** The design audit (DESIGN.md §10) flagged the placeholder home page, so it was rebuilt: a plain headline, real screenshots from demo data in light and dark, an honest price line, and who builds Tutivo. A CSS lesson came with it: in Tailwind's layers, an `!important` rule *inside* a layer beats one outside it, which hid the dark screenshots until the rules moved.
 - **Deleting unused code.** Two helper functions nothing called were removed. Less code means fewer places for bugs.
 
+
+## Design refresh: motion and color
+
+- **View transitions.** One CSS line (`@view-transition { navigation: auto; }`) lets the browser animate between two whole pages. Elements with a `view-transition-name` (the sidebar, the tab bar) are matched across pages. The browser keeps them still, or slides them if they moved, which is how the "you are here" marker glides.
+- **Transitions versus keyframes.** A transition animates between two states and can turn around halfway (press and release quickly). A keyframe animation always plays from the start. Hover and press use transitions; one-time entrances use keyframes.
+- **Easing curves.** `cubic-bezier(0.23, 1, 0.32, 1)` starts fast and settles slowly, so things feel quick. `ease-in` starts slowly, which feels laggy, so it's never used.
+- **`@starting-style`.** Tells the browser what an element looks like the moment it appears, so dialogs and toasts can animate in with no JavaScript.
+- **Reduced motion.** Some people get dizzy from movement. Their device setting turns every slide and scale off, and colors still change.
