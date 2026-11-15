@@ -621,6 +621,29 @@
     }
   }
 
+  /* Shown only when they apply, with no JavaScript needed. */
+  .safety-tips {
+    display: none;
+  }
+
+  form:has(input[name="offers_in_person"]:checked) .safety-tips {
+    display: block;
+  }
+
+  .rate-field {
+    display: none;
+  }
+
+  form:has(input[name="payment_mode"][value="manual"]:checked) .rate-field {
+    display: block;
+  }
+
+  /* A file input hidden inside a button-styled label still shows focus. */
+  label.btn:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* Reading text (legal pages). */
   .prose-reading {
     @apply max-w-[680px] text-body;

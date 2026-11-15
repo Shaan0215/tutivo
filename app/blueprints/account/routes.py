@@ -10,7 +10,7 @@ from app.blueprints.account.forms import (
 from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models.user import THEMES
-from app.services import accounts, tokens
+from app.services import accounts, photos, tokens
 
 
 def _render(status: int = 200, **forms):
@@ -128,4 +128,37 @@ def update_appearance():
     if form.validate_on_submit() and theme in THEMES:
         current_user.theme_preference = theme
         db.session.commit()
+    return redirect(url_for("account.settings"))
+
+
+@bp.post("/photo")
+@login_required
+@limiter.limit("20 per hour")
+def upload_photo():
+    if not ButtonForm().validate_on_submit():
+        return redirect(url_for("account.settings"))
+    upload = request.files.get("photo")
+    if not upload or not upload.filename:
+        flash("Choose a photo to upload.", "error")
+        return redirect(url_for("account.settings") + "#photo-title")
+    try:
+        key = photos.save_photo(upload.read())
+    except photos.PhotoError as error:
+        flash(str(error), "error")
+        return redirect(url_for("account.settings") + "#photo-title")
+    photos.delete_photo(current_user.photo_key)
+    current_user.photo_key = key
+    db.session.commit()
+    flash("Photo updated.", "success")
+    return redirect(url_for("account.settings"))
+
+
+@bp.post("/photo/remove")
+@login_required
+def remove_photo():
+    if ButtonForm().validate_on_submit() and current_user.photo_key:
+        photos.delete_photo(current_user.photo_key)
+        current_user.photo_key = None
+        db.session.commit()
+        flash("Photo removed. Your initials show instead.", "success")
     return redirect(url_for("account.settings"))

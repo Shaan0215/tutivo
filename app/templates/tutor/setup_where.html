@@ -1,0 +1,12 @@
+{% extends "layouts/setup.html" %}
+{% from "components/ui.html" import button %}
+{% block title %}Where do you tutor? · {{ app_name }}{% endblock %}
+{% block heading %}Where do you tutor?{% endblock %}
+{% block content %}
+  <form method="post" novalidate class="flex flex-col gap-6">
+    {{ form.csrf_token }}
+    {% set hide_legend = True %}
+    {% include "tutor/where_fields.html" %}
+    {{ button("Next", kind="primary", block=True) }}
+  </form>
+{% endblock %}

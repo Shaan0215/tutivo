@@ -1,0 +1,21 @@
+{% extends "layouts/setup.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import button, avatar %}
+{% block title %}Your profile · {{ app_name }}{% endblock %}
+{% block heading %}Your profile{% endblock %}
+{% block content %}
+  <form method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-6">
+    {{ form.csrf_token }}
+    {{ field(form.headline) }}
+    <div class="field">
+      <span class="field-label">Photo <span class="font-normal text-secondary">(optional)</span></span>
+      <div class="flex items-center gap-4">
+        {{ avatar(current_user.first_name, current_user.last_name, photo_url(current_user), size=64) }}
+        <label class="btn btn-secondary cursor-pointer">Choose photo<input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" aria-describedby="photo-help{% if photo_error %} photo-error{% endif %}"></label>
+      </div>
+      <p id="photo-help" class="field-help">JPEG or PNG, up to 5 MB. Without one, your initials show.</p>
+      {% if photo_error %}<p id="photo-error" class="field-error">{{ photo_error }}</p>{% endif %}
+    </div>
+    {{ button("Finish", kind="primary", block=True) }}
+  </form>
+{% endblock %}

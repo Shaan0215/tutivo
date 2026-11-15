@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false, "selfRequestsOnly": true}'>
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  {% block head_extra %}{% endblock %}
   <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <link rel="stylesheet" href="{{ url_for('static', filename='dist/app.css') }}">
   <script src="{{ url_for('static', filename='js/vendor/htmx-2.0.10.min.js') }}" defer></script>

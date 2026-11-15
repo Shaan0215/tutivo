@@ -1,0 +1,28 @@
+{% extends "layouts/setup.html" %}
+{% from "components/ui.html" import button %}
+{% block title %}What do you tutor? · {{ app_name }}{% endblock %}
+{% block heading %}What do you tutor?{% endblock %}
+{% block content %}
+  <form method="post" novalidate class="flex flex-col gap-6">
+    {{ form.csrf_token }}
+    <datalist id="subject-suggestions">{% for s in suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
+    {% for entry in form.subjects %}
+      {% set level = form.levels[loop.index0] %}
+      <div class="grid grid-cols-[3fr_2fr] gap-3">
+        <div class="field">
+          <label class="field-label" for="{{ entry.id }}">Subject{% if not loop.first %} {{ loop.index }}{% endif %}</label>
+          {{ entry(class="input", list="subject-suggestions", autocomplete="off", **({'aria-invalid': 'true', 'aria-describedby': entry.id ~ '-error'} if entry.errors else {})) }}
+        </div>
+        <div class="field">
+          <label class="field-label" for="{{ level.id }}">Level <span class="font-normal text-secondary">(optional)</span></label>
+          {{ level(class="input", autocomplete="off") }}
+        </div>
+        {% if entry.errors %}<p id="{{ entry.id }}-error" class="field-error col-span-2">{{ entry.errors|join(' ') }}</p>{% endif %}
+      </div>
+    {% endfor %}
+    {% if form.subjects|length < 12 %}
+      <button type="submit" name="add_row" value="1" class="btn btn-plain self-start">Add another subject</button>
+    {% endif %}
+    {{ button("Next", kind="primary", block=True) }}
+  </form>
+{% endblock %}
