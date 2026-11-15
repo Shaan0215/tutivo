@@ -263,7 +263,7 @@ def test_next_url_must_be_on_this_site(client, db):
         "/auth/login?next=https://evil.example.com/",
         data={"email": "ana@example.com", "password": PASSWORD},
     )
-    assert response.location.endswith("/account")
+    assert response.location.endswith("/my/tutors")
     client.post("/auth/logout")
     response = client.post(
         "/auth/login?next=/account", data={"email": "ana@example.com", "password": PASSWORD}

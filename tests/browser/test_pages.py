@@ -127,3 +127,31 @@ def test_setup_end_to_end_is_quick(browser, live_server):
     page.wait_for_url("**/tutor/profile")
     assert time.monotonic() - start < 10
     assert page.locator("#profile-link").input_value().endswith("/t/avery-d")
+
+
+def test_tutor_clients_page(page, live_server):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/clients")
+    check(page)
+
+
+@pytest.mark.parametrize("path", ["/my/tutors", "/my/find", "/my/find?subject=latin", "REQUEST"])
+def test_student_pages(page, live_server, live_app, path):
+    sign_in(page, live_server, email="sam@example.com")
+    if path == "REQUEST":
+        path = f"/my/request/{live_app.config['BROWSER_TUTOR_ID']}"
+    page.goto(live_server + path)
+    check(page)
+
+
+def test_parent_learners_page(page, live_server):
+    sign_in(page, live_server, email="pat@example.com")
+    page.goto(f"{live_server}/my/learners")
+    check(page)
+
+
+def test_invite_pages(page, live_server, live_app):
+    page.goto(live_server + live_app.config["BROWSER_INVITE_PATH"])
+    check(page)
+    page.goto(f"{live_server}/i/not-a-real-token")
+    check(page)
