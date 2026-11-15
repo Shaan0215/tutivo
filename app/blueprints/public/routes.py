@@ -1,10 +1,13 @@
-from flask import abort, render_template, send_file
+from flask import abort, flash, redirect, render_template, send_file, session, url_for
 from flask_login import current_user
 
 from app.blueprints.public import bp
 from app.extensions import db
+from app.forms import ButtonForm
 from app.models import TutorProfile, User
-from app.services import photos
+from app.services import connections, photos
+
+INVITE_SESSION_KEY = "invite_token"
 
 
 @bp.get("/")
@@ -27,21 +30,77 @@ def tutor_profile(slug):
     profile = db.session.scalar(db.select(TutorProfile).filter_by(slug=slug.lower()))
     if profile is None or profile.user.deactivated_at is not None:
         abort(404)
-    return render_template("public/tutor_profile.html", profile=profile, tutor=profile.user)
+    tutor = profile.user
+    connection = None
+    request_blocked = None
+    if current_user.is_authenticated and current_user.role in connections.CLIENT_ROLES:
+        connection = connections.get_connection(tutor.id, current_user.id)
+        if connection is None or connection.status == "ended":
+            request_blocked = connections.can_request(current_user, tutor)
+    return render_template(
+        "public/tutor_profile.html",
+        profile=profile,
+        tutor=tutor,
+        connection=connection,
+        request_blocked=request_blocked,
+    )
+
+
+@bp.get("/i/<token>")
+def invite(token):
+    found = connections.find_invite(token)
+    if found is None:
+        return render_template("public/invite_invalid.html"), 404
+    if not current_user.is_authenticated:
+        # Remembered through signup or sign-in, then used to connect.
+        session[INVITE_SESSION_KEY] = token
+    connection = None
+    if current_user.is_authenticated and current_user.role in connections.CLIENT_ROLES:
+        connection = connections.get_connection(found.tutor_id, current_user.id)
+    return render_template(
+        "public/invite.html",
+        invite=found,
+        tutor=found.tutor,
+        profile=found.tutor.tutor_profile,
+        connection=connection,
+        button_form=ButtonForm(formdata=None),
+    )
+
+
+@bp.post("/i/<token>/connect")
+def accept_invite(token):
+    found = connections.find_invite(token)
+    if found is None:
+        abort(404)
+    if not current_user.is_authenticated:
+        session[INVITE_SESSION_KEY] = token
+        return redirect(url_for("auth.login"))
+    if ButtonForm().validate_on_submit():
+        try:
+            connections.connect_via_invite(found, current_user._get_current_object())
+        except connections.ConnectError as error:
+            flash(str(error), "error")
+            return redirect(url_for("public.invite", token=token))
+        flash(f"You're connected with {found.tutor.first_name}.", "success")
+    return redirect(url_for("client.tutors"))
 
 
 @bp.get("/media/<key>")
 def media(key):
     """Profile photos. Tutors' photos are public (their profile is). Other
-    people's photos are shown to themselves, and to connected users from 4b."""
+    people's photos are shown only to themselves and the people they're
+    connected with."""
     if not photos.is_valid_key(key):
         abort(404)
     owner = db.session.scalar(db.select(User).filter_by(photo_key=key))
     if owner is None or owner.deactivated_at is not None:
         abort(404)
-    is_self = current_user.is_authenticated and current_user.id == owner.id
-    if owner.role != "tutor" and not is_self:
-        abort(404)
+    if owner.role != "tutor":
+        allowed = current_user.is_authenticated and (
+            current_user.id == owner.id or connections.are_connected(current_user.id, owner.id)
+        )
+        if not allowed:
+            abort(404)
     path = photos.photo_path(key)
     if path is None:
         abort(404)

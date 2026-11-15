@@ -93,7 +93,7 @@ The product name is **Tutivo** in all user-facing text, read from the `APP_NAME`
 | D8 | **Code license:** "All rights reserved" for now. | Default. |
 | D9 | **Repo visibility:** private until Phase 9. | Default. |
 | D10 | **Support email:** `support@<domain>` forwarded to the owner and the operator. | Due in Phase 8. |
-| D11 | **May students aged 13 to 17 search for and send requests to adult tutors they don't know?** Default: **yes**, because search is an original feature and D3 says teens use the app fully. The protections in TRUST_AND_SAFETY.md §4 apply. The safer alternative is invite and program roster only for under-18 students. | **Owner and operator should confirm before Phase 4b.** |
+| D11 | **May students aged 13 to 17 search for and send requests to adult tutors they don't know?** Default: **yes**, because search is an original feature and D3 says teens use the app fully. The protections in TRUST_AND_SAFETY.md §4 apply. The safer alternative is invite and program roster only for under-18 students. | **Owner chose the default (yes) on 2026-11-14. Operator confirmation pending.** Built as the `TEEN_SEARCH_ENABLED` setting, so switching to invite and roster only is one setting. |
 | D12 | **Tutors under 18 and autopay.** Payment companies generally require an adult account holder. Default: a tutor under 18 can use autopay only if their own parent completes the Stripe payout setup as the account holder. Otherwise they use manual tracking or free mode. | **Verify against Stripe's current rules before Phase 4h.** |
 | D13 | **Programs and sponsor view** (Phase 4i) are new, added for the school pilot. | **Confirm the details with the teacher sponsor.** |
 
@@ -455,13 +455,13 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** a new tutor finishes setup in under 3 minutes on a phone. *Hallway test.*
 
 **4b: Finding and connecting**
-- [ ] Models: connections, invites, learners.
-- [ ] Invite link. Signing up through it connects automatically.
-- [ ] Search by subject, city, or ZIP (exact ZIP match), honoring `listed_in_search` and D11.
-- [ ] Connection requests from search: send, accept, decline. The requester can't accept their own request.
-- [ ] My tutors and My clients lists. Private tutor notes.
-- [ ] Parent: manage learners.
-- [ ] End a connection.
+- [x] Models: connections, invites, learners.
+- [x] Invite link. Signing up through it connects automatically.
+- [x] Search by subject, city, or ZIP (exact ZIP match), honoring `listed_in_search` and D11.
+- [x] Connection requests from search: send, accept, decline. The requester can't accept their own request.
+- [x] My tutors and My clients lists. Private tutor notes.
+- [x] Parent: manage learners.
+- [x] End a connection.
 
 **Done when:** a student can go from an invite link to a connected tutor in under 60 seconds. *Hallway test.*
 

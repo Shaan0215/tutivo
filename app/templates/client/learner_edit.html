@@ -1,0 +1,24 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import button, card, dialog %}
+{% block title %}{{ learner.first_name }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ learner.first_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% call card() %}
+      <form method="post" novalidate class="flex flex-col gap-6">
+        {{ form.csrf_token }}
+        {% include "client/learner_fields.html" %}
+        <div class="flex gap-3">{{ button("Save", kind="primary") }}<a href="{{ url_for('client.learners') }}" class="btn btn-secondary">Cancel</a></div>
+      </form>
+    {% endcall %}
+    <div><button type="button" class="btn btn-destructive" data-dialog-open="remove-learner">Remove {{ learner.first_name }}</button></div>
+    {% call dialog("remove-learner", "Remove " ~ learner.first_name ~ "?") %}
+      <p class="text-callout text-secondary">Their name, grade, and notes are deleted. This can't be undone.</p>
+      <form method="post" action="{{ url_for('client.remove_learner', learner_id=learner.id) }}" class="mt-6 flex justify-end gap-3">
+        {{ button_form.csrf_token }}
+        <button type="button" class="btn btn-secondary" data-dialog-close>Keep</button>
+        <button type="submit" class="btn btn-destructive">Remove {{ learner.first_name }}</button>
+      </form>
+    {% endcall %}
+  </div>
+{% endblock %}

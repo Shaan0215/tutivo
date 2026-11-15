@@ -4,6 +4,7 @@
 {% block title %}Sign up · {{ app_name }}{% endblock %}
 {% block heading %}Create your account{% endblock %}
 {% block content %}
+  {% if invited_by %}<p class="mb-6 text-callout text-secondary">You'll be connected with {{ invited_by.first_name }} when you finish.</p>{% endif %}
   <form method="post" novalidate class="flex flex-col gap-6">
     {{ form.csrf_token }}
     {{ field(form.role) }}

@@ -19,7 +19,11 @@ class NavItem:
 
 
 NAV_ITEMS = [
+    NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
     NavItem("Profile", "person", "tutor.profile", roles=("tutor",)),
+    NavItem("Tutors", "people", "client.tutors", roles=("student", "parent")),
+    NavItem("Find", "search", "client.find", roles=("student", "parent")),
+    NavItem("Learners", "person", "client.learners", roles=("parent",)),
     NavItem("Settings", "settings", "account.settings"),
 ]
 
@@ -32,6 +36,12 @@ def nav_for_current_user() -> list[NavItem]:
 
 def is_current(item: NavItem) -> bool:
     endpoint = request.endpoint or ""
-    if item.endpoint == "tutor.profile":
-        return endpoint.startswith("tutor.")
-    return endpoint == item.endpoint
+    groups = {
+        "tutor.profile": ("tutor.profile", "tutor.setup", "tutor.add_subject", "tutor.update_"),
+        "tutor.clients": ("tutor.client",),
+        "client.tutors": ("client.tutors", "client.request"),
+        "client.learners": ("client.learners", "client.edit_learner"),
+    }
+    return any(endpoint.startswith(prefix) for prefix in groups.get(item.endpoint, ())) or (
+        endpoint == item.endpoint
+    )

@@ -1,0 +1,62 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, card, empty_state, link_button, status %}
+{% block title %}Your tutors · {{ app_name }}{% endblock %}
+{% block page_title %}Your tutors{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if connected %}
+      <div class="list-group" role="list">
+        {% for c in connected %}
+          <div class="list-row list-row-inset" role="listitem">
+            {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+            <a href="{{ url_for('public.tutor_profile', slug=c.tutor.tutor_profile.slug) }}" class="flex min-w-0 flex-col text-text no-underline">
+              <span class="list-row-title truncate">{{ c.tutor.display_name }}</span>
+              {% if c.tutor.tutor_profile.headline %}<span class="list-row-subtitle truncate">{{ c.tutor.tutor_profile.headline }}</span>{% endif %}
+            </a>
+            <span class="ml-auto">{{ status("Connected", "green") }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% elif not pending %}
+      {% call card() %}
+        {{ empty_state("Tutors you connect with appear here. Use a tutor's invite link, or find one.", "Find a tutor", url_for('client.find')) }}
+      {% endcall %}
+    {% endif %}
+
+    {% if pending %}
+      <div>
+        <h2 class="list-caption">Waiting for an answer</h2>
+        <div class="list-group" role="list">
+          {% for c in pending %}
+            <div class="list-row list-row-inset" role="listitem">
+              {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+              <span class="flex min-w-0 flex-col">
+                <span class="list-row-title truncate">{{ c.tutor.display_name }}</span>
+                <span class="list-row-subtitle">{{ status("Pending", "orange") }}</span>
+              </span>
+              <form method="post" action="{{ url_for('client.end_connection', connection_id=c.id) }}" class="ml-auto">
+                {{ button_form.csrf_token }}
+                <button type="submit" class="btn btn-plain">Withdraw</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if declined %}
+      <div>
+        <h2 class="list-caption">Not accepted</h2>
+        <div class="list-group" role="list">
+          {% for c in declined %}
+            <div class="list-row" role="listitem"><span class="list-row-title">{{ c.tutor.display_name }}</span><span class="ml-auto">{{ status("Declined") }}</span></div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    {% if connected %}
+      <p class="text-callout"><a href="{{ url_for('client.find') }}">Find another tutor</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

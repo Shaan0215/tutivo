@@ -122,11 +122,11 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 **Protections for users aged 13 to 17 (no parent involvement needed)**
 - [x] Shown to others as first name plus last initial.
 - [x] In-person sessions are off by default. Turning them on shows the safety tips (§8).
-- [ ] Tutors aged 13 to 17 never appear in public search. They are found through invite links and program rosters.
-- [ ] Students aged 13 to 17 searching for adult tutors: allowed by default (PLAN.md decision D11). When such a student sends a request to an adult they found in search, show the safety tips first.
+- [x] Tutors aged 13 to 17 never appear in public search. They are found through invite links and program rosters.
+- [x] Students aged 13 to 17 searching for adult tutors: allowed by default (PLAN.md decision D11). When such a student sends a request to an adult they found in search, show the safety tips first.
 - [ ] A parent linked as a payer sees that student's sessions and charges, never their messages.
 - [ ] Report and block are one tap away in every conversation and on every session.
-- [ ] Contact between an adult and a 13 to 17 year old only exists after an invite link or accepted request, and stays inside the app.
+- [x] Contact between an adult and a 13 to 17 year old only exists after an invite link or accepted request, and stays inside the app.
 - [ ] Saving a card for autopay requires a payer aged 18 or older (PLAN.md §2).
 - [ ] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
 
@@ -135,8 +135,8 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 - [x] Only the birth month and year are stored, never the day. The age group is computed from them each time, so protections lift automatically at 18.
 - [x] Under 13: a plain message ("Tutivo accounts are for people 13 and older. A parent or guardian can create an account and add you as a learner."). Nothing entered is stored. Retrying immediately with a different age is blocked for that browser session.
 **Learner profiles**
-- [ ] First name and grade level only. Notes are optional, with helper text: "Don't include medical details or last names."
-- [ ] Learners don't have logins, emails, photos, or messaging.
+- [x] First name and grade level only. Notes are optional, with helper text: "Don't include medical details or last names."
+- [x] Learners don't have logins, emails, photos, or messaging.
 
 ---
 
@@ -208,13 +208,13 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 ## 7. Fair practices (no dark patterns)
 
 - [ ] **No hidden fees.** The price shown before booking equals the amount recorded, every time. A test asserts it.
-- [ ] No pre-checked boxes anywhere.
+- [ ] No pre-checked boxes anywhere. *(Owner decision, 2026-11-14: consent, payment, and marketing choices are never pre-selected. A harmless setting can start with a sensible default, such as "Online" in tutor setup, per DESIGN.md §11.1 rule 3.)*
 - [ ] Cancelling a session, ending a connection, unsubscribing, and deleting an account are each one clear path, with no trick wording.
 - [ ] No fake urgency or scarcity ("Only 2 spots left!", countdown timers). Showing real open times is fine. Turning them into pressure isn't.
 - [ ] No nagging. Prompts like "turn on notifications" or "finish your profile" appear at most once per session and can be dismissed.
 - [ ] **No fake reviews, testimonials, ratings, or usage numbers**, anywhere, including the landing page, README, demo screenshots, and seed data. Demo data is labeled as demo data.
 - [ ] **No unsupported claims.** Copy is checked against DESIGN.md §9. In particular, no "verified", "vetted", "background-checked", "safe", "secure", or "trusted by" claims.
-- [ ] Search ranks tutors by relevance only (subject match, then alphabetically). No paid or undisclosed boosting.
+- [x] Search ranks tutors by relevance only (subject match, then alphabetically). No paid or undisclosed boosting.
 
 ---
 

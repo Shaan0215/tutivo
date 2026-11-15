@@ -31,7 +31,7 @@ def browser():
 
 
 @pytest.fixture(scope="session")
-def live_server(tmp_path_factory):
+def live_app(tmp_path_factory):
     """The app on a free port, with CSRF on, as a real visitor would see it."""
     import os
 
@@ -57,7 +57,37 @@ def live_server(tmp_path_factory):
         )
         user.set_password(PASSWORD)
         db.session.add(user)
+        for email, role, first, year in [
+            ("sam@example.com", "student", "Sam", date.today().year - 16),
+            ("pat@example.com", "parent", "Pat", date.today().year - 40),
+        ]:
+            person = User(
+                email=email,
+                role=role,
+                first_name=first,
+                last_name="Demo",
+                timezone="America/New_York",
+                birth_month=1,
+                birth_year=year,
+                email_verified_at=utcnow(),
+            )
+            person.set_password(PASSWORD)
+            db.session.add(person)
         db.session.commit()
+        from app.services import connections
+        from app.services import tutors as tutor_service
+
+        profile = tutor_service.get_or_create_profile(user)
+        tutor_service.add_subject(profile, "Latin", "AP")
+        db.session.commit()
+        app.config["BROWSER_INVITE_PATH"] = f"/i/{connections.link_invite(user).token}"
+        app.config["BROWSER_TUTOR_ID"] = user.id
+    return app
+
+
+@pytest.fixture(scope="session")
+def live_server(live_app):
+    app = live_app
 
     server = make_server("127.0.0.1", 0, app, threaded=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -110,10 +140,10 @@ def run_axe(page) -> list[dict]:
     ]
 
 
-def sign_in(page, base):
+def sign_in(page, base, email="avery@example.com"):
     page.goto(f"{base}/auth/login")
-    page.fill("#email", "avery@example.com")
+    page.fill("#email", email)
     page.fill("#password", PASSWORD)
     page.click("button:has-text('Sign in')")
-    page.wait_for_url(f"{base}/tutor/**")
+    page.wait_for_url(f"{base}/{'tutor' if email.startswith('avery') else 'my'}/**")
     page.goto(f"{base}/account")

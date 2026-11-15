@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, button, card, empty_state %}
+{% block title %}Find a tutor · {{ app_name }}{% endblock %}
+{% block page_title %}Find a tutor{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if blocked %}
+      {% call card() %}
+        <p class="text-callout">Ask your tutor for their invite link. It connects you right away.</p>
+      {% endcall %}
+    {% else %}
+      <form method="get" class="card flex flex-col gap-6" role="search">
+        <div class="field">
+          <label class="field-label" for="subject">Subject</label>
+          <input id="subject" name="subject" class="input" value="{{ subject }}" maxlength="80" autocomplete="off">
+        </div>
+        <div class="grid grid-cols-[3fr_2fr] gap-3">
+          <div class="field">
+            <label class="field-label" for="city">City</label>
+            <input id="city" name="city" class="input" value="{{ city }}" maxlength="80" autocomplete="address-level2">
+          </div>
+          <div class="field">
+            <label class="field-label" for="zip">ZIP code</label>
+            <input id="zip" name="zip" class="input" value="{{ zip_code }}" maxlength="5" inputmode="numeric" autocomplete="postal-code">
+          </div>
+        </div>
+        <div>{{ button("Search", kind="primary", icon_name="search") }}</div>
+      </form>
+
+      {% if searched %}
+        <section aria-labelledby="results-title">
+          <h2 id="results-title" class="list-caption">{{ results|length }} tutor{{ '' if results|length == 1 else 's' }}</h2>
+          {% if results %}
+            <div class="list-group" role="list">
+              {% for p in results %}
+                <a href="{{ url_for('public.tutor_profile', slug=p.slug) }}" class="list-row list-row-inset" role="listitem">
+                  {{ avatar(p.user.first_name, p.user.last_name, photo_url(p.user)) }}
+                  <span class="flex min-w-0 flex-col">
+                    <span class="list-row-title truncate">{{ p.user.display_name }}</span>
+                    <span class="list-row-subtitle truncate">{{ p.subjects|map(attribute='subject.name')|join(', ') }}{% if p.city %} · {{ p.city }}{% endif %}</span>
+                  </span>
+                  {% if p.payment_mode != 'free' and p.rate_cents %}<span class="list-row-meta">{{ format_cents(p.rate_cents) }}/hr</span>{% endif %}
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            {% call card() %}<p class="text-callout text-secondary">No tutors match. Try fewer words, or just a subject.</p>{% endcall %}
+          {% endif %}
+        </section>
+      {% endif %}
+      <p class="text-footnote text-secondary">Results are listed alphabetically. {{ app_name }} doesn't check or vet tutors.</p>
+    {% endif %}
+  </div>
+{% endblock %}

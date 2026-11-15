@@ -137,3 +137,13 @@ class PolicyForm(FlaskForm):
         render_kw={"inputmode": "numeric"},
         description="Cancelling closer to the session than this counts as a late cancellation.",
     )
+
+
+class NotesForm(FlaskForm):
+    tutor_notes = TextAreaField(
+        "Private notes",
+        filters=[strip],
+        validators=[Length(max=4000, message="Keep notes under 4,000 characters.")],
+        render_kw={"rows": 6},
+        description="Only you can see these.",
+    )

@@ -1,0 +1,66 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, button, card, status %}
+{% from "components/icons.html" import icon %}
+{% block title %}Clients · {{ app_name }}{% endblock %}
+{% block page_title %}Clients{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if pending %}
+      <section aria-labelledby="requests-title">
+        <h2 id="requests-title" class="list-caption">Requests</h2>
+        <div class="list-group" role="list">
+          {% for c in pending %}
+            <div class="list-row list-row-inset flex-wrap" role="listitem">
+              {{ avatar(c.client.first_name, c.client.last_name, photo_url(c.client)) }}
+              <span class="flex min-w-0 flex-col">
+                <span class="list-row-title truncate">{{ c.client.display_name }}</span>
+                <span class="list-row-subtitle">{{ c.client.role|capitalize }}</span>
+              </span>
+              <span class="ml-auto flex gap-2">
+                <form method="post" action="{{ url_for('tutor.answer_request', connection_id=c.id, answer='decline') }}">
+                  {{ button_form.csrf_token }}<button type="submit" class="btn btn-secondary">Decline</button>
+                </form>
+                <form method="post" action="{{ url_for('tutor.answer_request', connection_id=c.id, answer='accept') }}">
+                  {{ button_form.csrf_token }}<button type="submit" class="btn btn-primary">Accept</button>
+                </form>
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if connected %}
+      <section aria-labelledby="connected-title">
+        <h2 id="connected-title" class="list-caption">Connected</h2>
+        <div class="list-group" role="list">
+          {% for c in connected %}
+            {% set kids = learners.get(c.client_id, []) %}
+            <a href="{{ url_for('tutor.client_detail', connection_id=c.id) }}" class="list-row list-row-inset" role="listitem">
+              {{ avatar(c.client.first_name, c.client.last_name, photo_url(c.client)) }}
+              <span class="flex min-w-0 flex-col">
+                <span class="list-row-title truncate">{{ c.client.display_name }}</span>
+                <span class="list-row-subtitle truncate">{% if c.client.role == 'parent' %}Parent{% if kids %} of {{ kids|map(attribute='first_name')|join(', ') }}{% endif %}{% else %}Student{% endif %}</span>
+              </span>
+              <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% call card("Invite clients", title_id="invite") %}
+      <p class="mb-4 text-callout text-secondary">Students and families who sign up with this link are connected to you right away.</p>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <label for="invite-link" class="sr-only">Your invite link</label>
+        <input id="invite-link" class="input" value="{{ invite_url }}" readonly>
+        <button type="button" class="btn {{ 'btn-secondary' if pending else 'btn-primary' }} shrink-0" data-copy="invite-link" data-copied-label="Copied">Copy link</button>
+      </div>
+      <form method="post" action="{{ url_for('tutor.new_invite') }}" class="mt-4">
+        {{ button_form.csrf_token }}
+        <button type="submit" class="btn btn-plain px-0">Make a new link</button>
+        <p class="field-help">The old link stops working. Anyone already connected stays connected.</p>
+      </form>
+    {% endcall %}
+  </div>
+{% endblock %}

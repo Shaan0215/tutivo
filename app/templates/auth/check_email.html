@@ -2,6 +2,7 @@
 {% block title %}Check your email · {{ app_name }}{% endblock %}
 {% block heading %}Check your email{% endblock %}
 {% block content %}
+  {% if connected_with %}<p class="mb-4 text-callout">You're connected with {{ connected_with }}.</p>{% endif %}
   <p class="text-callout">We sent a link to <strong class="font-semibold">{{ email or "your email address" }}</strong>. Open it to finish signing up.</p>
   <p class="mt-4 text-callout text-secondary">Didn't get it? Check your spam folder, or <a href="{{ url_for('auth.login') }}">sign in</a> and ask for a new link.</p>
 {% endblock %}

@@ -18,11 +18,12 @@ from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models.user import ADULT, UNDER_13, age_group_for
 from app.security import is_safe_next_url
-from app.services import accounts, tokens
+from app.services import accounts, connections, tokens
 from app.services.events import track
 from app.utils.timeutil import is_valid_timezone
 
 AGE_BLOCK_KEY = "signup_age_blocked"
+INVITE_KEY = "invite_token"
 SIGNUP_KEY = "signup"
 # Checked against a missing account so a wrong email takes as long as a wrong password.
 _DUMMY_HASH = generate_password_hash("not a real password")
@@ -30,6 +31,8 @@ _DUMMY_HASH = generate_password_hash("not a real password")
 
 def home_url() -> str:
     """Where people land after signing in. Becomes the dashboard in Phase 4e."""
+    if current_user.is_authenticated and current_user.role in connections.CLIENT_ROLES:
+        return url_for("client.tutors")
     if current_user.is_authenticated and current_user.role == "tutor":
         profile = current_user.tutor_profile
         if profile is None or profile.setup_completed_at is None:
@@ -39,9 +42,32 @@ def home_url() -> str:
 
 
 def start_session(user, remember: bool = False) -> None:
-    """Sign in with a fresh session (a new session ID, TRUST_AND_SAFETY.md §2)."""
+    """Sign in with a fresh session (a new session ID, TRUST_AND_SAFETY.md §2).
+
+    An invite link opened before signing in is kept and used to connect.
+    """
+    invite_token = session.get(INVITE_KEY)
     session.clear()
     login_user(user, remember=remember)
+    if invite_token:
+        _use_invite(invite_token, user)
+
+
+def _use_invite(token: str, user) -> None:
+    invite = connections.find_invite(token)
+    if invite is None or user.role not in connections.CLIENT_ROLES:
+        return
+    try:
+        connections.connect_via_invite(invite, user)
+    except connections.ConnectError:
+        return
+    flash(f"You're connected with {invite.tutor.first_name}.", "success")
+
+
+def _invite_tutor():
+    token = session.get(INVITE_KEY)
+    invite = connections.find_invite(token) if token else None
+    return invite.tutor if invite else None
 
 
 def _login_email_key() -> str:
@@ -74,12 +100,15 @@ def signup():
         return render_template("auth/too_young.html"), 403
 
     form = SignupStartForm()
+    invited_by = _invite_tutor()
+    if invited_by:
+        form.role.choices = [c for c in form.role.choices if c[0] != "tutor"]
     if form.validate_on_submit():
         try:
             month, year = validate_birth(form)
         except ValidationError as error:
             form.birth_year.errors = [str(error)]
-            return render_template("auth/signup_start.html", form=form), 400
+            return render_template("auth/signup_start.html", form=form, invited_by=invited_by), 400
         group = age_group_for(month, year, _today())
         if group == UNDER_13:
             # Nothing they entered is kept. Only this browser session is blocked.
@@ -88,11 +117,11 @@ def signup():
             return render_template("auth/too_young.html"), 403
         if form.role.data == "parent" and group != ADULT:
             form.role.errors = ["Parent accounts are for people 18 and older."]
-            return render_template("auth/signup_start.html", form=form), 400
+            return render_template("auth/signup_start.html", form=form, invited_by=invited_by), 400
         session[SIGNUP_KEY] = {"role": form.role.data, "month": month, "year": year}
         return redirect(url_for("auth.signup_details"))
     status = 400 if form.errors else 200
-    return render_template("auth/signup_start.html", form=form), status
+    return render_template("auth/signup_start.html", form=form, invited_by=invited_by), status
 
 
 @bp.route("/signup/details", methods=["GET", "POST"])
@@ -109,7 +138,7 @@ def signup_details():
         timezone = form.timezone.data
         if not is_valid_timezone(timezone or ""):
             timezone = _default_timezone()
-        accounts.sign_up(
+        user = accounts.sign_up(
             role=started["role"],
             email=form.email.data,
             password=form.password.data,
@@ -121,6 +150,12 @@ def signup_details():
         )
         session.pop(SIGNUP_KEY, None)
         session["check_email"] = form.email.data.lower()
+        invite = connections.find_invite(session.get(INVITE_KEY) or "")
+        if user is not None and invite is not None:
+            # Signing up through an invite connects right away (PLAN.md §3).
+            connections.connect_via_invite(invite, user)
+            session.pop(INVITE_KEY, None)
+            session["connected_with"] = invite.tutor.first_name
         return redirect(url_for("auth.check_email"))
     status = 400 if form.errors else 200
     return render_template("auth/signup_details.html", form=form, role=started["role"]), status
@@ -128,7 +163,11 @@ def signup_details():
 
 @bp.get("/check-email")
 def check_email():
-    return render_template("auth/check_email.html", email=session.get("check_email"))
+    return render_template(
+        "auth/check_email.html",
+        email=session.get("check_email"),
+        connected_with=session.get("connected_with"),
+    )
 
 
 @bp.get("/verify/<token>")

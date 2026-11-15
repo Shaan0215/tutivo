@@ -1,0 +1,30 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import button, card %}
+{% from "components/icons.html" import icon %}
+{% block title %}Learners · {{ app_name }}{% endblock %}
+{% block page_title %}Learners{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <p class="text-callout text-secondary">Add each child you book tutoring for. Only their first name and grade are saved, and only you and your tutors see them.</p>
+    {% if learners %}
+      <div class="list-group" role="list">
+        {% for l in learners %}
+          <a href="{{ url_for('client.edit_learner', learner_id=l.id) }}" class="list-row" role="listitem">
+            <span class="flex min-w-0 flex-col">
+              <span class="list-row-title">{{ l.first_name }}</span>
+              <span class="list-row-subtitle">{{ l.grade_level }}</span>
+            </span>
+            <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% call card("Add a learner", title_id="add-learner") %}
+      <form method="post" action="{{ url_for('client.add_learner') }}" novalidate class="flex flex-col gap-6">
+        {{ form.csrf_token }}
+        {% include "client/learner_fields.html" %}
+        <div>{{ button("Add learner", kind="primary") }}</div>
+      </form>
+    {% endcall %}
+  </div>
+{% endblock %}
