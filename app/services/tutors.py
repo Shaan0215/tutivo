@@ -106,8 +106,11 @@ def finish_setup(profile: TutorProfile) -> None:
 
 def checklist(profile: TutorProfile) -> list[tuple[str, bool]]:
     """What's left to make the profile useful. Shown until everything is done."""
+    from app.services.availability import rules_for
+
     return [
         ("Add a subject", bool(profile.subjects)),
+        ("Set your open times", bool(rules_for(profile.user_id))),
         ("Choose how clients pay you", "payment" in (profile.setup_steps or [])),
         ("Add a headline", bool(profile.headline)),
         ("Add a photo", bool(profile.user.photo_key)),
