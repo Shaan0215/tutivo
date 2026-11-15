@@ -43,13 +43,9 @@ if [ ! -f .env ]; then
   sed -i.bak "s|^SECRET_KEY=.*|SECRET_KEY=${SECRET}|" .env && rm -f .env.bak
 fi
 
-# 4. Database. Until Phase 1 adds migrations, the local database is created
-#    from schema.sql. The old tutorhub.db is never touched.
-mkdir -p instance
-if [ ! -f instance/dev.db ]; then
-  echo "Creating local database instance/dev.db"
-  python -c "import sqlite3; sqlite3.connect('instance/dev.db').executescript(open('schema.sql').read())"
-fi
+# 4. Database: apply any new migrations (creates instance/dev.db the first
+#    time). The old tutorhub.db is never touched.
+flask --app app db upgrade
 
 # 5. CSS build: added in Phase 3.
 
