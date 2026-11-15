@@ -1,5 +1,6 @@
 from datetime import date, datetime
 
+from flask_login import UserMixin
 from sqlalchemy import CheckConstraint, Integer, SmallInteger, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -38,7 +39,7 @@ def age_group_for(birth_month: int, birth_year: int, today: date) -> str:
     return ADULT
 
 
-class User(TimestampMixin, db.Model):
+class User(UserMixin, TimestampMixin, db.Model):
     __tablename__ = "users"
     __table_args__ = (
         CheckConstraint(f"role IN {ROLES}", name="role_valid"),
@@ -72,6 +73,18 @@ class User(TimestampMixin, db.Model):
     @validates("email")
     def _normalize_email(self, key, value: str) -> str:
         return value.strip().lower()
+
+    def get_id(self) -> str:
+        """What the session cookie stores: id plus session version (see app/security.py)."""
+        return f"{self.id}:{self.session_version}"
+
+    @property
+    def is_active(self) -> bool:
+        return self.deactivated_at is None
+
+    @property
+    def is_verified(self) -> bool:
+        return self.email_verified_at is not None
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
