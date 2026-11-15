@@ -1,14 +1,27 @@
 """Tutor profiles and the subjects they teach.
 
-Phase 1 creates the core profile fields. Phase 4a adds the rest (policies,
-booking settings) and Phase 4h adds the Stripe fields.
+Phase 1 created the core profile fields and Phase 4a added the rest. Each
+setting gets its screen in the phase that uses it (booking settings in 4c and
+4d, payment methods in 4g). Phase 4h adds the Stripe fields.
 """
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, String, Text, UniqueConstraint
+from datetime import datetime
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    CheckConstraint,
+    ForeignKey,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.extensions import db
-from app.models.types import CreatedAtMixin, TimestampMixin
+from app.models.types import CreatedAtMixin, TimestampMixin, UTCDateTime
 
 PAYMENT_MODES = ("free", "manual", "autopay")
 
@@ -18,6 +31,9 @@ class TutorProfile(TimestampMixin, db.Model):
     __table_args__ = (
         CheckConstraint(f"payment_mode IN {PAYMENT_MODES}", name="payment_mode_valid"),
         CheckConstraint("rate_cents IS NULL OR rate_cents >= 0", name="rate_not_negative"),
+        CheckConstraint("late_cancel_hours BETWEEN 0 AND 168", name="late_cancel_hours_valid"),
+        CheckConstraint("min_notice_hours BETWEEN 0 AND 336", name="min_notice_hours_valid"),
+        CheckConstraint("buffer_minutes BETWEEN 0 AND 240", name="buffer_minutes_valid"),
     )
 
     user_id: Mapped[int] = mapped_column(
@@ -42,6 +58,22 @@ class TutorProfile(TimestampMixin, db.Model):
     # Set to true for adult tutors when the profile is created (D4). Tutors
     # under 18 are never shown in search, whatever this says: see is_searchable.
     listed_in_search: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    # Optional fixed prices in cents for 30, 45, and 60 minutes, e.g. {"30": 2500}.
+    fixed_prices: Mapped[dict | None] = mapped_column(JSON)
+    cancellation_policy_text: Mapped[str | None] = mapped_column(Text)
+    # Cancelling inside this many hours before a session counts as a late cancel.
+    late_cancel_hours: Mapped[int] = mapped_column(SmallInteger, default=24, nullable=False)
+    # Manual mode: how clients pay, e.g. [{"method": "Venmo", "handle": "@name"}].
+    # Visible only to connected clients (Phase 4g).
+    payment_methods: Mapped[list | None] = mapped_column(JSON)
+    default_meeting_link: Mapped[str | None] = mapped_column(String(500))
+    auto_confirm: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    min_notice_hours: Mapped[int] = mapped_column(SmallInteger, default=12, nullable=False)
+    buffer_minutes: Mapped[int] = mapped_column(SmallInteger, default=0, nullable=False)
+    # Guided setup steps the tutor has finished or skipped, e.g. ["subjects", "where"].
+    setup_steps: Mapped[list | None] = mapped_column(JSON)
+    # When the tutor finished guided setup.
+    setup_completed_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
     user = relationship("User", back_populates="tutor_profile")
     subjects = relationship("TutorSubject", back_populates="tutor", cascade="all, delete-orphan")
