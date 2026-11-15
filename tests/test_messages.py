@@ -62,10 +62,11 @@ def test_polling_by_id_never_skips_messages_sent_in_the_same_second(db, tutor, s
 
 def test_poll_marks_incoming_read(db, tutor, student, pair):  # noqa: F811
     tutor_browser, _ = pair
-    messaging.send(student, tutor, "Read me")
-    assert messaging.unread_total(tutor) == 1
+    message = messaging.send(student, tutor, "Read me")
+    assert message.read_at is None
     poll(tutor_browser, student.id)
-    assert messaging.unread_total(tutor) == 0
+    db.session.refresh(message)
+    assert message.read_at is not None
 
 
 def test_inbox_shows_unread_counts(db, tutor, student, pair):  # noqa: F811

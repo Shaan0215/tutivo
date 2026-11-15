@@ -217,10 +217,6 @@ def cancel_deletion(user: User) -> None:
     db.session.commit()
 
 
-def is_deleted(user: User) -> bool:
-    return user.email.endswith("@" + DELETED_DOMAIN)
-
-
 def erase(user: User) -> None:
     """Remove the person's data for good. Called by the scheduled job."""
     now = utcnow()
