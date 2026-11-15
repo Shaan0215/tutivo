@@ -5,7 +5,7 @@
       <a href="{{ url_for('public.index') }}" class="text-title-3 font-semibold text-text no-underline">{{ app_name }}</a>
     </header>
     <main id="content" class="mx-auto w-full max-w-[400px] flex-1 px-4 py-8">
-      <div class="card">
+      <div class="card vt-card">
         <h1 class="mb-6 text-title-2">{% block heading %}{% endblock %}</h1>
         {% include "components/messages.html" %}
         {% block content %}{% endblock %}
