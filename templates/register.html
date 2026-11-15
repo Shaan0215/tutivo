@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block main %}
+<div class="auth-card">
+    <h1>Create Your Account</h1>
+    <form action="/register" method="post">
+
+        <div class="mb-3">
+            <label class="form-label">I am a...</label><br>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="role" id="role-student" value="student" checked>
+                <label class="form-check-label" for="role-student">Student</label>
+            </div>
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="role" id="role-tutor" value="tutor">
+                <label class="form-check-label" for="role-tutor">Tutor</label>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col mb-3">
+                <label class="form-label">First Name</label>
+                <input class="form-control" name="first_name" type="text" required>
+            </div>
+            <div class="col mb-3">
+                <label class="form-label">Last Name</label>
+                <input class="form-control" name="last_name" type="text" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input class="form-control" name="username" type="text" required>
+            <div class="form-text">This is what tutors/students will use to connect with you.</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input class="form-control" name="email" type="email" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Street Address</label>
+            <input class="form-control" name="street_address" type="text" required>
+        </div>
+
+        <div class="row">
+            <div class="col mb-3">
+                <label class="form-label">City</label>
+                <input class="form-control" name="city" type="text" required>
+            </div>
+            <div class="col-3 mb-3">
+                <label class="form-label">State</label>
+                <input class="form-control" name="state" type="text" required>
+            </div>
+            <div class="col-3 mb-3">
+                <label class="form-label">ZIP</label>
+                <input class="form-control" name="zip_code" type="text" required>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input class="form-control" name="password" type="password" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <input class="form-control" name="confirmation" type="password" required>
+        </div>
+
+        <button class="btn btn-primary w-100" type="submit">Sign Up</button>
+    </form>
+</div>
+{% endblock %}

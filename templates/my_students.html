@@ -1,0 +1,62 @@
+{% extends "layout.html" %}
+{% block main %}
+
+<h1>My Students</h1>
+
+<!-- Same shape as my_tutors.html -- connect by username, then pending_incoming /
+     pending_outgoing / accepted, built the same way in the my_students() route. -->
+<form method="post" action="/connect" class="connect-form">
+    <input type="text" name="target_username" class="form-control" placeholder="Student's username" required>
+    <button class="btn btn-primary" type="submit">Send Request</button>
+</form>
+
+<!-- pending_incoming and pending_outgoing sections below: identical structure to
+     my_tutors.html, with c.student_first_name / c.student_last_name instead
+     of c.tutor_first_name / c.tutor_last_name. -->
+{% if pending_incoming %}
+<section class="card-block">
+    <h2>Waiting on You</h2>
+    {% for c in pending_incoming %}
+        <div class="connection-row">
+            <span>{{ c.student_first_name }} {{ c.student_last_name }} wants to connect</span>
+            <form method="post" action="/connections/{{ c.id }}/respond" class="d-inline">
+                <button name="action" value="accept" class="btn btn-sm btn-success">Accept</button>
+                <button name="action" value="decline" class="btn btn-sm btn-outline-danger">Decline</button>
+            </form>
+        </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+{% if pending_outgoing %}
+<section class="card-block">
+    <h2>Requests Sent</h2>
+    {% for c in pending_outgoing %}
+        <div class="connection-row">
+            <span>{{ c.student_first_name }} {{ c.student_last_name }} &mdash; pending</span>
+        </div>
+    {% endfor %}
+</section>
+{% endif %}
+<section class="card-block">
+    <h2>Your Students</h2>
+    {% if accepted %}
+        {% for c in accepted %}
+            <div class="student-card">
+                <div class="d-flex justify-content-between">
+                    <h3>{{ c.student_first_name }} {{ c.student_last_name }}</h3>
+                    <a href="/messages/{{ c.student_id }}" class="btn btn-sm btn-outline-secondary">Message</a>
+                </div>
+                <!-- Private notes, one per student -- posts to update_notes(). -->
+                <form method="post" action="/connections/{{ c.id }}/notes">
+                    <textarea name="tutor_notes" class="form-control" rows="2"
+                        placeholder="Private notes about this student...">{{ c.tutor_notes or "" }}</textarea>
+                    <button class="btn btn-sm btn-outline-primary mt-1" type="submit">Save Notes</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-muted">No students yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

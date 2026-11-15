@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block main %}
+
+<h1>My Tutors</h1>
+
+<a href="/find-tutors" class="btn btn-primary mb-3"><i class="bi bi-search"></i> Find a Tutor</a>
+
+{% if pending_incoming %}
+<section class="card-block">
+    <h2>Waiting on You</h2>
+    {% for c in pending_incoming %}
+        <div class="connection-row">
+            <span>{{ c.tutor_first_name }} {{ c.tutor_last_name }} wants to connect</span>
+            <form method="post" action="/connections/{{ c.id }}/respond" class="d-inline">
+                <button name="action" value="accept" class="btn btn-sm btn-success">Accept</button>
+                <button name="action" value="decline" class="btn btn-sm btn-outline-danger">Decline</button>
+            </form>
+        </div>
+    {% endfor %}
+</section>
+{% endif %}
+{% if pending_outgoing %}
+<section class="card-block">
+    <h2>Requests Sent</h2>
+    {% for c in pending_outgoing %}
+        <div class="connection-row">
+            <span>{{ c.tutor_first_name }} {{ c.tutor_last_name }} &mdash; pending</span>
+        </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+<section class="card-block">
+    <h2>Your Tutors</h2>
+    {% if accepted %}
+        <div class="tutor-grid">
+        {% for c in accepted %}
+            <div class="tutor-card">
+                <h3>{{ c.tutor_first_name }} {{ c.tutor_last_name }}</h3>
+                <a href="/messages/{{ c.tutor_id }}" class="btn btn-sm btn-outline-secondary">Message</a>
+            </div>
+        {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-muted">No tutors yet. Tap "Find a Tutor" above to get started.</p>
+    {% endif %}
+</section>
+
+{% endblock %}

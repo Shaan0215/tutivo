@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block main %}
+
+<h1>Request a Session</h1>
+
+<form method="post" action="/session/new">
+    <div class="mb-3">
+        <label class="form-label">{{ "Tutor" if session.role == "student" else "Student" }}</label>
+        <select name="counterpart_id" class="form-select" required>
+            {% for c in connections %}
+                <option value="{{ c.other_id }}">{{ c.other_first_name }} {{ c.other_last_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Subject</label>
+        <input type="text" name="subject_name" class="form-control" placeholder="e.g. Algebra" required>
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Date</label>
+        <input type="date" name="session_date" class="form-control" required>
+    </div>
+
+    <div class="row">
+        <div class="col mb-3">
+            <label class="form-label">Start Time</label>
+            <input type="time" name="start_time" class="form-control" required>
+        </div>
+        <div class="col mb-3">
+            <label class="form-label">End Time</label>
+            <input type="time" name="end_time" class="form-control" required>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Topics to Cover (optional)</label>
+        <textarea name="topics_to_cover" class="form-control" rows="2"></textarea>
+    </div>
+
+    <button class="btn btn-primary w-100" type="submit">Send Request</button>
+</form>
+{% endblock %}

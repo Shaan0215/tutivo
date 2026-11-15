@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block main %}
+
+<h1>{{ other_first_name }} {{ other_last_name }}</h1>
+
+<div id="message-thread"
+     class="message-thread"
+     data-other-id="{{ other_id }}"
+     data-last-timestamp="{{ last_timestamp }}">
+    {% for m in messages %}
+        <div class="message-bubble {{ 'mine' if m.sender_id == session.user_id else 'theirs' }}">
+            {{ m.body }}
+            <span class="message-time">{{ m.created_at }}</span>
+        </div>
+    {% endfor %}
+</div>
+
+<form method="post" action="/messages/{{ other_id }}/send" class="message-form" id="message-form">
+    <input type="text" name="body" class="form-control" placeholder="Type a message..." required autocomplete="off">
+    <button class="btn btn-primary" type="submit"><i class="bi bi-send"></i></button>
+</form>
+{% endblock %}

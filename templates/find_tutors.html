@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block main %}
+
+<h1>Find Tutors</h1>
+
+<form method="get" action="/find-tutors" class="filter-bar">
+    <input type="text" name="subject" class="form-control" placeholder="Subject (e.g. Algebra)" value="{{ subject_query }}">
+    <input type="text" name="city" class="form-control" placeholder="City" value="{{ city_query }}">
+    <input type="text" name="zip_code" class="form-control" placeholder="ZIP" value="{{ zip_query }}">
+    <button class="btn btn-primary" type="submit">Search</button>
+</form>
+{% if tutors %}
+    <div class="tutor-grid">
+    {% for t in tutors %}
+        <div class="tutor-card">
+            <h3>{{ t.first_name }} {{ t.last_name }}</h3>
+            <p class="text-muted">{{ t.city }}, {{ t.state }}</p>
+            {% if t.subjects_csv %}
+                <p class="subject-chips">
+                    {% for name in t.subjects_csv.split(', ') %}
+                        <span class="badge-subject">{{ name }}</span>
+                    {% endfor %}
+                </p>
+            {% endif %}
+            {% if t.hourly_rate %}<p>${{ "%.2f"|format(t.hourly_rate) }}/hr</p>{% endif %}
+            <p>{{ t.bio or "" }}</p>
+            <form method="post" action="/connect">
+                <input type="hidden" name="target_username" value="{{ t.username }}">
+                <button class="btn btn-sm btn-outline-primary" type="submit">Connect</button>
+            </form>
+        </div>
+    {% endfor %}
+    </div>
+{% else %}
+    <p class="text-muted">No tutors matched your search.</p>
+{% endif %}
+{% endblock %}

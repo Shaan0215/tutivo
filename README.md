@@ -1,0 +1,21 @@
+# TutorHub
+#### Video Demo: https://youtu.be/l3y1HUv8OyI
+#### Description:
+TutorHub is a web app that connects students with tutors for one-on-one sessions. A student can search for a tutor by subject, city, or ZIP code, send a connection request, and once the tutor accepts, book an actual session. Tutors get a dashboard of pending requests, a revenue summary broken down by week, month, and total, and a simple bookeeping calendar so they don't have to track their schedule anywhere else. Anyone who's connected with someone can message them, and new messages show up without refreshing the page.
+
+Every account is either a student or a tutor, decided at registration and stored as a role column on the users table. That one decision runs through almost every route in app.py. Instead of writing a single dashboar or a single connection page, I mostly wrote two versions side by side, and let the role decide which one is shown. It makes some of the files longer, but it also means I never have to dig through one template full of nested if-statements to figure out what a tutor is looking at.
+
+The connections table is the part I spen the most time on, because a connection between a tutor and a student is the same kind no matter who clicked the button first. I keep tutor_id and student_id as seperate columns rather than two interchangeable "user" slots, and I add a requested_by column so the app can remember who sent the request. That column matters (respond_connection() checks it against the logged-in user's own id) so nobody can accidentally accept or decline a request they sent themselves. Sessions follow the same shape, just with more possible statuses, since an actual session happening involves more steps than a connection simply existing or not.
+
+Booking a session runs through three checks in new_session(): the two people must already be connected, the date can't be in the past and the start time must come before the end time, and the tutor can't already have a confirmed session overlapping the requested time. That last check catches any overlap, not just an exact match, so two sessions cant't stack even if they only share a few minutes. Tutors track their schedule through the calendar page, which lists every confirmed and completed session by date.
+
+I snapshot the tutor's hourly rate onto the session row when it's booked, instead of looking it up fresh each time, so a tutor raising their rate later doesn't change what a student owes for a session that already happened.
+
+Messaging uses plain polling instead of anything fancier. script.js calls /messages/\<id>\/poll every three second with a since timestamp, and the route only sends back messages newer than that keeping the request small even in a long conversation. Opening a conversation also marks any unread messages from that person as read, using a read_at timestamp on each row. It's not real-time in the WebSocket sense, but a three-second delay is fine for a tutoring app.
+
+##### File by file:
+schema.sql defines five tables: users, tutor_subjects, connections, sessions, and messages, plus indexes on tutor_id and student_id for sessions and connections. Tutors manage the subject they teach, adding or removing rows in tutor_subjects, from the account settins page.
+helpers.py holds apology(), login_required(), and a role_required() decorator so routes like /find_tutors can require a specific role without repeating that check everywhere.
+app.py holds every route: registration, login, both dashboards, tutor search, the connection and session flows, messaging, and account settings, including profile picture uploads, which are restricted to png, jpg, and jpeg and saved through secure_filename. The templates folder has sixteen files, one per page all extending a shared layout.html that golds the top bar, bottom bar navigation, and CDN links.
+static/styles.css handles the navy-and-gold look and the bottom tab bar, meant to feel more like a phone app than a typical Bootstrap site, and color-codes the session status badge: gold for requested, navy for confirmed, green for completed, red for declined or cancelled.
+static/script.js covers the two spots that needed JavaScript: the profile picture preview on the account page, and the message polling loop.
