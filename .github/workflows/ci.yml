@@ -10,7 +10,24 @@ permissions:
 
 jobs:
   test:
+    name: test (${{ matrix.database }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgresql]
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tutivo
+          POSTGRES_PASSWORD: tutivo
+          POSTGRES_DB: tutivo_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +47,8 @@ jobs:
         run: ruff format --check .
 
       - name: Tests
+        env:
+          TEST_DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgresql+pg8000://tutivo:tutivo@localhost:5432/tutivo_test' || '' }}
         run: pytest
 
       - name: Check dependencies for known security issues

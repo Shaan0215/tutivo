@@ -385,14 +385,14 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 
 ### Phase 1: Foundation
 
-- [ ] App factory and blueprints (§4). `APP_NAME` setting.
-- [ ] SQLAlchemy models and first migration for: users, tutor_profiles, subjects, tutor_subjects, events, audit_log. Delete `schema.sql`.
-- [ ] Time zone and money utilities, unit tested.
-- [ ] `flask run-jobs` command with an empty job list and a test that running it twice is harmless.
-- [ ] Console mailer (prints emails locally) behind a small `send_email()` function.
-- [ ] `track(event)` helper writing to `events`.
-- [ ] `scripts/seed_demo.py`: clearly fake demo data. Refuses to run in production.
-- [ ] Remove the `cs50` dependency.
+- [x] App factory and blueprints (§4). `APP_NAME` setting.
+- [x] SQLAlchemy models and first migration for: users, tutor_profiles, subjects, tutor_subjects, events, audit_log. Delete `schema.sql`.
+- [x] Time zone and money utilities, unit tested.
+- [x] `flask run-jobs` command with an empty job list and a test that running it twice is harmless.
+- [x] Console mailer (prints emails locally) behind a small `send_email()` function.
+- [x] `track(event)` helper writing to `events`.
+- [x] `scripts/seed_demo.py`: clearly fake demo data. Refuses to run in production.
+- [x] Remove the `cs50` dependency.
 
 **Done when:** tests pass on SQLite and PostgreSQL in CI and `cs50` is gone.
 
