@@ -408,3 +408,23 @@ def test_cookie_notice_shows_once(browser, live_server):
     assert not notice.is_visible()
     page.reload()
     assert not page.locator("#cookie-notice").is_visible()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/admin",
+        "/admin/reports",
+        "REPORT",
+        "/admin/users?q=sam",
+        "/admin/metrics",
+        "/admin/feedback",
+        "/admin/deletions",
+    ],
+)
+def test_admin_pages(page, live_server, live_app, path):
+    sign_in(page, live_server, email="operator@example.com")
+    if path == "REPORT":
+        path = f"/admin/reports/{live_app.config['BROWSER_REPORT_ID']}"
+    page.goto(live_server + path)
+    check(page)
