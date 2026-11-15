@@ -37,3 +37,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Rate limits.** Five wrong passwords for one account in 15 minutes locks that account's sign-in for a while (successful sign-ins don't count). There are also limits per device on signup, reset, and email changes.
 - **Security headers.** Instructions sent with every page. The Content Security Policy tells the browser to load only Tutivo's own files and never to run inline scripts. Others block framing and turn off the camera, microphone, and location.
 - **404, not 403.** Asking for someone else's record gives "not found", the same as a record that doesn't exist, so nobody can learn which ids exist.
+
+## Phase 3: Design system and app shell
+
+- **Design tokens.** Every color is a named variable (`--surface`, `--text-secondary`) defined once in `app/static/src/app.css`, with a light and a dark value. Components use the names, never raw colors, so dark mode is just a second set of values.
+- **Tailwind.** Small utility classes (`p-6`, `rounded-2xl`, `text-secondary`) written in the HTML. `scripts/build_css.sh` scans the templates and builds one small CSS file with only the classes actually used. The Tailwind program is downloaded at a pinned version and its fingerprint (SHA-256) is checked, so a tampered download is refused.
+- **No theme flash.** `theme.js` runs before the page is drawn and applies Light, Dark, or System. Signed-in pages also get the choice from the server, so it follows you between devices.
+- **Content Security Policy in practice.** The policy blocks inline scripts and inline `style=` attributes. That's why every script is a separate file and the segmented control slides using CSS alone (`:has(input:checked)`), with no JavaScript.
+- **Components as macros.** `button()`, `card()`, `status()`, `avatar()`, `segmented()`, `toggle()`, `dialog()`, and the rest live in `app/templates/components/`. Every page uses them, so the same action always looks the same. `/dev/components` shows them all (local only).
+- **App shell.** Desktop has a frosted 240px sidebar, tablets a 72px icon strip that widens on hover or focus, and phones a top bar plus a bottom tab bar. Navigation only lists pages that exist.
+- **Accessibility testing.** `tests/browser/` opens every page in a real headless Chrome, in light and dark, and runs axe-core. It fails on any WCAG 2.2 AA violation, any browser error (including a blocked script), or sideways scrolling at phone width. On its first run it found real problems: low-contrast gray-on-gray text and links that relied on color alone.

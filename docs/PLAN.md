@@ -377,7 +377,7 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 - [x] `.env.example` listing every setting the project will need, with a comment for each. `.env` stays gitignored.
 - [x] `scripts/dev.sh`: one command to install, migrate, build CSS, and run.
 - [x] ruff and pytest, with a first smoke test against the current app.
-- [ ] GitHub Actions CI on every PR. Dependabot. Branch protection on `main`.
+- [x] GitHub Actions CI on every PR. Dependabot. Branch protection on `main`. *(Branch protection needs a paid plan on private repos. The owner chose on 2026-11-14 to turn it on in Phase 9, when the repo goes public.)*
 - [x] Create `docs/LEARNING_LOG.md`, `docs/UX_TESTS.md`, `docs/FRICTION_LOG.md`, `docs/PILOT.md`, and `CHANGELOG.md` with short headers.
 - [ ] Owner lesson: what a branch, commit, and pull request are. The owner makes one small commit and merges the PR themselves.
 
@@ -416,14 +416,14 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 
 Follow DESIGN.md.
 
-- [ ] Tailwind v4 standalone build with a pinned version. Design tokens. Light, dark, and system themes with no flash, using an external script (no inline JS).
-- [ ] htmx, self-hosted and configured for the Content Security Policy.
-- [ ] Component macros (DESIGN.md §7).
-- [ ] Layouts: marketing, auth, app (sidebar on desktop, tab bar on mobile), email.
-- [ ] `/dev/components` page (local only).
-- [ ] Error pages.
-- [ ] Restyle the Phase 2 screens with the components.
-- [ ] Install Playwright and axe-core. Add an accessibility test for every existing page to CI.
+- [x] Tailwind v4 standalone build with a pinned version. Design tokens. Light, dark, and system themes with no flash, using an external script (no inline JS).
+- [x] htmx, self-hosted and configured for the Content Security Policy.
+- [x] Component macros (DESIGN.md §7).
+- [x] Layouts: marketing, auth, app (sidebar on desktop, tab bar on mobile), email.
+- [x] `/dev/components` page (local only).
+- [x] Error pages.
+- [x] Restyle the Phase 2 screens with the components.
+- [x] Install Playwright and axe-core. Add an accessibility test for every existing page to CI.
 
 **Done when:** the components page is screenshotted at 390px and 1440px in both themes and shown to the owner, and the DESIGN.md §10 audit passes.
 
@@ -589,7 +589,7 @@ Follow TRUST_AND_SAFETY.md.
 
 - [ ] README: what it is, who uses it, live link, real screenshots, features, tech stack, architecture, how to run it, an honest "How this was built" section (the owner's product decisions and user research, built with AI coding tools), and an "Origin" section linking the CS50 video and the original README (moved to `docs/cs50-original.md`).
 - [ ] Before making the repo public: scan the git history for secrets and confirm no real user data is committed.
-- [ ] Make the repo public (D9).
+- [ ] Make the repo public (D9). Then turn on branch protection for `main` (deferred from Phase 0).
 - [ ] Onboarding kit for tutors: a one-page guide and a message to send their students.
 
 ---
