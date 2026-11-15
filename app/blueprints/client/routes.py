@@ -70,7 +70,13 @@ def find():
     searched = any([subject.strip(), city.strip(), zip_code.strip()])
     results = []
     if searched and not _teen_search_blocked():
-        results = search_tutors(subject, city, zip_code)
+        from app.services.safety import is_blocked
+
+        results = [
+            p
+            for p in search_tutors(subject, city, zip_code)
+            if not is_blocked(current_user.id, p.user_id)
+        ]
     return render_template(
         "client/find.html",
         subject=subject,

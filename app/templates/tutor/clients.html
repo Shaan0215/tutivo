@@ -51,6 +51,9 @@
 
     {% call card("Invite clients", title_id="invite") %}
       <p class="mb-4 text-callout text-secondary">Students and families who sign up with this link are connected to you right away.</p>
+      {% if not invite_url %}
+        <p class="text-callout">Confirm your email to get your invite link. <a href="{{ url_for('account.settings') }}">Resend the link</a></p>
+      {% else %}
       <div class="flex flex-col gap-3 sm:flex-row">
         <label for="invite-link" class="sr-only">Your invite link</label>
         <input id="invite-link" class="input" value="{{ invite_url }}" readonly>
@@ -61,6 +64,7 @@
         <button type="submit" class="btn btn-plain px-0">Make a new link</button>
         <p class="field-help">The old link stops working. Anyone already connected stays connected.</p>
       </form>
+      {% endif %}
     {% endcall %}
   </div>
 {% endblock %}

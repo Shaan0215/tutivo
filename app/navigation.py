@@ -26,11 +26,12 @@ class NavItem:
 NAV_ITEMS = [
     NavItem("Home", "home", "home.index", roles=PEOPLE),
     NavItem("Sessions", "calendar", "sessions.index", roles=PEOPLE),
+    NavItem("Messages", "message", "messages.index", roles=PEOPLE),
     NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
-    NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",)),
+    NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",), in_tab_bar=False),
     NavItem("Profile", "person", "tutor.profile", roles=("tutor",), in_tab_bar=False),
     NavItem("Tutors", "people", "client.tutors", roles=("student", "parent")),
-    NavItem("Find", "search", "client.find", roles=("student", "parent")),
+    NavItem("Find", "search", "client.find", roles=("student", "parent"), in_tab_bar=False),
     NavItem("Learners", "person", "client.learners", roles=("parent",), in_tab_bar=False),
     NavItem("Settings", "settings", "account.settings"),
 ]
@@ -51,6 +52,7 @@ def is_current(item: NavItem) -> bool:
         "client.tutors": ("client.tutors", "client.request"),
         "client.learners": ("client.learners", "client.edit_learner"),
         "sessions.index": ("sessions.",),
+        "messages.index": ("messages.",),
     }
     return any(endpoint.startswith(prefix) for prefix in groups.get(item.endpoint, ())) or (
         endpoint == item.endpoint

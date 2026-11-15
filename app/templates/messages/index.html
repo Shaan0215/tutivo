@@ -1,0 +1,49 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, card, empty_state %}
+{% block title %}Messages · {{ app_name }}{% endblock %}
+{% block page_title %}Messages{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if rows %}
+      <div class="list-group" role="list">
+        {% for row in rows %}
+          <a href="{{ url_for('messages.thread', user_id=row.other.id) }}" class="list-row list-row-inset" role="listitem">
+            {{ avatar(row.other.first_name, row.other.last_name, photo_url(row.other)) }}
+            <span class="flex min-w-0 flex-1 flex-col">
+              <span class="list-row-title truncate {{ 'font-semibold' if row.unread }}">{{ row.other.display_name }}</span>
+              <span class="list-row-subtitle truncate {{ 'text-text' if row.unread }}">{% if row.last.sender_id == current_user.id %}You: {% endif %}{{ row.last.body }}</span>
+            </span>
+            <span class="ml-auto flex shrink-0 flex-col items-end gap-1">
+              <span class="text-footnote text-secondary tabular-nums">{{ label(row.last.created_at) }}</span>
+              {% if row.unread %}<span class="flex items-center gap-1 text-footnote font-medium text-text"><span class="status-dot bg-accent" aria-hidden="true"></span>{{ row.unread }} new</span>{% endif %}
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if start_with %}
+      <section aria-labelledby="start-title">
+        <h2 id="start-title" class="list-caption">Start a conversation</h2>
+        <div class="list-group" role="list">
+          {% for person in start_with %}
+            <a href="{{ url_for('messages.thread', user_id=person.id) }}" class="list-row list-row-inset" role="listitem">
+              {{ avatar(person.first_name, person.last_name, photo_url(person)) }}
+              <span class="list-row-title truncate">{{ person.display_name }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if not rows and not start_with %}
+      {% call card() %}
+        {% if current_user.role == 'tutor' %}
+          {{ empty_state("You can message clients once you're connected. Share your invite link to connect.", "Go to Clients", url_for('tutor.clients')) }}
+        {% else %}
+          {{ empty_state("You can message tutors once you're connected.", "Find a tutor", url_for('client.find')) }}
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+  </div>
+{% endblock %}

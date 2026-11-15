@@ -1,0 +1,21 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import button %}
+{% block title %}Report · {{ app_name }}{% endblock %}
+{% block page_title %}Report {{ description }}{% endblock %}
+{% block content %}
+  <form method="post" class="flex max-w-[680px] flex-col gap-6" novalidate>
+    {{ button_form.csrf_token }}
+    <p class="text-callout">If someone is in danger right now, call 911.</p>
+    <fieldset class="card flex flex-col gap-3">
+      <legend class="field-label mb-2">What's wrong?</legend>
+      {% for value, label in categories %}
+        <label class="choice text-body"><input type="radio" name="category" value="{{ value }}" class="check" required><span>{{ label }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <div class="field">
+      <label for="note" class="field-label">Anything else we should know? (optional)</label>
+      <textarea id="note" name="note" class="input h-auto py-2" rows="4" maxlength="1000"></textarea>
+    </div>
+    <div>{{ button("Send report", kind="primary") }}</div>
+  </form>
+{% endblock %}

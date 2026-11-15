@@ -92,3 +92,12 @@ Hallway test: *not yet run.* (Owner task: a student books a session on their pho
 - Previous, Next, and Today buttons.
 
 Taps: tutor confirms a request in **1 tap** from home (target: 1). Marks a session completed in **1 tap** (target: 1).
+
+### 4f: Messages
+
+1. **Messages** tab: conversations, newest first, each with the other person, a preview of the last message, and how many are unread. Below that, connected people you haven't messaged yet, so starting a conversation is 1 tap.
+2. Open a conversation: messages with times, newest at the bottom, and a box with **Send**. New messages appear on their own (no refresh) while the page is open and visible.
+3. "Message" buttons on a client's page (for tutors) and on each session page jump straight into the conversation.
+4. Each message has **Report**, and the conversation has **Block** (TRUST_AND_SAFETY.md §4: report and block are one tap away in every conversation).
+
+Taps: open the tab, tap a conversation, type, then **Send**: **3 taps**.

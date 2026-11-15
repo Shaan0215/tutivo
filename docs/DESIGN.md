@@ -36,7 +36,7 @@ Define these as CSS variables in `static/src/app.css` and expose them to Tailwin
 | `--border` | `#D2D2D7` | `#38383A` | Hairline borders (1px) |
 | `--accent` | `#0071E3` | `#0A84FF` | Active tab indicator, focus ring, selected state |
 | `--accent-fill` | `#0071E3` | `#0071E3` | Primary button background (**see §2.3**) |
-| `--accent-fill-hover` | `#0077ED` | `#0077ED` | Primary button hover |
+| `--accent-fill-hover` | `#0068D6` | `#0068D6` | Primary button hover (**see §2.3**) |
 | `--accent-text` | `#0066CC` | `#0A84FF` | Text links |
 | `--on-accent` | `#FFFFFF` | `#FFFFFF` | Text on the accent fill |
 | `--green` | `#34C759` | `#30D158` | Status dot: confirmed / online |
@@ -86,6 +86,7 @@ Found by the automated accessibility check in Phase 3 and fixed (approved by the
 |---|---|---|
 | `#FF3B30` text on `--fill` | about 3.0:1 | Destructive text uses `--red-text`: `#B8000F` in light (about 5.1:1 on `--fill-hover`), `#FF8A80` in dark (about 5.0:1 on `#3A3A3C`). |
 | `--text-secondary` initials on `--fill` | 4.15:1 light, 4.27:1 dark | Avatar initials use `--text`. |
+| White text on `#0077ED` (primary hover) | 4.32:1 | Found in Phase 4f. The hover fill is a slightly darker `#0068D6` (5.31:1), so a button stays readable while the pointer rests on it. |
 | `#0A84FF` text on `#2C2C2E` | 3.82:1 | The current nav item keeps `--text` for its label; only its icon is accent. |
 
 Phase 7 re-verifies every pair with an automated contrast check.

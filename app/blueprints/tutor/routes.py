@@ -343,13 +343,16 @@ def clients():
             db.select(Learner).where(Learner.parent_id.in_(parent_ids)).order_by(Learner.first_name)
         ):
             learners.setdefault(learner.parent_id, []).append(learner)
-    invite = connections.link_invite(current_user)
+    invite_url = None
+    if current_user.is_verified:  # TRUST_AND_SAFETY.md §2: confirmed email before invites
+        invite = connections.link_invite(current_user)
+        invite_url = url_for("public.invite", token=invite.token, _external=True)
     return render_template(
         "tutor/clients.html",
         connected=connected,
         pending=[c for c in rows if c.status == "pending"],
         learners=learners,
-        invite_url=url_for("public.invite", token=invite.token, _external=True),
+        invite_url=invite_url,
         button_form=ButtonForm(formdata=None),
     )
 
@@ -427,7 +430,7 @@ def end_client(connection_id):
 @tutor_only
 @limiter.limit("10 per day")
 def new_invite():
-    if ButtonForm().validate_on_submit():
+    if ButtonForm().validate_on_submit() and current_user.is_verified:
         connections.new_link_invite(current_user)
         flash("New link made. The old link no longer works.", "success")
     return redirect(url_for("tutor.clients") + "#invite-title")

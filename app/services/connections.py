@@ -103,6 +103,10 @@ def connect_via_invite(invite: Invite, client: User) -> Connection:
         raise ConnectError("Invite links are for students and families.")
     if client.id == invite.tutor_id:
         raise ConnectError("That's your own invite link.")
+    from app.services.safety import is_blocked
+
+    if is_blocked(client.id, invite.tutor_id):
+        raise ConnectError("This invite isn't available.")
     connection = get_connection(invite.tutor_id, client.id)
     now = utcnow()
     if connection is None:
@@ -131,7 +135,14 @@ def can_request(client: User, tutor: User) -> str | None:
     """None if the client may send this tutor a request, otherwise the reason."""
     if client.role not in CLIENT_ROLES:
         return "Only students and parents can send requests to tutors."
-    if tutor.role != "tutor" or tutor.deactivated_at is not None or tutor.tutor_profile is None:
+    from app.services.safety import is_blocked
+
+    if (
+        tutor.role != "tutor"
+        or tutor.deactivated_at is not None
+        or tutor.tutor_profile is None
+        or is_blocked(client.id, tutor.id)
+    ):
         return "That tutor isn't available."
     if not tutor.is_adult():
         return f"Ask {tutor.first_name} for their invite link to connect."
