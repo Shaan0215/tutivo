@@ -1,10 +1,13 @@
 from datetime import UTC, date, datetime, timedelta, timezone
 
 import pytest
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 
 from app.models import Subject, TutorProfile, TutorSubject, User
 from app.models.user import ADULT, TEEN, UNDER_13, age_group_for
+
+# pg8000 reports check and foreign key violations as ProgrammingError.
+REJECTED = (IntegrityError, ProgrammingError)
 
 
 def make_user(db, email="a@example.com", role="tutor", birth=(1, 1990), **extra):
@@ -39,7 +42,7 @@ def test_password_is_hashed(db):
 
 
 def test_role_must_be_known(db):
-    with pytest.raises(IntegrityError):
+    with pytest.raises(REJECTED):
         make_user(db, role="wizard")
 
 
@@ -114,6 +117,6 @@ def test_tutor_subjects(db):
 
 
 def test_foreign_keys_are_enforced(db):
-    with pytest.raises(IntegrityError):
+    with pytest.raises(REJECTED):
         db.session.add(TutorProfile(user_id=9999, slug="nobody"))
         db.session.commit()
