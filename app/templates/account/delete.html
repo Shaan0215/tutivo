@@ -6,7 +6,7 @@
 {% block content %}
   <div class="flex max-w-[680px] flex-col gap-6">
     {% call card("What happens", title_id="what") %}
-      <ul class="flex list-disc flex-col gap-2 pl-5 text-callout">
+      <ul class="flex list-disc flex-col gap-2 pl-6 text-callout">
         <li>You're signed out everywhere right away, and nobody can book or message you.</li>
         <li>You have {{ grace_days }} days to change your mind: sign in and tap "Keep my account".</li>
         <li>After {{ grace_days }} days, your account, profile, photo, learners, open times, and invite links are deleted for good. Upcoming sessions are cancelled and the other person is told.</li>
@@ -17,7 +17,7 @@
     {% endcall %}
     {% if blockers %}
       {% call card("Settle these first", title_id="blockers") %}
-        <ul class="list-disc pl-5 text-callout">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+        <ul class="list-disc pl-6 text-callout">{% for b in blockers %}<li>{{ b }}</li>{% endfor %}</ul>
         <p class="mt-3 text-callout text-secondary">Once they're settled or cancelled, you can delete your account.</p>
       {% endcall %}
     {% else %}
