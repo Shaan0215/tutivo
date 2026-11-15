@@ -5,7 +5,7 @@ from app.blueprints.public import bp
 from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models import TutorProfile, User
-from app.services import connections, photos
+from app.services import connections, legal, photos
 from app.services.events import track
 
 INVITE_SESSION_KEY = "invite_token"
@@ -16,14 +16,18 @@ def index():
     return render_template("public/index.html")
 
 
-@bp.get("/terms")
-def terms():
-    return render_template("public/legal_draft.html", page_title="Terms of Service")
+def _legal(slug):
+    page = legal.load(slug)
+    return render_template("public/legal.html", page=page, body=legal.render(page))
 
 
-@bp.get("/privacy")
-def privacy():
-    return render_template("public/legal_draft.html", page_title="Privacy Policy")
+def _add_legal_route(slug):
+    bp.add_url_rule(f"/{slug}", slug, lambda: _legal(slug), methods=["GET"])
+
+
+# /privacy, /terms, /refunds, /cookies, /guidelines, /accessibility, /about, /contact
+for _slug in legal.PAGES:
+    _add_legal_route(_slug)
 
 
 @bp.get("/t/<slug>")
@@ -108,11 +112,6 @@ def media(key):
     response = send_file(path, mimetype="image/webp", max_age=86400)
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
-
-
-@bp.get("/cookies")
-def cookies():
-    return render_template("public/cookies.html")
 
 
 @bp.route("/feedback", methods=["GET", "POST"])

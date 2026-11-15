@@ -762,9 +762,70 @@
     @apply mt-12 mb-4 text-title-2;
   }
 
+  .prose-reading h3 {
+    @apply mt-8 mb-2 text-headline;
+  }
+
   .prose-reading p,
-  .prose-reading ul {
+  .prose-reading ul,
+  .prose-reading ol {
     @apply mb-4;
+  }
+
+  .prose-reading ul {
+    @apply list-disc pl-6;
+  }
+
+  .prose-reading ol {
+    @apply list-decimal pl-6;
+  }
+
+  .prose-reading li {
+    @apply mb-1;
+  }
+
+  .prose-reading .table-scroll {
+    @apply mb-6 overflow-x-auto rounded-2xl border border-border;
+  }
+
+  .prose-reading table {
+    @apply w-full text-left text-callout;
+  }
+
+  .prose-reading th {
+    @apply bg-surface-2 px-4 py-3 text-footnote font-medium text-text;
+  }
+
+  .prose-reading td {
+    @apply border-t border-border px-4 py-3 align-top;
+  }
+
+  /* Phones: each row is a card, with the column name above each value. */
+  @media (width < 40rem) {
+    .prose-reading .table-scroll {
+      @apply border-0;
+    }
+
+    .prose-reading thead {
+      @apply sr-only;
+    }
+
+    .prose-reading tr {
+      @apply mb-3 block rounded-2xl border border-border p-4;
+    }
+
+    .prose-reading td {
+      @apply block border-0 px-0 py-1;
+    }
+
+    .prose-reading td::before {
+      content: attr(data-label);
+      @apply block text-footnote font-medium text-secondary;
+    }
+  }
+
+  .prose-reading code {
+    @apply font-mono text-callout;
   }
 }
 

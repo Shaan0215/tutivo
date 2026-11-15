@@ -63,6 +63,19 @@ def load_config(env: dict[str, str] | None = None) -> dict:
 
     secure_cookies = environment in ("staging", "production")
 
+    # Who runs Tutivo, shown on the legal pages, the footer, and emails (TRUST_AND_SAFETY.md §5.4).
+    business = {
+        "OPERATOR_NAME": env.get("OPERATOR_NAME", "").strip(),
+        "OPERATOR_STATE": env.get("OPERATOR_STATE", "").strip(),
+        "SUPPORT_EMAIL": env.get("SUPPORT_EMAIL", "").strip(),
+    }
+    if environment == "production":
+        missing = [name for name, value in business.items() if not value]
+        if missing:
+            raise ConfigError(
+                f"{', '.join(missing)} must be set when ENV=production (the legal pages need them)."
+            )
+
     return {
         "ENV": environment,
         "SECRET_KEY": secret_key,
@@ -78,6 +91,7 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "DEFAULT_TIMEZONE": env.get("DEFAULT_TIMEZONE", "America/New_York"),
         # Urgent reports go here (TRUST_AND_SAFETY.md §8): the operator's email.
         "OPERATOR_EMAIL": env.get("OPERATOR_EMAIL", ""),
+        **business,
         # Largest request body accepted, in bytes (TRUST_AND_SAFETY.md §2).
         "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
         # Cookies (TRUST_AND_SAFETY.md §2 and §5.2).

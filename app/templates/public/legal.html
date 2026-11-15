@@ -1,0 +1,12 @@
+{% extends "layouts/marketing.html" %}
+{% block title %}{{ page.title }} · {{ app_name }}{% endblock %}
+{% block content %}
+  <article class="prose-reading">
+    <h1 class="mb-2 text-title-1">{{ page.title }}</h1>
+    <p class="text-footnote text-secondary">Version {{ page.version }}, effective {{ page.effective }}</p>
+    {% if page.is_draft %}
+      <p class="mt-4 rounded-xl border border-border bg-surface-2 p-4 text-callout" role="note">This is a draft. {{ app_name }}'s operator still has to read and approve it before anyone uses {{ app_name }} for real.</p>
+    {% endif %}
+    <div class="mt-8">{{ body }}</div>
+  </article>
+{% endblock %}
