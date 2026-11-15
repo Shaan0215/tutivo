@@ -4,8 +4,11 @@ motion so their checks see final states; these run with real motion."""
 
 from tests.browser.conftest import sign_in
 
+# "pageswap" fires on the page being left. It carries a view transition when
+# the browser starts one. (The new page can still skip it on a slow machine,
+# which is the browser's rule, so the old page's side is what's checked.)
 RECORD = """
-window.addEventListener('pagereveal', (e) => {
+window.addEventListener('pageswap', (e) => {
   sessionStorage.setItem('vt', e.viewTransition ? 'yes' : 'no');
 });
 """
