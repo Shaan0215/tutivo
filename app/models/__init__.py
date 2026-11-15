@@ -3,6 +3,7 @@
 from app.models.availability import AvailabilityBlock, AvailabilityRule
 from app.models.people import Connection, Invite, Learner
 from app.models.records import AuditLog, Event
+from app.models.sessions import RescheduleProposal, TutoringSession
 from app.models.tutor import Subject, TutorProfile, TutorSubject
 from app.models.user import User
 
@@ -14,8 +15,10 @@ __all__ = [
     "Event",
     "Invite",
     "Learner",
+    "RescheduleProposal",
     "Subject",
     "TutorProfile",
+    "TutoringSession",
     "TutorSubject",
     "User",
 ]
