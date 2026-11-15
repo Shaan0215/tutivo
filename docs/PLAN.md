@@ -103,7 +103,7 @@ The product name is **Tutivo** in all user-facing text, read from the `APP_NAME`
 |---|---|---|
 | Now | Owner | Ask the Latin teacher to sponsor the pilot. Ask what the tutors need (service hours? a roster?), and whether the school or district must approve a student-run tool before students use it for a school program. Write the answers in `docs/PILOT.md`. |
 | Now | Owner | Line up 3 people (a tutor, a student, a parent) willing to try screens on their phone during Phase 4. |
-| Before Phase 3.5 | Operator | Create the Render account (hosting). |
+| When staging is needed (Phase 3.5 is deferred) | Operator | Create the Render account (hosting). |
 | Before Phase 4a | Operator | Create the Cloudflare account (image storage, and later the domain and email forwarding). |
 | Before Phase 4h | Operator | Create the Stripe account. Test mode is enough to build with. |
 | Before Phase 4h | Owner and operator | Settle D11 and D12. |
@@ -429,6 +429,8 @@ Follow DESIGN.md.
 
 ### Phase 3.5: Staging
 
+> **Deferred (owner decision, 2026-11-14):** no paid hosting yet. Phase 4 is built and tested on the owner's laptop. Hallway tests use `scripts/dev.sh --lan`, which a phone on the same Wi-Fi can open. Staging is set up when testers outside the home are needed, or before Phase 8, whichever comes first. Render's free tier is checked first.
+
 Ask before each sign-up. Present prices first (D7).
 
 - [ ] Render staging: web service (gunicorn), PostgreSQL, key-value store, cron job running `flask run-jobs`.
@@ -441,14 +443,14 @@ Ask before each sign-up. Present prices first (D7).
 
 ### Phase 4: Core product
 
-Before each sub-phase, write its flow as numbered steps and count the taps against DESIGN.md §11.1. A sub-phase is done when its tasks are tested, it is on staging, and it has passed a hallway test (DESIGN.md §11.2) where one is listed.
+Before each sub-phase, write its flow as numbered steps and count the taps against DESIGN.md §11.1. A sub-phase is done when its tasks are tested, it is on staging (while Phase 3.5 is deferred: running locally with `scripts/dev.sh --lan`), and it has passed a hallway test (DESIGN.md §11.2) where one is listed.
 
 **4a: Tutor setup and profile**
-- [ ] Models: add remaining tutor_profile fields.
-- [ ] Guided setup (headline, subjects, payment mode, city and ZIP, online or in person).
-- [ ] Profile page `/t/<slug>`.
-- [ ] Profile photo upload for any account, with safe handling (TRUST_AND_SAFETY.md §3.1) and R2 storage. Avatar component shows the photo or initials.
-- [ ] Subjects management.
+- [x] Models: add remaining tutor_profile fields.
+- [x] Guided setup (headline, subjects, payment mode, city and ZIP, online or in person).
+- [x] Profile page `/t/<slug>`.
+- [x] Profile photo upload for any account, with safe handling (TRUST_AND_SAFETY.md §3.1) and R2 storage. Avatar component shows the photo or initials. *(Photos are stored in `instance/uploads/` for now. Switching to R2 changes only `app/services/photos.py` and waits for the operator's Cloudflare account.)*
+- [x] Subjects management.
 
 **Done when:** a new tutor finishes setup in under 3 minutes on a phone. *Hallway test.*
 
