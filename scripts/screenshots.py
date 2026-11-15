@@ -5,7 +5,7 @@
 Starts its own copy of the app with a throwaway database, a demo tutor with
 open times, and a demo student connected to them, so nothing real is touched.
 Signs in as the tutor unless --as student is given. With no paths, it takes
-the main pages. "{tutor}" in a path is replaced with the tutor's id.
+the main pages. "{tutor}" and "{student}" in a path are replaced with their ids.
 """
 
 import os
@@ -76,6 +76,12 @@ def start_server():
         db.session.commit()
         connections.connect_via_invite(connections.link_invite(user), student)
         app.config["SCREENSHOT_TUTOR_ID"] = user.id
+        app.config["SCREENSHOT_STUDENT_ID"] = student.id
+        from app.services import messaging
+
+        messaging.send(student, user, "Hi! Could we go over the ablative absolute on Tuesday?")
+        messaging.send(user, student, "Sure. Bring the passage from class and we'll start there.")
+        messaging.send(student, user, "Thanks!")
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}", app
@@ -95,7 +101,12 @@ def main() -> int:
         email, args = "sam@example.com", args[2:]
     paths = args or DEFAULT_PATHS
     base, app = start_server()
-    paths = [p.replace("{tutor}", str(app.config["SCREENSHOT_TUTOR_ID"])) for p in paths]
+    paths = [
+        p.replace("{tutor}", str(app.config["SCREENSHOT_TUTOR_ID"])).replace(
+            "{student}", str(app.config["SCREENSHOT_STUDENT_ID"])
+        )
+        for p in paths
+    ]
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()

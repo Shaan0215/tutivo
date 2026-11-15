@@ -85,6 +85,7 @@ def live_app(tmp_path_factory):
         db.session.commit()
         student = db.session.scalar(db.select(User).filter_by(email="sam@example.com"))
         connections.connect_via_invite(connections.link_invite(user), student)
+        app.config["BROWSER_STUDENT_ID"] = student.id
         app.config["BROWSER_INVITE_PATH"] = f"/i/{connections.link_invite(user).token}"
         app.config["BROWSER_TUTOR_ID"] = user.id
     return app

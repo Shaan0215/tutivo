@@ -259,3 +259,62 @@ def test_one_tap_confirm_from_home(browser, live_server):
     confirms.first.click()  # the one tap
     tutor.wait_for_url(f"{live_server}/home")
     assert tutor.locator("button:has-text('Confirm')").count() == before - 1
+
+
+def test_messages_live_between_two_browsers(browser, live_server, live_app):
+    """PLAN.md 4f done-when: two browsers exchange messages without a refresh,
+    and none are skipped, even several sent in the same second."""
+    import time
+
+    from app.extensions import db
+    from app.models import User
+    from app.services import messaging
+
+    tutor_id = live_app.config["BROWSER_TUTOR_ID"]
+    student_id = live_app.config["BROWSER_STUDENT_ID"]
+    tutor = browser.new_context(viewport={"width": 1440, "height": 900}).new_page()
+    student = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    tutor.problems, student.problems = [], []
+    sign_in(tutor, live_server)
+    sign_in(student, live_server, email="sam@example.com")
+    tutor.goto(f"{live_server}/messages/with/{student_id}")
+    student.goto(f"{live_server}/messages/with/{tutor_id}")
+
+    for text in ("First", "Second", "Third"):
+        student.fill("#body", text)
+        student.click("#send-form button[type=submit]")
+        student.wait_for_selector(f"#thread li:has-text('{text}')")
+
+    # Several more in the same second, straight from the server.
+    with live_app.app_context():
+        sender = db.session.get(User, student_id)
+        recipient = db.session.get(User, tutor_id)
+        for i in range(5):
+            messaging.send(sender, recipient, f"Burst {i}")
+
+    deadline = time.monotonic() + 10
+    expected = ["First", "Second", "Third"] + [f"Burst {i}" for i in range(5)]
+    while time.monotonic() < deadline:
+        bodies = tutor.locator("#thread .message-body").all_inner_texts()
+        if bodies[-len(expected) :] == expected:
+            break
+        tutor.wait_for_timeout(500)
+    assert tutor.locator("#thread .message-body").all_inner_texts()[-len(expected) :] == expected
+    assert tutor.url.endswith(f"/messages/with/{student_id}")  # never reloaded
+
+    tutor.fill("#body", "Got them all")
+    tutor.click("#send-form button[type=submit]")
+    student.wait_for_selector("#thread li:has-text('Got them all')", timeout=10000)
+    for page_ in (tutor, student):
+        assert run_axe(page_) == []
+    assert tutor.problems == [] and student.problems == []
+
+
+@pytest.mark.parametrize("who", ["avery@example.com", "sam@example.com"])
+def test_messages_list_and_report_pages(page, live_server, live_app, who):
+    sign_in(page, live_server, email=who)
+    page.goto(f"{live_server}/messages")
+    check(page)
+    page.goto(f"{live_server}/account/report/user/{live_app.config['BROWSER_TUTOR_ID']}")
+    if who == "sam@example.com":
+        check(page)
