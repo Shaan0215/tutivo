@@ -1,5 +1,5 @@
 {% extends "layouts/marketing.html" %}
-{% from "components/ui.html" import avatar, card %}
+{% from "components/ui.html" import avatar, card, link_button, status %}
 {% from "components/icons.html" import icon %}
 {% block title %}{{ tutor.display_name }}, tutor · {{ app_name }}{% endblock %}
 {% block head_extra %}{% if not profile.is_searchable %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
@@ -12,6 +12,18 @@
         {% if profile.headline %}<p class="mt-1 text-callout text-secondary">{{ profile.headline }}</p>{% endif %}
       </div>
     </header>
+
+    <div>
+      {% if not current_user.is_authenticated %}
+        {% if tutor.is_adult() %}{{ link_button("Sign up to connect", url_for('auth.signup'), kind="primary") }}{% else %}<p class="text-callout text-secondary">Ask {{ tutor.first_name }} for their invite link to connect.</p>{% endif %}
+      {% elif connection and connection.status == 'accepted' %}
+        {{ status("Connected", "green") }}
+      {% elif connection and connection.status == 'pending' %}
+        {{ status("Request sent", "orange") }}
+      {% elif current_user.role in ('student', 'parent') %}
+        {% if request_blocked %}<p class="text-callout text-secondary">{{ request_blocked }}</p>{% else %}{{ link_button("Request to connect", url_for('client.request_tutor', tutor_id=tutor.id), kind="primary") }}{% endif %}
+      {% endif %}
+    </div>
 
     <div class="card flex flex-col gap-4">
       {% if profile.subjects %}

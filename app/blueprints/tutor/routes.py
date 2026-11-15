@@ -1,21 +1,22 @@
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from app.authz import role_required
+from app.authz import get_or_404, role_required
 from app.blueprints.tutor import bp
 from app.blueprints.tutor.forms import (
     DetailsForm,
+    NotesForm,
     PaymentForm,
     PolicyForm,
     SubjectForm,
     SubjectsStepForm,
     WhereForm,
 )
-from app.extensions import db
+from app.extensions import db, limiter
 from app.forms import ButtonForm
-from app.models import TutorSubject
+from app.models import Connection, Learner, TutorSubject
 from app.models.user import TEEN
-from app.services import photos
+from app.services import connections, photos
 from app.services import tutors as tutor_service
 from app.services.events import track
 
@@ -243,8 +244,6 @@ def add_subject():
 @bp.post("/profile/subjects/<int:entry_id>/remove")
 @tutor_only
 def remove_subject(entry_id):
-    from app.authz import get_or_404
-
     entry = get_or_404(TutorSubject, entry_id, allowed=lambda e: e.tutor_id == current_user.id)
     if ButtonForm().validate_on_submit():
         name = entry.subject.name
@@ -308,3 +307,110 @@ def update_policy():
     db.session.commit()
     flash("Saved.", "success")
     return redirect(url_for("tutor.profile"))
+
+
+# --- Clients and invites (Phase 4b) ------------------------------------------
+
+
+def _my_connection(connection) -> bool:
+    return connection.tutor_id == current_user.id
+
+
+@bp.get("/clients")
+@tutor_only
+def clients():
+    rows = connections.connections_for(current_user, "accepted", "pending")
+    connected = [c for c in rows if c.status == "accepted"]
+    parent_ids = [c.client_id for c in connected if c.client.role == "parent"]
+    learners = {}
+    if parent_ids:
+        for learner in db.session.scalars(
+            db.select(Learner).where(Learner.parent_id.in_(parent_ids)).order_by(Learner.first_name)
+        ):
+            learners.setdefault(learner.parent_id, []).append(learner)
+    invite = connections.link_invite(current_user)
+    return render_template(
+        "tutor/clients.html",
+        connected=connected,
+        pending=[c for c in rows if c.status == "pending"],
+        learners=learners,
+        invite_url=url_for("public.invite", token=invite.token, _external=True),
+        button_form=ButtonForm(formdata=None),
+    )
+
+
+@bp.post("/connections/<int:connection_id>/<any(accept, decline):answer>")
+@tutor_only
+def answer_request(connection_id, answer):
+    connection = get_or_404(Connection, connection_id, allowed=_my_connection)
+    if ButtonForm().validate_on_submit():
+        try:
+            connections.respond(connection, current_user, accept=answer == "accept")
+        except connections.ConnectError as error:
+            flash(str(error), "error")
+        else:
+            name = connection.client.first_name
+            flash(
+                f"You're connected with {name}."
+                if answer == "accept"
+                else f"Declined {name}'s request.",
+                "success",
+            )
+    return redirect(url_for("tutor.clients"))
+
+
+@bp.route("/clients/<int:connection_id>", methods=["GET", "POST"])
+@tutor_only
+def client_detail(connection_id):
+    connection = get_or_404(
+        Connection,
+        connection_id,
+        allowed=lambda c: _my_connection(c) and c.status == "accepted",
+    )
+    form = NotesForm(obj=connection) if request.method == "GET" else NotesForm()
+    if request.method == "POST" and form.validate_on_submit():
+        connection.tutor_notes = form.tutor_notes.data or None
+        db.session.commit()
+        flash("Notes saved.", "success")
+        return redirect(url_for("tutor.client_detail", connection_id=connection.id))
+    learners = []
+    if connection.client.role == "parent":
+        learners = list(
+            db.session.scalars(
+                db.select(Learner)
+                .filter_by(parent_id=connection.client_id)
+                .order_by(Learner.first_name)
+            )
+        )
+    return (
+        render_template(
+            "tutor/client_detail.html",
+            connection=connection,
+            client=connection.client,
+            learners=learners,
+            form=form,
+            button_form=ButtonForm(formdata=None),
+        ),
+        400 if form.errors else 200,
+    )
+
+
+@bp.post("/clients/<int:connection_id>/end")
+@tutor_only
+def end_client(connection_id):
+    connection = get_or_404(Connection, connection_id, allowed=_my_connection)
+    if ButtonForm().validate_on_submit():
+        name = connection.client.first_name
+        connections.end(connection, current_user)
+        flash(f"You're no longer connected with {name}.", "success")
+    return redirect(url_for("tutor.clients"))
+
+
+@bp.post("/invite/new")
+@tutor_only
+@limiter.limit("10 per day")
+def new_invite():
+    if ButtonForm().validate_on_submit():
+        connections.new_link_invite(current_user)
+        flash("New link made. The old link no longer works.", "success")
+    return redirect(url_for("tutor.clients") + "#invite-title")

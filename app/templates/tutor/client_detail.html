@@ -1,0 +1,44 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import avatar, button, card, dialog %}
+{% block title %}{{ client.display_name }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ client.display_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <div class="card flex items-center gap-4">
+      {{ avatar(client.first_name, client.last_name, photo_url(client), size=48) }}
+      <div>
+        <p class="text-headline">{{ client.display_name }}</p>
+        <p class="text-footnote text-secondary">{{ client.role|capitalize }} · Connected through {{ 'your invite link' if connection.source == 'invite' else 'a request' }}</p>
+      </div>
+    </div>
+
+    {% if learners %}
+      {% call card("Learners") %}
+        <ul class="flex flex-col gap-3">
+          {% for l in learners %}
+            <li><p class="text-body">{{ l.first_name }} <span class="text-secondary">· {{ l.grade_level }}</span></p>{% if l.notes %}<p class="text-footnote text-secondary whitespace-pre-line">{{ l.notes }}</p>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      {% endcall %}
+    {% endif %}
+
+    {% call card("Private notes", title_id="notes") %}
+      <form method="post" novalidate class="flex flex-col gap-6">
+        {{ form.csrf_token }}
+        {{ field(form.tutor_notes) }}
+        <div>{{ button("Save notes") }}</div>
+      </form>
+    {% endcall %}
+
+    <div><button type="button" class="btn btn-destructive" data-dialog-open="end-connection">End connection</button></div>
+    {% call dialog("end-connection", "End your connection with " ~ client.first_name ~ "?") %}
+      <p class="text-callout text-secondary">You won't be able to book or message each other. You can connect again later with your invite link.</p>
+      <form method="post" action="{{ url_for('tutor.end_client', connection_id=connection.id) }}" class="mt-6 flex justify-end gap-3">
+        {{ button_form.csrf_token }}
+        <button type="button" class="btn btn-secondary" data-dialog-close>Keep connection</button>
+        <button type="submit" class="btn btn-destructive">End connection</button>
+      </form>
+    {% endcall %}
+  </div>
+{% endblock %}

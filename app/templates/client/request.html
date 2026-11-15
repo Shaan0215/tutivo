@@ -1,0 +1,37 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, button, card, link_button %}
+{% block title %}Connect with {{ tutor.first_name }} · {{ app_name }}{% endblock %}
+{% block page_title %}Connect with {{ tutor.first_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <div class="card flex items-center gap-4">
+      {{ avatar(tutor.first_name, tutor.last_name, photo_url(tutor), size=48) }}
+      <div>
+        <p class="text-headline">{{ tutor.display_name }}</p>
+        {% if tutor.tutor_profile.headline %}<p class="text-footnote text-secondary">{{ tutor.tutor_profile.headline }}</p>{% endif %}
+      </div>
+    </div>
+    {% if reason %}
+      {% call card() %}
+        <p class="text-callout">{{ reason }}</p>
+        <div class="mt-4">{{ link_button("Back to profile", url_for('public.tutor_profile', slug=tutor.tutor_profile.slug)) }}</div>
+      {% endcall %}
+    {% else %}
+      {% if show_safety_tips %}
+        {% call card("Before you connect", title_id="safety") %}
+          <ul class="list-disc pl-5 text-callout text-secondary">
+            <li>Keep messages about tutoring, and keep them on {{ app_name }}.</li>
+            <li>Never share your phone number, address, or social media.</li>
+            <li>Tell a parent or guardian who you're working with.</li>
+            <li>If anything feels wrong, stop and tell an adult you trust.</li>
+          </ul>
+        {% endcall %}
+      {% endif %}
+      <form method="post" class="flex flex-col gap-3">
+        {{ button_form.csrf_token }}
+        <p class="text-callout text-secondary">{{ tutor.first_name }} will see your name and can accept or decline.</p>
+        <div>{{ button("Send request", kind="primary") }}</div>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}
