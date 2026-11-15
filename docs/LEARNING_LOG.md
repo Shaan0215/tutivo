@@ -101,3 +101,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Block.** It ends the connection quietly and stops messages, requests, invites, booking, and search results between the two people. It can be undone in Settings.
 - **Report.** Available on any message, session, or profile, with a reason. Serious reasons (sexual content, threats, self-harm, an adult acting inappropriately with a minor), and any report between an adult and a teen, are emailed straight to the operator (the owner's parent) with ids only, never the content. The admin queue comes in Phase 6.
 - **Accessibility caught a design color.** The primary button's hover blue was 4.3:1 against white text, just under the 4.5:1 rule. It's now slightly darker, and DESIGN.md records why.
+
+## Phase 4g: Getting paid (manual mode) and earnings
+
+- **No money moves through Tutivo here.** A `Payment` row only remembers what's owed and whether it was paid. It's created when a paid session is marked completed, for exactly the price shown at booking.
+- **Three small steps.** The client can tap **I've paid**, the tutor taps **Received**, and the tutor can undo **Received** if they tapped it by mistake. The tutor can also **Waive** a payment or **Send reminder**, which is never automatic and limited to once a day per payment.
+- **Pay links.** Venmo, PayPal.me, and Cash App links are built with the amount already filled in, so the client doesn't retype it. Zelle accepts an email only, because Tutivo never collects phone numbers. Payment details are shown only to connected clients, never on the public profile.
+- **Earnings and hours.** Collected and still-due totals for this week, month, year, and all time, counted by the date of each session in the tutor's time zone. Volunteer tutors see hours instead, and a test checks that their pages show no `$` anywhere.
+- **A CSS gotcha.** Adding the class `flex` to the rate box made it always visible, because a layout rule set its display back on, overriding the rule that hides it. The browser test caught it.

@@ -42,7 +42,8 @@
                 <span class="list-row-title truncate">{{ c.client.display_name }}</span>
                 <span class="list-row-subtitle truncate">{% if c.client.role == 'parent' %}Parent{% if kids %} of {{ kids|map(attribute='first_name')|join(', ') }}{% endif %}{% else %}Student{% endif %}</span>
               </span>
-              <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+              {% if balances.get(c.client_id) %}<span class="list-row-meta">Owes {{ format_cents(balances[c.client_id]) }}</span>{% endif %}
+              <span class="{{ 'ml-2' if balances.get(c.client_id) else 'ml-auto' }} text-tertiary">{{ icon("chevron-right", size=18) }}</span>
             </a>
           {% endfor %}
         </div>

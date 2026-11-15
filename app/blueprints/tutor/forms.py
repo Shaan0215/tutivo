@@ -104,10 +104,30 @@ class PaymentForm(FlaskForm):
         render_kw={"inputmode": "decimal"},
         description="For example 45 or 45.50. Clients see the full price before they book.",
     )
+    price_30 = StringField("30 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
+    price_45 = StringField("45 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
+    price_60 = StringField("60 minutes", filters=[strip], render_kw={"inputmode": "decimal"})
 
     def validate(self, extra_validators=None):
         ok = super().validate(extra_validators)
         self.rate_cents = None
+        self.fixed_prices = {}
+        if self.payment_mode.data == "manual":
+            for minutes in ("30", "45", "60"):
+                field = getattr(self, f"price_{minutes}")
+                if not field.data:
+                    continue
+                try:
+                    cents = parse_money_to_cents(field.data)
+                except ValueError as error:
+                    field.errors = [str(error)]
+                    ok = False
+                    continue
+                if not 0 < cents <= MAX_RATE_CENTS:
+                    field.errors = ["Enter a price between $1 and $1,000."]
+                    ok = False
+                    continue
+                self.fixed_prices[minutes] = cents
         if self.payment_mode.data == "manual":
             try:
                 self.rate_cents = parse_money_to_cents(self.rate.data or "")
@@ -247,4 +267,18 @@ class BlockForm(FlaskForm):
         "Last day",
         validators=[Optional()],
         description="Leave empty to block one day.",
+    )
+
+
+class PaymentMethodsForm(FlaskForm):
+    """How connected clients can pay. Only connected clients ever see these."""
+
+    venmo = StringField("Venmo username", filters=[strip], description="Without the @.")
+    paypal = StringField("PayPal.me name", filters=[strip], description="From paypal.me/yourname.")
+    cashapp = StringField("Cash App $cashtag", filters=[strip], description="Without the $.")
+    zelle = StringField("Zelle email", filters=[strip], render_kw={"inputmode": "email"})
+    other = StringField(
+        "Other ways to pay",
+        filters=[strip],
+        description="For example: cash or check at the session.",
     )

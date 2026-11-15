@@ -206,7 +206,16 @@ def detail(session_id):
         topics_form=TopicsForm(formdata=None, data={"topics": session.topics_requested}),
         place_form=PlaceForm(obj=session, formdata=None),
         late_window=session.tutor.tutor_profile.late_cancel_hours,
+        pay_options=_pay_options(session),
     )
+
+
+def _pay_options(session):
+    from app.services import payments
+
+    if session.payment is None or current_user.id != session.client_id:
+        return []
+    return payments.pay_options(session.tutor, session.payment.amount_cents, session.subject)
 
 
 def _act(session_id, action, *, form_class=ButtonForm, success=None):
@@ -400,3 +409,41 @@ def calendar_view():
         else calendar_service.week(current_user, anchor)
     )
     return render_template(f"sessions/calendar_{view}.html", view=view, cal=data, now=utcnow())
+
+
+# --- Payments (Phase 4g) --------------------------------------------------------
+
+
+@bp.post("/payments/<int:payment_id>/<any(reported, received, unpaid, waive, remind):action>")
+@login_required
+@limiter.limit("60 per hour")
+def payment_action(payment_id, action):
+    from app.models import Payment
+    from app.services import payments
+
+    payment = get_or_404(
+        Payment, payment_id, allowed=lambda p: current_user.id in (p.tutor_id, p.payer_id)
+    )
+    if ButtonForm().validate_on_submit():
+        steps = {
+            "reported": (payments.report_paid, "Thanks. Your tutor will confirm it."),
+            "received": (payments.confirm_received, "Marked as received."),
+            "unpaid": (payments.mark_unpaid, "Marked as not received."),
+            "waive": (payments.waive, "Payment waived."),
+            "remind": (payments.send_reminder, "Reminder sent."),
+        }
+        function, message = steps[action]
+        try:
+            function(payment, current_user._get_current_object())
+        except payments.PaymentError as problem:
+            flash(str(problem), "error")
+        else:
+            flash(message, "success")
+    destination = request.form.get("next")
+    if destination == "home":
+        return redirect(url_for("home.index"))
+    if destination == "earnings":
+        return redirect(url_for("tutor.earnings"))
+    if destination == "payments":
+        return redirect(url_for("client.payments"))
+    return redirect(url_for("sessions.detail", session_id=payment.session_id))

@@ -35,6 +35,17 @@
               </span>
             </div>
           {% endfor %}
+          {% for p in home.payments_reported %}
+            <div class="list-row flex-wrap" role="listitem">
+              {{ session_row(p.session, p.payer.first_name ~ " says they paid " ~ format_cents(p.amount_cents)) }}
+              <span class="ml-auto">
+                <form method="post" action="{{ url_for('sessions.payment_action', payment_id=p.id, action='received') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="home">
+                  <button type="submit" class="btn btn-secondary">Received</button>
+                </form>
+              </span>
+            </div>
+          {% endfor %}
           {% for c in home.connection_requests %}
             <div class="list-row flex-wrap" role="listitem">
               <span class="flex min-w-0 flex-col"><span class="list-row-title truncate">{{ c.client.display_name }}</span><span class="list-row-subtitle">Wants to connect</span></span>
@@ -63,6 +74,25 @@
         <p class="text-callout text-secondary">No sessions coming up. Share your invite link so clients can book your open times.</p>
       {% endif %}
     {% endcall %}
+
+    {% if home.earnings %}
+      <a href="{{ url_for('tutor.earnings') }}" class="card flex items-center gap-4 text-text no-underline">
+        <span class="flex flex-col">
+          <span class="text-caption font-medium uppercase text-secondary">This month</span>
+          <span class="text-title-2 font-semibold tabular-nums">{{ format_cents(home.earnings.month.collected) }}</span>
+          <span class="text-footnote text-secondary tabular-nums">collected{% if home.earnings.month.outstanding %} · {{ format_cents(home.earnings.month.outstanding) }} still due{% endif %}</span>
+        </span>
+        <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+      </a>
+    {% elif home.hours %}
+      <a href="{{ url_for('tutor.earnings') }}" class="card flex items-center gap-4 text-text no-underline">
+        <span class="flex flex-col">
+          <span class="text-caption font-medium uppercase text-secondary">Hours this month</span>
+          <span class="text-title-2 font-semibold tabular-nums">{{ format_hours(home.hours.month) }}</span>
+        </span>
+        <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+      </a>
+    {% endif %}
 
     {% set remaining = checklist|rejectattr(1)|list %}
     {% if remaining %}

@@ -5,7 +5,7 @@
 Starts its own copy of the app with a throwaway database, a demo tutor with
 open times, and a demo student connected to them, so nothing real is touched.
 Signs in as the tutor unless --as student is given. With no paths, it takes
-the main pages. "{tutor}" and "{student}" in a path are replaced with their ids.
+the main pages. "{tutor}", "{student}", and "{session}" in a path are replaced with ids.
 """
 
 import os
@@ -82,6 +82,33 @@ def start_server():
         messaging.send(student, user, "Hi! Could we go over the ablative absolute on Tuesday?")
         messaging.send(user, student, "Sure. Bring the passage from class and we'll start there.")
         messaging.send(student, user, "Thanks!")
+
+        from datetime import timedelta
+
+        from app.models import TutoringSession
+        from app.services import booking
+
+        profile.payment_methods = [
+            {"method": "venmo", "handle": "avery-demo"},
+            {"method": "other", "handle": "Cash at the session is fine too"},
+        ]
+        start = utcnow() - timedelta(minutes=90)
+        past = TutoringSession(
+            tutor_id=user.id,
+            client_id=student.id,
+            subject="Latin",
+            starts_at=start,
+            ends_at=start + timedelta(hours=1),
+            status="confirmed",
+            requested_by=student.id,
+            mode="online",
+            price_cents=4500,
+            rate_cents_snapshot=4500,
+        )
+        db.session.add(past)
+        db.session.commit()
+        booking.complete(past, user)
+        app.config["SCREENSHOT_SESSION_ID"] = past.id
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}", app
@@ -102,9 +129,9 @@ def main() -> int:
     paths = args or DEFAULT_PATHS
     base, app = start_server()
     paths = [
-        p.replace("{tutor}", str(app.config["SCREENSHOT_TUTOR_ID"])).replace(
-            "{student}", str(app.config["SCREENSHOT_STUDENT_ID"])
-        )
+        p.replace("{tutor}", str(app.config["SCREENSHOT_TUTOR_ID"]))
+        .replace("{student}", str(app.config["SCREENSHOT_STUDENT_ID"]))
+        .replace("{session}", str(app.config["SCREENSHOT_SESSION_ID"]))
         for p in paths
     ]
 

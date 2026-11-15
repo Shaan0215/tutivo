@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Phase 4g: manual payments (payment due after each paid session, pay links with the amount filled in, I've paid, Received, reminders), fixed prices, balances per client, and an Earnings page. Volunteer tutors see hours, never money.
 - Phase 4f: messages between connected people that update live, with unread counts, report (with urgent reports sent to the operator), and block.
 - Phase 4e: home screens (a tutor dashboard with one-tap confirm and complete, and a student and parent home with the next session and recent summaries) and week and month calendar views.
 - Phase 4d: booking from open times in three taps, the session page (confirm, decline, cancel with late-cancel, complete, no-show, summary, topics, meeting link or place), reschedule proposals, Add to Calendar, session emails, and a Sessions list.

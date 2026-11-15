@@ -1,0 +1,48 @@
+{# The payment for a completed session (PLAN.md §2.2). Hidden in free mode. #}
+{% from "components/ui.html" import button, card, status %}
+{% macro payment_card(p, is_tutor, options, next=None) -%}
+<div class="flex flex-col gap-4">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <span class="text-title-3 font-semibold tabular-nums">{{ format_cents(p.amount_cents) }}</span>
+    {% if p.status == "unpaid" %}{{ status("Payment due", "orange") }}
+    {% elif p.status == "client_reported" %}{{ status("Marked paid by client", "orange") }}
+    {% elif p.status == "paid" %}{{ status("Paid") }}
+    {% elif p.status == "waived" %}{{ status("Waived") }}
+    {% else %}{{ status(p.status|replace("_", " ")|capitalize) }}{% endif %}
+  </div>
+  {% macro act(action, label, kind="secondary") -%}
+    <form method="post" action="{{ url_for('sessions.payment_action', payment_id=p.id, action=action) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+      {{ button(label, kind=kind) }}
+    </form>
+  {%- endmacro %}
+  {% if is_tutor %}
+    <div class="flex flex-wrap gap-3">
+      {% if p.status in ("unpaid", "client_reported") %}
+        {{ act("received", "Received", "primary") }}
+        {{ act("remind", "Send reminder") }}
+        {{ act("waive", "Waive") }}
+      {% elif p.status in ("paid", "waived") and p.method == "manual" %}
+        {{ act("unpaid", "Mark as not received", "plain") }}
+      {% endif %}
+    </div>
+    {% if p.reminded_at %}<p class="text-footnote text-secondary">Reminder sent {{ p.reminded_at|day_label_local }}.</p>{% endif %}
+  {% elif p.status in ("unpaid", "client_reported") %}
+    {% if options %}
+      <div class="flex flex-col gap-2">
+        {% for o in options %}
+          {% if o.link %}
+            <a href="{{ o.link }}" class="btn btn-secondary justify-start" target="_blank" rel="noopener noreferrer">Pay {{ format_cents_prose(p.amount_cents) }} with {{ o.label }}</a>
+          {% else %}
+            <p class="text-callout"><span class="font-medium">{{ o.label }}:</span> {{ o.handle }}</p>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-callout text-secondary">Pay {{ p.tutor.first_name }} the way you agreed.</p>
+    {% endif %}
+    {% if p.status == "unpaid" %}{{ act("reported", "I've paid", "primary") }}{% else %}<p class="text-footnote text-secondary">Waiting for {{ p.tutor.first_name }} to confirm.</p>{% endif %}
+  {% endif %}
+</div>
+{%- endmacro %}

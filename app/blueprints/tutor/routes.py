@@ -12,6 +12,7 @@ from app.blueprints.tutor.forms import (
     HoursForm,
     NotesForm,
     PaymentForm,
+    PaymentMethodsForm,
     PolicyForm,
     SubjectForm,
     SubjectsStepForm,
@@ -28,7 +29,7 @@ from app.models import (
 )
 from app.models.availability import WEEKDAYS
 from app.models.user import TEEN
-from app.services import availability, connections, photos
+from app.services import availability, connections, payments, photos
 from app.services import tutors as tutor_service
 from app.services.events import track
 from app.utils.timeutil import utc_to_local, utcnow
@@ -180,6 +181,8 @@ def _save_payment(profile, form):
     profile.payment_mode = form.payment_mode.data
     if form.payment_mode.data == "manual":
         profile.rate_cents = form.rate_cents
+        if any(f"price_{m}" in request.form for m in ("30", "45", "60")):
+            profile.fixed_prices = form.fixed_prices or None
 
 
 def _setup_profile(profile):
@@ -228,6 +231,12 @@ def _render_profile(status=200, **forms):
     }
     if profile.rate_cents and "payment_form" not in forms:
         page["payment_form"].rate.data = f"{profile.rate_cents / 100:g}"
+    if "payment_form" not in forms:
+        for minutes, cents in (profile.fixed_prices or {}).items():
+            getattr(page["payment_form"], f"price_{minutes}").data = f"{cents / 100:.2f}"
+    if "methods_form" not in forms:
+        handles = {m["method"]: m["handle"] for m in (profile.payment_methods or [])}
+        page["methods_form"] = PaymentMethodsForm(formdata=None, data=handles)
     page.update(forms)
     return render_template("tutor/profile.html", **page), status
 
@@ -347,8 +356,15 @@ def clients():
     if current_user.is_verified:  # TRUST_AND_SAFETY.md §2: confirmed email before invites
         invite = connections.link_invite(current_user)
         invite_url = url_for("public.invite", token=invite.token, _external=True)
+    free = _profile().payment_mode == "free"
+    balances = (
+        {}
+        if free
+        else {c.client_id: payments.balance(current_user.id, c.client_id) for c in connected}
+    )
     return render_template(
         "tutor/clients.html",
+        balances=balances,
         connected=connected,
         pending=[c for c in rows if c.status == "pending"],
         learners=learners,
@@ -561,3 +577,41 @@ def remove_days_off(block_id):
         db.session.commit()
         flash("Days unblocked.", "success")
     return redirect(url_for("tutor.open_times") + "#days-off-title")
+
+
+@bp.post("/profile/payment-methods")
+@tutor_only
+def update_payment_methods():
+    form = PaymentMethodsForm()
+    if not form.validate_on_submit():
+        return _render_profile(400, methods_form=form)
+    saved, errors = payments.validate_methods(
+        {key: getattr(form, key).data for key in ("venmo", "paypal", "cashapp", "zelle", "other")}
+    )
+    if errors:
+        for key, message in errors.items():
+            getattr(form, key).errors = [message]
+        return _render_profile(400, methods_form=form)
+    _profile().payment_methods = saved or None
+    db.session.commit()
+    flash("Saved.", "success")
+    return redirect(url_for("tutor.profile") + "#methods-title")
+
+
+# --- Earnings (Phase 4g) ---------------------------------------------------------
+
+
+@bp.get("/earnings")
+@tutor_only
+def earnings():
+    profile = _profile()
+    free = profile.payment_mode == "free"
+    return render_template(
+        "tutor/earnings.html",
+        free=free,
+        totals=None if free else payments.earnings(current_user),
+        hours=payments.hours(current_user),
+        outstanding=[] if free else payments.outstanding_for_tutor(current_user),
+        format_hours=payments.format_hours,
+        button_form=ButtonForm(formdata=None),
+    )

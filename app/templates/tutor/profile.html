@@ -92,6 +92,23 @@
       </form>
     {% endcall %}
 
+    {% if profile.payment_mode != 'free' %}
+      {% call card("How clients pay you", title_id="methods") %}
+        <p class="mb-6 text-callout text-secondary">Only clients you're connected with see these, on their payment screens. Fill in any you use.</p>
+        <form method="post" action="{{ url_for('tutor.update_payment_methods') }}" novalidate class="flex flex-col gap-6">
+          {{ methods_form.csrf_token }}
+          <div class="grid gap-6 sm:grid-cols-2">
+            {{ field(methods_form.venmo) }}
+            {{ field(methods_form.paypal) }}
+            {{ field(methods_form.cashapp) }}
+            {{ field(methods_form.zelle) }}
+          </div>
+          {{ field(methods_form.other) }}
+          <div>{{ button("Save") }}</div>
+        </form>
+      {% endcall %}
+    {% endif %}
+
     {% call card("Cancellation policy", title_id="policy") %}
       <form method="post" action="{{ url_for('tutor.update_policy') }}" novalidate class="flex flex-col gap-6">
         {{ policy_form.csrf_token }}

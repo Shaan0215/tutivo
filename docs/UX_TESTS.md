@@ -101,3 +101,17 @@ Taps: tutor confirms a request in **1 tap** from home (target: 1). Marks a sessi
 4. Each message has **Report**, and the conversation has **Block** (TRUST_AND_SAFETY.md §4: report and block are one tap away in every conversation).
 
 Taps: open the tab, tap a conversation, type, then **Send**: **3 taps**.
+
+### 4g: Getting paid (manual mode) and earnings
+
+**Tutor setup (once):** Profile, then Payments: hourly rate, optional fixed prices for 30, 45, and 60 minutes, and how to pay you (Venmo, PayPal, Cash App, Zelle by email, or a note like "Cash at the session"). Payment details are only ever shown to connected clients.
+
+**After a session:**
+1. The tutor taps **Mark completed** (1 tap). A payment of the session's price is created as "Payment due".
+2. The client sees **Payment due** on Home and on the session, with a **Pay with Venmo** (and so on) button that opens the app with the amount filled in where the service supports it. Then **I've paid** (1 tap, optional).
+3. The tutor sees "Marked paid by client" and taps **Received** (1 tap). Or taps **Received** straight away for cash.
+4. If nothing arrives, the tutor can tap **Send reminder** (never automatic, at most once a day per payment).
+
+**Earnings** (tutor sidebar, and a summary on Home): this week, this month, this year, and all time, each split into collected and outstanding, plus the list of what's still due, with **Received** on each.
+
+**Free (volunteer) mode:** no prices, balances, or earnings anywhere. Earnings shows **hours** instead.
