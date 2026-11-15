@@ -84,3 +84,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Held requests.** Someone who hasn't confirmed their email can still request a session, but the tutor doesn't see it until the email is confirmed. Then it's sent automatically.
 - **Links that can't run code.** Meeting links must start with `https://`. A link like `javascript:...` could run code when clicked, so it's refused.
 - **Emails from scheduled jobs.** `external_url()` builds full links even outside a web request, which the Phase 5 reminders will need.
+
+## Phase 4e: Dashboards and calendar
+
+- **Home puts the next step first.** A tutor's home starts with "Needs you": session requests with **Confirm** right on the row, connection requests, sessions to mark completed, and new times to answer. Each is one tap, and the button sends you back to Home (a hidden `next=home` field), so you can work down the list.
+- **Five tabs on phones.** DESIGN.md allows 4 or 5 tab bar items. Each navigation item now says whether it belongs in the tab bar. Profile (tutors) and Learners (parents) stay in the desktop sidebar and are linked from Settings and Home on phones.
+- **A calendar without inline styles.** The security policy blocks `style="..."`, so the week grid places each session with CSS classes generated once into `calendar.css`. The grid has one row per 15 minutes, so a 4:30 to 5:30 PM session is "start at row X, span 4 rows". On phones the week shows as a list by day, because seven columns don't fit at 390px.
+- **Jinja macros and context.** A macro imported from another template can't see `current_user` or `csrf_token()` unless the import says `with context`. A test caught this right away.
+- **What the accessibility checks caught.** The week grid claimed to be a data table without the parts a table needs, days from the next month were too faint, and the month cells' screen-reader labels didn't match their visible text. All three are fixed.
