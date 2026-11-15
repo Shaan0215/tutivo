@@ -1,0 +1,57 @@
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import avatar, card %}
+{% from "components/icons.html" import icon %}
+{% block title %}{{ tutor.display_name }}, tutor · {{ app_name }}{% endblock %}
+{% block head_extra %}{% if not profile.is_searchable %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block content %}
+  <article class="flex max-w-[680px] flex-col gap-6">
+    <header class="flex items-center gap-4">
+      {{ avatar(tutor.first_name, tutor.last_name, photo_url(tutor), size=64) }}
+      <div class="min-w-0">
+        <h1 class="text-title-1">{{ tutor.display_name }}</h1>
+        {% if profile.headline %}<p class="mt-1 text-callout text-secondary">{{ profile.headline }}</p>{% endif %}
+      </div>
+    </header>
+
+    <div class="card flex flex-col gap-4">
+      {% if profile.subjects %}
+        <div>
+          <h2 class="list-caption px-0">Subjects</h2>
+          <ul class="flex flex-col gap-1 text-body">
+            {% for entry in profile.subjects %}<li>{{ entry.subject.name }}{% if entry.level %}<span class="text-secondary"> · {{ entry.level }}</span>{% endif %}</li>{% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <div>
+        <h2 class="list-caption px-0">Sessions</h2>
+        <p class="flex flex-wrap items-center gap-x-2 text-body">
+          {% set modes = [] %}
+          {% if profile.offers_online %}{% set _ = modes.append("Online") %}{% endif %}
+          {% if profile.offers_in_person %}{% set _ = modes.append("In person") %}{% endif %}
+          {{ modes|join(" and ") }}{% if profile.city %}<span class="text-secondary"> · {{ profile.city }}{% if profile.region %}, {{ profile.region }}{% endif %}</span>{% endif %}
+        </p>
+      </div>
+      {% if profile.payment_mode != "free" and profile.rate_cents %}
+        <div>
+          <h2 class="list-caption px-0">Rate</h2>
+          <p class="text-body tabular-nums">{{ format_cents_prose(profile.rate_cents) }} an hour</p>
+        </div>
+      {% endif %}
+    </div>
+
+    {% if profile.bio %}
+      {% call card("About") %}
+        <p class="whitespace-pre-line text-body">{{ profile.bio }}</p>
+      {% endcall %}
+    {% endif %}
+
+    {% if profile.payment_mode != "free" or profile.cancellation_policy_text %}
+      {% call card("Cancellation policy", title_id="policy") %}
+        {% if profile.cancellation_policy_text %}<p class="whitespace-pre-line text-body">{{ profile.cancellation_policy_text }}</p>{% endif %}
+        <p class="{{ 'mt-3 ' if profile.cancellation_policy_text }}text-callout text-secondary">Cancelling less than {{ profile.late_cancel_hours }} hours before a session counts as a late cancellation.</p>
+      {% endcall %}
+    {% endif %}
+
+    <p class="text-footnote text-secondary">{{ app_name }} doesn't check or vet tutors. Tutors are independent.</p>
+  </article>
+{% endblock %}

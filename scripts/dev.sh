@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # One command to set up and run Tutivo on your own machine:
-#     scripts/dev.sh
+#     scripts/dev.sh          (this computer only)
+#     scripts/dev.sh --lan    (phones on the same Wi-Fi, for hallway tests)
 #
 # It creates the virtual environment if needed, installs the pinned
 # dependencies, creates .env from .env.example, prepares the local database,
@@ -51,5 +52,13 @@ flask --app app db upgrade
 scripts/build_css.sh
 
 # 6. Run. For live CSS changes, also run scripts/build_css.sh --watch in another window.
+if [ "${1:-}" = "--lan" ]; then
+  # For hallway tests: phones on the same Wi-Fi can open the app.
+  # Debug mode stays off here, so the debugger is never reachable from the network.
+  IP=$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | cut -d' ' -f1 || echo "this-computer")
+  echo "Starting Tutivo for phones on this Wi-Fi: http://${IP}:8000 (press Ctrl+C to stop)"
+  echo "Only use demo or test accounts. Anyone on this Wi-Fi can open it while it runs."
+  exec flask --app app run --no-debug --host 0.0.0.0 --port 8000
+fi
 echo "Starting Tutivo at http://localhost:8000 (press Ctrl+C to stop)"
 exec flask --app app run --debug --port 8000

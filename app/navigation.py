@@ -19,6 +19,7 @@ class NavItem:
 
 
 NAV_ITEMS = [
+    NavItem("Profile", "person", "tutor.profile", roles=("tutor",)),
     NavItem("Settings", "settings", "account.settings"),
 ]
 
@@ -30,4 +31,7 @@ def nav_for_current_user() -> list[NavItem]:
 
 
 def is_current(item: NavItem) -> bool:
-    return request.endpoint == item.endpoint
+    endpoint = request.endpoint or ""
+    if item.endpoint == "tutor.profile":
+        return endpoint.startswith("tutor.")
+    return endpoint == item.endpoint

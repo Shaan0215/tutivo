@@ -1,0 +1,13 @@
+{% extends "layouts/setup.html" %}
+{% from "components/ui.html" import button %}
+{% block title %}How clients pay · {{ app_name }}{% endblock %}
+{% block heading %}How do clients pay you?{% endblock %}
+{% block content %}
+  <form method="post" novalidate class="flex flex-col gap-6">
+    {{ form.csrf_token }}
+    {% set hide_legend = True %}
+    {% include "tutor/payment_fields.html" %}
+    <p class="text-footnote text-secondary">{{ app_name }} is free and never takes a cut.</p>
+    {{ button("Next", kind="primary", block=True) }}
+  </form>
+{% endblock %}

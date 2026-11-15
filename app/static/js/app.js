@@ -89,7 +89,27 @@ function setupLoadingButtons() {
   });
 }
 
+function setupCopyButtons() {
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    const field = document.getElementById(button.dataset.copy);
+    if (!field || !navigator.clipboard) return;
+    const label = button.textContent;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        button.textContent = button.dataset.copiedLabel || "Copied";
+        setTimeout(() => {
+          button.textContent = label;
+        }, 2000);
+      } catch (error) {
+        field.select();
+      }
+    });
+  });
+}
+
 detectTimeZone();
+setupCopyButtons();
 setupThemeControl();
 setupToggles();
 setupDialogs();

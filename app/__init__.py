@@ -45,6 +45,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     _register_commands(app)
 
     from app.navigation import is_current, nav_for_current_user
+    from app.utils.money import format_cents, format_cents_prose
 
     @app.context_processor
     def inject_globals():
@@ -53,9 +54,18 @@ def create_app(overrides: dict | None = None) -> Flask:
             "nav_items": nav_for_current_user,
             "is_current": is_current,
             "show_test_banner": app.config["SHOW_TEST_BANNER"],
+            "photo_url": _photo_url,
+            "format_cents": format_cents,
+            "format_cents_prose": format_cents_prose,
         }
 
     return app
+
+
+def _photo_url(user) -> str | None:
+    from flask import url_for
+
+    return url_for("public.media", key=user.photo_key) if user and user.photo_key else None
 
 
 def _register_blueprints(app: Flask) -> None:

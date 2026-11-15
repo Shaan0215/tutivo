@@ -1,0 +1,13 @@
+{% from "components/forms.html" import field %}
+<fieldset class="flex flex-col gap-3"{% if form.payment_mode.errors %} aria-describedby="mode-error"{% endif %}>
+  <legend class="field-label mb-2{% if hide_legend %} sr-only{% endif %}">{{ form.payment_mode.label.text }}</legend>
+  {% for option in form.payment_mode %}
+    <label class="choice text-body">{{ option(class="check") }}<span>{{ option.label.text }}</span></label>
+  {% endfor %}
+  <label class="choice cursor-not-allowed text-body text-secondary">
+    <input type="radio" name="payment_mode_autopay" class="check" disabled aria-describedby="autopay-reason"><span>Autopay: clients' cards are charged after each session.</span>
+  </label>
+  <p id="autopay-reason" class="field-help">Autopay is coming soon. You can switch to it later.</p>
+  {% if form.payment_mode.errors %}<p id="mode-error" class="field-error">{{ form.payment_mode.errors|join(' ') }}</p>{% endif %}
+</fieldset>
+<div class="rate-field">{{ field(form.rate) }}</div>

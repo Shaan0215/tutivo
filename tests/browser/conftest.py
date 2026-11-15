@@ -115,4 +115,5 @@ def sign_in(page, base):
     page.fill("#email", "avery@example.com")
     page.fill("#password", PASSWORD)
     page.click("button:has-text('Sign in')")
-    page.wait_for_url(f"{base}/account")
+    page.wait_for_url(f"{base}/tutor/**")
+    page.goto(f"{base}/account")

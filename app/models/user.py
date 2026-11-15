@@ -56,6 +56,8 @@ class User(UserMixin, TimestampMixin, db.Model):
     first_name: Mapped[str] = mapped_column(String(50), nullable=False)
     last_name: Mapped[str] = mapped_column(String(50), nullable=False)
     timezone: Mapped[str] = mapped_column(String(64), nullable=False)
+    # Storage key of the profile photo (a random name). Empty means initials.
+    photo_key: Mapped[str | None] = mapped_column(String(80))
     # Used only to work out the age group. Never shown. Empty only for admin
     # accounts made from the command line.
     birth_month: Mapped[int | None] = mapped_column(SmallInteger)

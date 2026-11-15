@@ -54,7 +54,7 @@ def make_user(db, email="ana@example.com", verified=True, **extra):
         last_name="Lopez",
         timezone="America/New_York",
         birth_month=1,
-        birth_year=1990,
+        birth_year=extra.pop("birth_year", 1990),
         email_verified_at=utcnow() if verified else None,
         **extra,
     )
@@ -258,7 +258,7 @@ def test_remember_me_is_optional(client, db):
 
 
 def test_next_url_must_be_on_this_site(client, db):
-    make_user(db)
+    make_user(db, role="student")
     response = client.post(
         "/auth/login?next=https://evil.example.com/",
         data={"email": "ana@example.com", "password": PASSWORD},

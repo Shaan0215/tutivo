@@ -1,0 +1,23 @@
+{# Shared by setup and the profile page. #}
+{% from "components/forms.html" import field %}
+<fieldset class="flex flex-col gap-3"{% if form.offers_online.errors %} aria-describedby="modes-error"{% endif %}>
+  <legend class="field-label mb-2{% if hide_legend %} sr-only{% endif %}">Where do you meet clients?</legend>
+  <label class="choice text-body">{{ form.offers_online(class="check") }}<span>Online</span></label>
+  <label class="choice text-body">{{ form.offers_in_person(class="check") }}<span>In person</span></label>
+  {% if form.offers_online.errors %}<p id="modes-error" class="field-error">{{ form.offers_online.errors|join(' ') }}</p>{% endif %}
+</fieldset>
+{% if is_teen %}
+  <div class="safety-tips rounded-xl border border-border bg-surface-2 p-4 text-callout">
+    <p class="font-semibold">Before you meet anyone in person</p>
+    <ul class="mt-2 list-disc pl-5 text-secondary">
+      <li>Meet new clients somewhere public, like a library.</li>
+      <li>Keep your messages on {{ app_name }}.</li>
+      <li>Make sure a parent or guardian knows where you'll be.</li>
+    </ul>
+  </div>
+{% endif %}
+<div class="grid grid-cols-2 gap-3">
+  {{ field(form.city) }}
+  {{ field(form.region) }}
+</div>
+{{ field(form.zip) }}

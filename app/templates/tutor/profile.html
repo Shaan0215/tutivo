@@ -1,0 +1,104 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import button, button_form, card, link_button %}
+{% from "components/icons.html" import icon %}
+{% block title %}Your profile · {{ app_name }}{% endblock %}
+{% block page_title %}Your profile{% endblock %}
+{% block content %}
+  {% set link = url_for('public.tutor_profile', slug=profile.slug, _external=True) %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% call card("Your link", title_id="link") %}
+      <p class="mb-4 text-callout text-secondary">Send this to clients. It opens your profile.</p>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <label for="profile-link" class="sr-only">Your profile link</label>
+        <input id="profile-link" class="input tabular-nums" value="{{ link }}" readonly>
+        <button type="button" class="btn btn-primary shrink-0" data-copy="profile-link" data-copied-label="Copied">Copy link</button>
+      </div>
+      <p class="mt-4 text-callout"><a href="{{ link }}">View your profile</a></p>
+    {% endcall %}
+
+    {% set remaining = checklist|rejectattr(1)|list %}
+    {% if remaining %}
+      {% call card("Finish your profile", title_id="checklist") %}
+        <ul class="flex flex-col gap-3 text-callout">
+          {% for label, done in checklist %}
+            <li class="flex items-center gap-3 {{ 'text-secondary' if done }}">
+              <span class="flex size-6 items-center justify-center rounded-full {{ 'bg-green text-white' if done else 'border border-border' }}">{% if done %}{{ icon("check", size=16) }}{% endif %}</span>
+              {{ label }}{% if done %}<span class="sr-only"> (done)</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endcall %}
+    {% endif %}
+
+    {% call card("Subjects") %}
+      {% if profile.subjects %}
+        <div class="list-group mb-6" role="list">
+          {% for entry in profile.subjects %}
+            <div class="list-row" role="listitem">
+              <span class="flex min-w-0 flex-col">
+                <span class="list-row-title truncate">{{ entry.subject.name }}</span>
+                {% if entry.level %}<span class="list-row-subtitle">{{ entry.level }}</span>{% endif %}
+              </span>
+              <form method="post" action="{{ url_for('tutor.remove_subject', entry_id=entry.id) }}" class="ml-auto">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-plain" aria-label="Remove {{ entry.subject.name }}">Remove</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="mb-6 text-callout text-secondary">Add the subjects you tutor. They show on your profile and in search.</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('tutor.add_subject') }}" novalidate class="flex flex-col gap-6">
+        {{ subject_form.csrf_token }}
+        <datalist id="subject-suggestions">{% for s in suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
+        <div class="grid gap-3 sm:grid-cols-[3fr_2fr]">
+          {{ field(subject_form.name) }}
+          {{ field(subject_form.level) }}
+        </div>
+        <div>{{ button("Add subject") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("About you", title_id="details") %}
+      <form method="post" action="{{ url_for('tutor.update_details') }}" novalidate class="flex flex-col gap-6">
+        {{ details_form.csrf_token }}
+        {{ field(details_form.headline) }}
+        {{ field(details_form.bio) }}
+        {% if current_user.is_adult() %}
+          {{ field(details_form.listed_in_search, hint="When this is off, people can only find you through your link.") }}
+        {% else %}
+          <p class="text-footnote text-secondary">Tutors under 18 aren't shown in search. Clients find you through your link.</p>
+        {% endif %}
+        <p class="text-footnote text-secondary">Your photo is set in <a href="{{ url_for('account.settings') }}#photo-title">Settings</a>.</p>
+        <div>{{ button("Save") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("Where you tutor", title_id="where") %}
+      <form method="post" action="{{ url_for('tutor.update_where') }}" novalidate class="flex flex-col gap-6">
+        {{ where_form.csrf_token }}
+        {% with form=where_form %}{% include "tutor/where_fields.html" %}{% endwith %}
+        <div>{{ button("Save") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("Payments") %}
+      <form method="post" action="{{ url_for('tutor.update_payment') }}" novalidate class="flex flex-col gap-6">
+        {{ payment_form.csrf_token }}
+        {% with form=payment_form %}{% include "tutor/payment_fields.html" %}{% endwith %}
+        <div>{{ button("Save") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("Cancellation policy", title_id="policy") %}
+      <form method="post" action="{{ url_for('tutor.update_policy') }}" novalidate class="flex flex-col gap-6">
+        {{ policy_form.csrf_token }}
+        {{ field(policy_form.cancellation_policy_text) }}
+        {{ field(policy_form.late_cancel_hours) }}
+        <div>{{ button("Save") }}</div>
+      </form>
+    {% endcall %}
+  </div>
+{% endblock %}
