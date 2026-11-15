@@ -466,10 +466,10 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** a student can go from an invite link to a connected tutor in under 60 seconds. *Hallway test.*
 
 **4c: Open times**
-- [ ] Models: availability_rules, availability_blocks.
-- [ ] Weekly open-times editor, built phone first. School presets when the tutor is in a program (for example "Lunch", "After school").
-- [ ] Blocked dates, minimum notice, buffer.
-- [ ] Availability service: open slots for a tutor and date range, tested across daylight saving changes.
+- [x] Models: availability_rules, availability_blocks.
+- [x] Weekly open-times editor, built phone first. School presets when the tutor is in a program (for example "Lunch", "After school"). *(General quick starts are built, including weekdays after school. Program-specific presets like "Lunch" need programs and come with 4i.)*
+- [x] Blocked dates, minimum notice, buffer.
+- [x] Availability service: open slots for a tutor and date range, tested across daylight saving changes.
 
 **Done when:** a tutor sets a normal week in under 2 minutes. *Hallway test.*
 
@@ -523,6 +523,7 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 - [ ] Models: programs, program_members.
 - [ ] Sponsor creates a program. Tutors and students join with a code.
 - [ ] Program roster, visible only to members: tutors, subjects, and a "See open times" button.
+- [ ] School presets for open times (for example "Lunch", "After school"), moved here from 4c.
 - [ ] Students tap once to confirm a session happened (`attended_confirmed_at`). Only confirmed sessions count toward hours.
 - [ ] Sponsor page and printable hours report.
 - [ ] Tutor's own hours page and printable report.
