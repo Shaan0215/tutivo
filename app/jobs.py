@@ -20,9 +20,16 @@ def _delete_accounts() -> None:
     process_deletions()
 
 
+def _weekly_snapshot() -> None:
+    from app.services.metrics import save_weekly_snapshot
+
+    save_weekly_snapshot()
+
+
 # (name, function) pairs, run in order.
 JOBS: list[tuple[str, Callable[[], None]]] = [
     ("delete_accounts", _delete_accounts),
+    ("weekly_metrics", _weekly_snapshot),
 ]
 
 
