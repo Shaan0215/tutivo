@@ -1,6 +1,7 @@
 """Database tables. Each phase adds the tables it needs (docs/PLAN.md §4)."""
 
 from app.models.availability import AvailabilityBlock, AvailabilityRule
+from app.models.messaging import Block, Conversation, Message, Report
 from app.models.people import Connection, Invite, Learner
 from app.models.records import AuditLog, Event
 from app.models.sessions import RescheduleProposal, TutoringSession
@@ -11,10 +12,14 @@ __all__ = [
     "AuditLog",
     "AvailabilityBlock",
     "AvailabilityRule",
+    "Block",
+    "Conversation",
     "Connection",
     "Event",
     "Invite",
     "Learner",
+    "Message",
+    "Report",
     "RescheduleProposal",
     "Subject",
     "TutorProfile",
