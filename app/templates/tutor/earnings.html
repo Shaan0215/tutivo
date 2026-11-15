@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card, stat %}
+{% from "components/payment_card.html" import payment_card with context %}
+{% block title %}{{ "Hours" if free else "Earnings" }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ "Hours" if free else "Earnings" }}{% endblock %}
+{% block content %}
+  {% set periods = [("week", "This week"), ("month", "This month"), ("year", "This year"), ("all", "All time")] %}
+  <div class="flex max-w-[880px] flex-col gap-6">
+    {% if free %}
+      <p class="text-callout text-secondary">Hours from completed sessions. You tutor for free, so no money is shown anywhere.</p>
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {% for key, label in periods %}{{ stat(label, format_hours(hours[key])) }}{% endfor %}
+      </div>
+    {% else %}
+      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+        {% for key, label in periods %}
+          {{ stat(label, format_cents(totals[key].collected), "Collected" ~ (" · " ~ format_cents(totals[key].outstanding) ~ " still due" if totals[key].outstanding else "")) }}
+        {% endfor %}
+      </div>
+      <p class="text-footnote text-secondary">By the date of each session. Hours this month: {{ format_hours(hours.month) }}.</p>
+      <section aria-labelledby="due-title">
+        <h2 id="due-title" class="list-caption">Still due</h2>
+        {% if outstanding %}
+          <div class="flex flex-col gap-3">
+            {% for p in outstanding %}
+              <div class="card flex flex-col gap-3">
+                <a href="{{ url_for('sessions.detail', session_id=p.session_id) }}" class="text-headline text-text no-underline">{{ p.session.subject }} with {{ p.payer.display_name }} <span class="font-normal text-secondary tabular-nums">· {{ p.session.starts_at|day_label_local }}</span></a>
+                {{ payment_card(p, True, [], next="earnings") }}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          {% call card() %}<p class="text-callout text-secondary">Nothing is due. Payments appear here when you mark a session completed.</p>{% endcall %}
+        {% endif %}
+      </section>
+    {% endif %}
+  </div>
+{% endblock %}

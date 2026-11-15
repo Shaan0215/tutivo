@@ -27,6 +27,16 @@
       </section>
     {% endif %}
 
+    {% if home.payments_due %}
+      <a href="{{ url_for('client.payments') }}" class="card flex items-center gap-4 text-text no-underline">
+        <span class="flex flex-col gap-1">
+          <span class="text-headline">Payment due</span>
+          <span class="status"><span class="status-dot bg-orange" aria-hidden="true"></span>{{ home.payments_due|length }} session{{ '' if home.payments_due|length == 1 else 's' }} · <span class="tabular-nums">{{ format_cents(home.payments_due|sum(attribute='amount_cents')) }}</span></span>
+        </span>
+        <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+      </a>
+    {% endif %}
+
     {% call card("Next session", title_id="next") %}
       {% if home.next_session %}
         {% set s = home.next_session %}

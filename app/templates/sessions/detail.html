@@ -2,6 +2,7 @@
 {% from "components/forms.html" import field %}
 {% from "components/ui.html" import avatar, button, card, dialog, link_button %}
 {% from "components/session_status.html" import session_status %}
+{% from "components/payment_card.html" import payment_card with context %}
 {% block title %}{{ s.subject }} with {{ other.display_name }} · {{ app_name }}{% endblock %}
 {% block page_title %}{{ s.subject }}{% endblock %}
 {% block content %}
@@ -40,6 +41,12 @@
         <form method="post" action="{{ url_for('sessions.complete', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Mark completed", kind="primary", icon_name="check") }}</form>
         <form method="post" action="{{ url_for('sessions.no_show', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Mark no-show") }}</form>
       </div>
+    {% endif %}
+
+    {% if s.payment and s.tutor.tutor_profile.payment_mode != "free" %}
+      {% call card("Payment", title_id="payment") %}
+        {{ payment_card(s.payment, is_tutor, pay_options) }}
+      {% endcall %}
     {% endif %}
 
     {% if proposal %}

@@ -47,6 +47,7 @@
         <div>
           <h2 class="list-caption px-0">Rate</h2>
           <p class="text-body tabular-nums">{{ format_cents_prose(profile.rate_cents) }} an hour</p>
+          {% if profile.fixed_prices %}<p class="text-callout text-secondary tabular-nums">{% for minutes, cents in profile.fixed_prices|dictsort %}{{ minutes }} minutes: {{ format_cents_prose(cents) }}{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
         </div>
       {% endif %}
     </div>

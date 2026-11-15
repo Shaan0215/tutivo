@@ -10,4 +10,17 @@
   <p id="autopay-reason" class="field-help">Autopay is coming soon. You can switch to it later.</p>
   {% if form.payment_mode.errors %}<p id="mode-error" class="field-error">{{ form.payment_mode.errors|join(' ') }}</p>{% endif %}
 </fieldset>
-<div class="rate-field">{{ field(form.rate) }}</div>
+<div class="rate-field"><div class="flex flex-col gap-6">
+  {{ field(form.rate) }}
+  {% if not hide_legend %}
+    <fieldset class="flex flex-col gap-2">
+      <legend class="field-label">Fixed prices (optional)</legend>
+      <p class="field-help">Set these to charge a set amount for a length instead of the hourly rate.</p>
+      <div class="grid grid-cols-3 gap-3">
+        {{ field(form.price_30) }}
+        {{ field(form.price_45) }}
+        {{ field(form.price_60) }}
+      </div>
+    </fieldset>
+  {% endif %}
+</div></div>

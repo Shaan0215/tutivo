@@ -59,6 +59,7 @@ def create_app(overrides: dict | None = None) -> Flask:
             "photo_url": _photo_url,
             "format_cents": format_cents,
             "format_cents_prose": format_cents_prose,
+            "format_hours": _format_hours,
         }
 
     return app
@@ -105,6 +106,12 @@ def _register_filters(app: Flask) -> None:
         return format_session_time(
             session.starts_at, session.ends_at, viewer_tz(), other.timezone if other else None
         )
+
+
+def _format_hours(value: float) -> str:
+    from app.services.payments import format_hours
+
+    return format_hours(value)
 
 
 def _photo_url(user) -> str | None:

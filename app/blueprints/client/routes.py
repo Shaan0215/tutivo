@@ -203,3 +203,17 @@ def remove_learner(learner_id):
         db.session.commit()
         flash(f"Removed {name}.", "success")
     return redirect(url_for("client.learners"))
+
+
+@bp.get("/payments")
+@clients_only
+def payments():
+    from app.services import payments as payment_service
+
+    due = payment_service.outstanding_for_payer(current_user)
+    return render_template(
+        "client/payments.html",
+        due=due,
+        pay_options=payment_service.pay_options,
+        button_form=ButtonForm(formdata=None),
+    )
