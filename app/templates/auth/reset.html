@@ -1,0 +1,11 @@
+{% extends "layouts/base.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}Choose a new password · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Choose a new password</h1>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.password) }}
+    <button type="submit">Save password</button>
+  </form>
+{% endblock %}

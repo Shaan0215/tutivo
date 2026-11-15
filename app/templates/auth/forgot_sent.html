@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block title %}Check your email · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Check your email</h1>
+  <p>If {{ email }} has an account, we sent it a link to reset the password. The link works for 30 minutes.</p>
+  <p><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+{% endblock %}

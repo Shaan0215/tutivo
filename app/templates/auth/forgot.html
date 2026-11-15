@@ -1,0 +1,12 @@
+{% extends "layouts/base.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}Reset your password · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Reset your password</h1>
+  <form method="post" novalidate>
+    {{ form.csrf_token }}
+    {{ field(form.email) }}
+    <button type="submit">Send reset link</button>
+  </form>
+  <p><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+{% endblock %}

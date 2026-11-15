@@ -1,0 +1,58 @@
+{% extends "layouts/base.html" %}
+{% from "components/forms.html" import field %}
+{% block title %}Settings · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Settings</h1>
+
+  {% if not current_user.is_verified %}
+    <section aria-labelledby="verify-heading">
+      <h2 id="verify-heading">Confirm your email</h2>
+      <p>We sent a link to {{ current_user.email }}. You need to confirm it before messaging or turning on autopay.</p>
+      <form method="post" action="{{ url_for('account.resend_verification') }}">
+        {{ button_form.csrf_token }}
+        <button type="submit">Send a new link</button>
+      </form>
+    </section>
+  {% endif %}
+
+  <section aria-labelledby="profile-heading">
+    <h2 id="profile-heading">Profile</h2>
+    <form method="post" action="{{ url_for('account.update_profile') }}" novalidate>
+      {{ profile_form.csrf_token }}
+      {{ field(profile_form.first_name) }}
+      {{ field(profile_form.last_name) }}
+      {{ field(profile_form.timezone) }}
+      <button type="submit">Save</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="email-heading">
+    <h2 id="email-heading">Email</h2>
+    <p>Your email is {{ current_user.email }}.</p>
+    <form method="post" action="{{ url_for('account.change_email') }}" novalidate>
+      {{ email_form.csrf_token }}
+      {{ field(email_form.new_email) }}
+      {{ field(email_form.current_password) }}
+      <button type="submit">Change email</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="password-heading">
+    <h2 id="password-heading">Password</h2>
+    <form method="post" action="{{ url_for('account.change_password') }}" novalidate>
+      {{ password_form.csrf_token }}
+      {{ field(password_form.current_password) }}
+      {{ field(password_form.new_password) }}
+      <button type="submit">Change password</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="devices-heading">
+    <h2 id="devices-heading">Signed-in devices</h2>
+    <p>Signs you out on every phone and computer except this one.</p>
+    <form method="post" action="{{ url_for('account.sign_out_everywhere') }}">
+      {{ button_form.csrf_token }}
+      <button type="submit">Sign out everywhere else</button>
+    </form>
+  </section>
+{% endblock %}
