@@ -370,8 +370,22 @@
     transform: translateX(300%);
   }
 
-  .segmented:not(:has(input:checked)) .segmented-thumb {
+  .segmented:not(.segmented-links):not(:has(input:checked)) .segmented-thumb {
     @apply hidden;
+  }
+
+  /* Segmented controls made of links (they change the page): the server marks
+     the current one with seg-N. */
+  .segmented-links .seg-1 {
+    transform: translateX(100%);
+  }
+
+  .segmented-links .seg-2 {
+    transform: translateX(200%);
+  }
+
+  .segmented-links .seg-3 {
+    transform: translateX(300%);
   }
 
   .segmented:has(input:focus-visible) .segmented-thumb {
@@ -650,8 +664,13 @@
     display: block;
   }
 
-  .rate-field {
+  .rate-field,
+  .location-field {
     display: none;
+  }
+
+  form:has(input[name="mode"][value="in_person"]:checked) .location-field {
+    display: block;
   }
 
   form:has(input[name="payment_mode"][value="manual"]:checked) .rate-field {

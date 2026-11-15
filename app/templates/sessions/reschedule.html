@@ -1,0 +1,28 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import card %}
+{% block title %}Propose a new time · {{ app_name }}{% endblock %}
+{% block page_title %}Propose a new time{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <p class="text-callout text-secondary">Now: {{ s|when }}. Pick a new time. {{ s.other_party(current_user.id).first_name }} will accept or decline, and nothing changes until then.</p>
+    {% if days %}
+      {% for day, slots in days %}
+        <section aria-labelledby="day-{{ loop.index }}">
+          <h2 id="day-{{ loop.index }}" class="list-caption">{{ day|day_label }}</h2>
+          <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {% for slot, local in slots %}
+              <form method="post">
+                {{ button_form.csrf_token }}
+                <input type="hidden" name="start" value="{{ slot.starts_at.timestamp()|int }}">
+                <button type="submit" class="btn btn-secondary btn-block tabular-nums">{{ local|clock }}</button>
+              </form>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    {% else %}
+      {% call card() %}<p class="text-callout text-secondary">There are no other open times in the next two weeks.</p>{% endcall %}
+    {% endif %}
+    <p class="text-callout"><a href="{{ url_for('sessions.detail', session_id=s.id) }}">Back to the session</a></p>
+  </div>
+{% endblock %}

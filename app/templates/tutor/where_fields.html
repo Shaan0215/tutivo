@@ -21,3 +21,4 @@
   {{ field(form.region) }}
 </div>
 {{ field(form.zip) }}
+{% if form.default_meeting_link and not hide_legend %}{{ field(form.default_meeting_link) }}{% endif %}

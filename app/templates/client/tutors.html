@@ -13,7 +13,7 @@
               <span class="list-row-title truncate">{{ c.tutor.display_name }}</span>
               {% if c.tutor.tutor_profile.headline %}<span class="list-row-subtitle truncate">{{ c.tutor.tutor_profile.headline }}</span>{% endif %}
             </a>
-            <span class="ml-auto">{{ status("Connected", "green") }}</span>
+            <a href="{{ url_for('sessions.book', tutor_id=c.tutor_id) }}" class="btn btn-secondary ml-auto shrink-0" aria-label="Book a session with {{ c.tutor.first_name }}">Book</a>
           </div>
         {% endfor %}
       </div>

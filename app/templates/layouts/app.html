@@ -46,10 +46,6 @@
           {{ icon(item.icon, size=24) }}<span>{{ item.label }}</span>
         </a>
       {% endfor %}
-      <form method="post" action="{{ url_for('auth.logout') }}" class="flex flex-1">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="tab-item py-2">{{ icon("sign-out", size=24) }}<span>Sign out</span></button>
-      </form>
     </nav>
   </div>
 {% endblock %}

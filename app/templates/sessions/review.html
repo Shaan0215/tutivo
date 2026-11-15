@@ -1,0 +1,54 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import button, card, link_button %}
+{% block title %}Review your session · {{ app_name }}{% endblock %}
+{% block page_title %}Review your session{% endblock %}
+{% block content %}
+  {% set profile = tutor.tutor_profile %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if error %}<p class="flex items-start gap-2 rounded-xl border border-border bg-surface px-4 py-3 text-callout" role="alert"><span class="status-dot mt-2 bg-red" aria-hidden="true"></span>{{ error }}</p>{% endif %}
+    {% if needs_learner %}
+      {{ link_button("Add a learner", url_for('client.learners'), kind="primary") }}
+    {% else %}
+    <form method="post" novalidate class="flex flex-col gap-6">
+      {{ form.csrf_token }}{{ form.start(type="hidden") }}{{ form.minutes(type="hidden") }}{{ form.expected_price(type="hidden") }}
+      <div class="card flex flex-col gap-1">
+        <p class="text-headline">{{ tutor.display_name }}</p>
+        <p class="text-body tabular-nums">{% if start %}{{ start|day_label_local }} · {{ start|clock_local }}{% endif %}<span class="text-secondary"> · {{ minutes }} minutes</span></p>
+        <p class="mt-2"><a href="{{ url_for('sessions.book', tutor_id=tutor.id, minutes=minutes) }}" class="text-callout">Change time</a></p>
+      </div>
+
+      <div class="card flex flex-col gap-6">
+        {{ field(form.subject) }}
+        {% if form.learner_id.choices %}{{ field(form.learner_id) }}{% endif %}
+        {% if form.mode.choices|length > 1 %}
+          {{ field(form.mode) }}
+          <div class="location-field">{{ field(form.location_note) }}</div>
+        {% else %}
+          <input type="hidden" name="mode" value="{{ form.mode.choices[0][0] }}">
+          <p class="text-callout">{{ form.mode.choices[0][1] }}</p>
+          {% if form.mode.choices[0][0] == 'in_person' %}{{ field(form.location_note) }}{% endif %}
+        {% endif %}
+        {{ field(form.topics) }}
+      </div>
+
+      <div class="card flex flex-col gap-3">
+        {% if price %}
+          <div class="flex items-baseline justify-between">
+            <span class="text-headline">Price</span>
+            <span class="text-title-3 font-semibold tabular-nums">{{ format_cents(price) }}</span>
+          </div>
+          <p class="text-footnote text-secondary">{{ minutes }} minutes at {{ format_cents(profile.rate_cents) }} an hour. No other charges. Pay {{ tutor.first_name }} the way they ask.</p>
+        {% endif %}
+        <div>
+          <p class="text-headline">Cancellation policy</p>
+          {% if profile.cancellation_policy_text %}<p class="mt-1 whitespace-pre-line text-callout">{{ profile.cancellation_policy_text }}</p>{% endif %}
+          <p class="mt-1 text-callout text-secondary">Cancelling less than {{ profile.late_cancel_hours }} hours before the session counts as a late cancellation.</p>
+        </div>
+      </div>
+
+      {{ button("Book session" if profile.auto_confirm else "Request session", kind="primary", block=True) }}
+    </form>
+    {% endif %}
+  </div>
+{% endblock %}

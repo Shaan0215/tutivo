@@ -159,6 +159,8 @@ def _save_where(profile, form):
     profile.city = form.city.data or None
     profile.region = form.region.data or None
     profile.zip = form.zip.data or None
+    if "default_meeting_link" in request.form:  # not part of the setup step
+        profile.default_meeting_link = form.default_meeting_link.data or None
 
 
 def _setup_payment(profile):

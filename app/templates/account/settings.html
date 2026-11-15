@@ -69,5 +69,7 @@
       <p class="mb-4 text-callout text-secondary">Signs you out on every phone and computer except this one.</p>
       {{ button_form(url_for('account.sign_out_everywhere'), "Sign out everywhere else") }}
     {% endcall %}
+
+    <div class="md:hidden">{{ button_form(url_for('auth.logout'), "Sign out", block=True) }}</div>
   </div>
 {% endblock %}

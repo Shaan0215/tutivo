@@ -1,0 +1,35 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, card %}
+{% block title %}Book with {{ tutor.first_name }} · {{ app_name }}{% endblock %}
+{% block page_title %}Book with {{ tutor.first_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <div class="flex flex-wrap items-center gap-4">
+      <nav aria-label="Session length" class="segmented segmented-links" data-count="4">
+        <span class="segmented-thumb seg-{{ durations.index(minutes) }}" aria-hidden="true"></span>
+        {% for d in durations %}
+          <a href="{{ url_for('sessions.book', tutor_id=tutor.id, minutes=d) }}" class="relative z-10 flex h-10 min-w-16 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if d == minutes %} aria-current="page"{% endif %}>{{ d }} min</a>
+        {% endfor %}
+      </nav>
+      {% if price %}<p class="text-callout text-secondary tabular-nums">{{ format_cents(price) }} for {{ minutes }} minutes</p>{% endif %}
+    </div>
+
+    {% if days %}
+      <p class="text-callout text-secondary">Pick a time. Times are in your time zone.</p>
+      {% for day, slots in days %}
+        <section aria-labelledby="day-{{ loop.index }}">
+          <h2 id="day-{{ loop.index }}" class="list-caption">{{ day|day_label }}</h2>
+          <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+            {% for slot, local in slots %}
+              <a href="{{ url_for('sessions.review', tutor_id=tutor.id, start=slot.starts_at.timestamp()|int, minutes=minutes) }}" class="btn btn-secondary tabular-nums">{{ local|clock }}</a>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+    {% else %}
+      {% call card() %}
+        <p class="text-callout text-secondary">{{ tutor.first_name }} has no open {{ minutes }}-minute times in the next two weeks. Try a shorter length, or message them.</p>
+      {% endcall %}
+    {% endif %}
+  </div>
+{% endblock %}

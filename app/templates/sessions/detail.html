@@ -1,0 +1,128 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import avatar, button, card, dialog, link_button %}
+{% from "components/session_status.html" import session_status %}
+{% block title %}{{ s.subject }} with {{ other.display_name }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ s.subject }}{% endblock %}
+{% block content %}
+  {% set proposal = s.open_proposal %}
+  {% set active = s.status in ('requested', 'confirmed') %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <div class="card flex flex-col gap-4">
+      <div class="flex items-center gap-4">
+        {{ avatar(other.first_name, other.last_name, photo_url(other), size=48) }}
+        <div class="min-w-0">
+          <p class="text-headline">{{ other.display_name }}{% if s.learner %} <span class="font-normal text-secondary">· for {{ s.learner.first_name }} ({{ s.learner.grade_level }})</span>{% endif %}</p>
+          <p class="text-callout tabular-nums">{{ s|when }}</p>
+        </div>
+      </div>
+      <div>{{ session_status(s, now) }}</div>
+      <p class="text-callout text-secondary">
+        {{ "Online" if s.mode == "online" else "In person" }}{% if s.price_cents %} · <span class="tabular-nums">{{ format_cents(s.price_cents) }}</span>{% endif %}
+      </p>
+      {% if s.status == "cancelled" %}
+        <p class="text-callout text-secondary">Cancelled by {{ "you" if s.cancelled_by == current_user.id else other.first_name }}{% if s.is_late_cancel %}, inside the {{ late_window }}-hour window (a late cancellation){% endif %}.{% if s.cancel_reason %} Reason: {{ s.cancel_reason }}{% endif %}</p>
+      {% endif %}
+      {% if s.status == "requested" and not current_user.is_verified and not is_tutor %}
+        <p class="text-callout" role="alert">Confirm your email to send this request. <a href="{{ url_for('account.settings') }}">Resend the link</a></p>
+      {% endif %}
+    </div>
+
+    {# One obvious next step (DESIGN.md §11.1). #}
+    {% if is_tutor and s.status == "requested" %}
+      <div class="flex flex-wrap gap-3">
+        <form method="post" action="{{ url_for('sessions.confirm', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Confirm", kind="primary") }}</form>
+        <form method="post" action="{{ url_for('sessions.decline', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Decline") }}</form>
+      </div>
+    {% elif is_tutor and s.status == "confirmed" and started %}
+      <div class="flex flex-wrap gap-3">
+        <form method="post" action="{{ url_for('sessions.complete', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Mark completed", kind="primary", icon_name="check") }}</form>
+        <form method="post" action="{{ url_for('sessions.no_show', session_id=s.id) }}">{{ button_form.csrf_token }}{{ button("Mark no-show") }}</form>
+      </div>
+    {% endif %}
+
+    {% if proposal %}
+      {% call card("New time proposed", title_id="proposal") %}
+        <p class="text-callout tabular-nums">{{ proposal.new_starts_at|day_label_local }} · {{ proposal.new_starts_at|clock_local }} to {{ proposal.new_ends_at|clock_local }}</p>
+        {% if proposal.proposed_by == current_user.id %}
+          <p class="mt-2 text-footnote text-secondary">Waiting for {{ other.first_name }} to answer.</p>
+          <form method="post" action="{{ url_for('sessions.answer_proposal', proposal_id=proposal.id, answer='withdraw') }}" class="mt-4">{{ button_form.csrf_token }}{{ button("Withdraw") }}</form>
+        {% else %}
+          <p class="mt-2 text-footnote text-secondary">{{ other.first_name }} asked to move the session to this time.</p>
+          <div class="mt-4 flex gap-3">
+            <form method="post" action="{{ url_for('sessions.answer_proposal', proposal_id=proposal.id, answer='accept') }}">{{ button_form.csrf_token }}{{ button("Accept new time", kind="primary") }}</form>
+            <form method="post" action="{{ url_for('sessions.answer_proposal', proposal_id=proposal.id, answer='decline') }}">{{ button_form.csrf_token }}{{ button("Keep original") }}</form>
+          </div>
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+
+    {% if active %}
+      {% call card("Online meeting" if s.mode == "online" else "Where to meet", title_id="place") %}
+        {% if s.mode == "online" %}
+          {% if s.meeting_link %}<p class="text-callout"><a href="{{ s.meeting_link }}" rel="noopener noreferrer" target="_blank">Join the meeting</a></p>{% else %}<p class="text-callout text-secondary">{{ "Add your meeting link so the client can join." if is_tutor else other.first_name ~ " will add a meeting link." }}</p>{% endif %}
+        {% else %}
+          <p class="text-callout{{ ' text-secondary' if not s.location_note }}">{{ s.location_note or "No place set yet." }}</p>
+        {% endif %}
+        {% if is_tutor %}
+          <form method="post" action="{{ url_for('sessions.place', session_id=s.id) }}" novalidate class="mt-4 flex flex-col gap-4">
+            {{ place_form.csrf_token }}
+            {% if s.mode == "online" %}{{ field(place_form.meeting_link) }}{% else %}{{ field(place_form.location_note) }}{% endif %}
+            <div>{{ button("Save") }}</div>
+          </form>
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+
+    {% call card("Topics to cover", title_id="topics") %}
+      {% if not is_tutor and active %}
+        <form method="post" action="{{ url_for('sessions.topics', session_id=s.id) }}" novalidate class="flex flex-col gap-4">
+          {{ topics_form.csrf_token }}
+          {{ field(topics_form.topics) }}
+          <div>{{ button("Save topics") }}</div>
+        </form>
+      {% else %}
+        <p class="whitespace-pre-line text-callout{{ ' text-secondary' if not s.topics_requested }}">{{ s.topics_requested or "None added." }}</p>
+      {% endif %}
+    {% endcall %}
+
+    {% if s.status == "completed" %}
+      {% call card("Summary") %}
+        {% if is_tutor %}
+          <form method="post" action="{{ url_for('sessions.summary', session_id=s.id) }}" novalidate class="flex flex-col gap-4">
+            {{ summary_form.csrf_token }}
+            {{ field(summary_form.summary) }}
+            <div>{{ button("Save summary", kind="primary" if not s.summary else "secondary") }}</div>
+          </form>
+        {% else %}
+          <p class="whitespace-pre-line text-callout{{ ' text-secondary' if not s.summary }}">{{ s.summary or other.first_name ~ " hasn't written a summary yet." }}</p>
+        {% endif %}
+      {% endcall %}
+    {% endif %}
+
+    {% if active and not started %}
+      <div class="flex flex-wrap gap-3">
+        {% if s.status == "confirmed" %}<a href="{{ url_for('sessions.calendar', session_id=s.id) }}" class="btn btn-secondary">Add to Calendar</a>{% endif %}
+        {% if not proposal %}<a href="{{ url_for('sessions.reschedule', session_id=s.id) }}" class="btn btn-secondary">Propose a new time</a>{% endif %}
+        {% if not (is_tutor and s.status == "requested") %}
+          <button type="button" class="btn btn-destructive" data-dialog-open="cancel-session">{{ "Withdraw request" if s.status == "requested" else "Cancel session" }}</button>
+        {% endif %}
+      </div>
+      {% call dialog("cancel-session", ("Withdraw this request?" if s.status == "requested" else "Cancel " ~ s.subject ~ " with " ~ other.first_name ~ "?")) %}
+        {% set hours_left = ((s.starts_at - now).total_seconds() / 3600)|round(0, 'floor')|int %}
+        {% if s.status == "confirmed" and hours_left < late_window %}
+          <p class="mb-4 text-callout">This is within {{ late_window }} hours of the session, so it counts as a late cancellation.</p>
+        {% endif %}
+        <p class="text-callout text-secondary">{{ other.first_name }} will get an email. This can't be undone.</p>
+        <form method="post" action="{{ url_for('sessions.cancel', session_id=s.id) }}" novalidate class="mt-4 flex flex-col gap-4">
+          {{ cancel_form.csrf_token }}
+          {{ field(cancel_form.reason) }}
+          <div class="flex justify-end gap-3">
+            <button type="button" class="btn btn-secondary" data-dialog-close>Keep session</button>
+            <button type="submit" class="btn btn-destructive">{{ "Withdraw request" if s.status == "requested" else "Cancel session" }}</button>
+          </div>
+        </form>
+      {% endcall %}
+    {% endif %}
+  </div>
+{% endblock %}
