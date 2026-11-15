@@ -135,3 +135,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **A test that guards the Privacy Policy.** `tests/test_data_inventory.py` lists every column the database stores and which row of the Privacy Policy covers it. If someone adds a column and forgets the policy, the tests fail.
 - **Tables on phones.** Wide tables turn into one small card per row on narrow screens, and each table gets a different name for screen readers.
 
+## Phase 7: Quality pass
+
+- **Tests that measure, not just check.** `tests/browser/test_ux_targets.py` does the core tasks with real clicks and counts the taps: booking from home is 3 taps, confirming and completing are 1 tap each. If a change adds a tap, CI fails. Another test books a session using only the keyboard.
+- **Every page, every width.** The accessibility checks (axe) now visit every page in light and dark, and another test loads 14 main pages at 360, 390, 768, 1024, and 1440 pixels wide to make sure nothing scrolls sideways.
+- **Speed without guessing.** `scripts/perf_check.py` loads pages like a mid-range phone on a slow connection (CPU slowed 4x, about 1.6 Mbit/s) and reports the numbers Lighthouse uses. Every page shows content in about one second, and the server answers in a few milliseconds.
+- **Two real security bugs.** Browsers delete tab characters from web addresses, so a sign-in link ending in `?next=/<tab>/evil.com` would have sent people to another site after signing in. The check now refuses spaces and control characters. And a line break typed into a meeting place could add fake lines to the calendar file. Both have tests.
+- **Fields that should be one line stay one line.** Names, cities, and links now have line breaks and invisible characters squashed into single spaces, because they end up in email subject lines and calendar files.
+- **The landing page.** The design audit (DESIGN.md §10) flagged the placeholder home page, so it was rebuilt: a plain headline, real screenshots from demo data in light and dark, an honest price line, and who builds Tutivo. A CSS lesson came with it: in Tailwind's layers, an `!important` rule *inside* a layer beats one outside it, which hid the dark screenshots until the rules moved.
+- **Deleting unused code.** Two helper functions nothing called were removed. Less code means fewer places for bugs.
+

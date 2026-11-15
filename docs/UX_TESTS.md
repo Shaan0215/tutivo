@@ -134,3 +134,36 @@ The admin account is created only from the command line (`flask create-admin`) a
 4. **Deletions:** accounts waiting to be deleted, and the log of finished deletions (internal ids only).
 5. **Feedback:** what people sent with "Send feedback".
 6. **Metrics:** the numbers from PLAN.md Phase 6, a weekly snapshot saved by the scheduled job, and a CSV download.
+
+## §11.1 targets as measured (Phase 7, 2026-11-15)
+
+Measured by `tests/browser/test_ux_targets.py`, which does each task in a real browser and counts every tap. These run in CI, so a change that adds a tap fails the build. Machine time isn't human time: the "under N minutes" targets still need the hallway tests below.
+
+| Target | Goal | Measured | Status |
+|---|---|---|---|
+| Invite link to the booking screen | under 60 seconds | 9 taps (7 to sign up, 1 on the email link, 1 on **Book**) plus typing name, email, and password | Taps as designed. Time: needs a hallway test. |
+| Book with a connected tutor, from home | 4 taps or fewer | **3 taps** (Book, a time, Request session) | Met |
+| Tutor sets weekly open times the first time | under 2 minutes | **1 tap** for a common week (quick start) | Met for a normal week. Time for a custom week: hallway test. |
+| Tutor confirms a request | 1 tap from the dashboard | **1 tap** | Met |
+| Tutor marks a session completed | 1 tap | **1 tap** from the dashboard | Met |
+| Client turns on autopay | one screen plus Stripe's page | Not built yet (Phase 4h) | Waiting on Stripe |
+
+**Keyboard only:** signing in and booking a session work with Tab and Enter alone, a "Skip to content" link comes first, and every focused control shows a visible ring (`test_book_a_session_with_only_the_keyboard`).
+
+**Speed** (`scripts/perf_check.py`: a phone-size Chromium with the CPU slowed 4x and a "slow 4G" connection):
+
+| Page | First content | Largest content | Layout shift | Blocking time | Downloaded | Server answer |
+|---|---|---|---|---|---|---|
+| Landing (`/`) | 1.0 s | 1.0 s | 0 | 0 ms | 175 KB, 7 files | 2 ms |
+| Sign up | 0.8 s | 0.8 s | 0 | 0 ms | 117 KB | 2 ms |
+| Tutor profile | 0.7 s | 0.7 s | 0 | 0 ms | 113 KB | 2 ms |
+| Tutor home | 0.7 s | 0.7 s | 0 | 0 ms | 122 KB | 3 ms |
+| Week calendar | 0.7 s | 0.7 s | 0 | 0 ms | 131 KB | 3 ms |
+| Student home | 0.7 s | 0.7 s | 0 | 0 ms | 119 KB | 3 ms |
+| Booking times | 0.7 s | 0.7 s | 0 | 0 ms | 133 KB | 4 ms |
+
+All are well inside Lighthouse's "good" lines (first content under 1.8 s, largest under 2.5 s, shift under 0.1, blocking under 200 ms). The Lighthouse score itself hasn't been run yet, because it needs a one-time download the owner hasn't approved.
+
+**Widths:** 14 main pages have no sideways scrolling at 360, 390, 768, 1024, and 1440px (`test_no_sideways_scrolling_at_any_width`). Every page passes axe in light and dark.
+
+**Still for a person to do:** the hallway tests above, and a VoiceOver run of signup and booking (macOS: Command-F5 turns VoiceOver on).

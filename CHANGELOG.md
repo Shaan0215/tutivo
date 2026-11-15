@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Phase 7 quality pass: a real landing page with product screenshots, two security fixes (a sign-in redirect trick and calendar-file line breaks), one-line cleanup for names and other short fields, accessibility checks on every page, tap counts and a keyboard-only booking test in CI, a speed script, and a copy-rules test.
 - The operator approved the legal pages (version 1). The draft notes are gone, and new signups record Terms version 1.
 - Phase 6c: draft legal and info pages (Privacy, Terms, Refunds, Community Guidelines with safety tips, Accessibility, Cookies, About, Contact) written as Markdown files, links to all of them in every footer, a contact line on every email, and a test that checks every stored column against the Privacy Policy.
 - Phase 6b: the admin area (reports queue with operator-only urgent reports, user lookup, deactivate and reactivate, deletions log, feedback) and a metrics page with weekly snapshots and a CSV download.

@@ -401,7 +401,7 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 - [x] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
 - [x] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
 - [x] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
-- [x] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification. *(Phase 2 built verification and the `verified_required` helper. The invite shortcut is built with invites in 4b, and the held booking request with booking in 4d.)*
+- [x] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification. *(Phase 2 built verification. The services check it directly: messaging, booking, connection requests, and invites. Phase 7 removed an unused `verified_required` helper. The invite shortcut is built with invites in 4b, and the held booking request with booking in 4d.)*
 - [x] Login, logout, optional "remember me", session rotation.
 - [x] Forgot password, change password, change email.
 - [x] `session_version` check so "sign out everywhere" works.
@@ -567,12 +567,12 @@ Follow TRUST_AND_SAFETY.md.
 
 ### Phase 7: Quality pass
 
-- [ ] Accessibility: axe checks on every page with zero violations, keyboard-only run of the core loop, VoiceOver run of signup and booking, contrast verified.
-- [ ] Performance: Lighthouse 95+ on mobile for the landing page and dashboard. Every interaction responds within 100 ms.
-- [ ] Responsive check at 360, 390, 768, 1024, and 1440px in both themes.
-- [ ] DESIGN.md §10 audit and §9 copy pass on every page.
-- [ ] DESIGN.md §11.1 targets re-measured and recorded in `docs/UX_TESTS.md`.
-- [ ] Code pass: no dead code, leftover debugging, or unexplained TODOs.
+- [ ] Accessibility: axe checks on every page with zero violations, keyboard-only run of the core loop, VoiceOver run of signup and booking, contrast verified. *(Phase 7: axe on every page in both themes (contrast included), and the keyboard-only booking test, are done. The VoiceOver run needs a person.)*
+- [ ] Performance: Lighthouse 95+ on mobile for the landing page and dashboard. Every interaction responds within 100 ms. *(Phase 7: `scripts/perf_check.py` measures the same signals; every page is well inside Lighthouse's good lines and the server answers in under 5 ms. The Lighthouse score itself waits on the owner approving its download. See UX_TESTS.md.)*
+- [x] Responsive check at 360, 390, 768, 1024, and 1440px in both themes.
+- [x] DESIGN.md §10 audit and §9 copy pass on every page. *(The audit found the placeholder landing page, so Phase 7 built the §10 landing page with real screenshots from demo data. `tests/test_copy.py` checks the mechanical copy rules on every file.)*
+- [x] DESIGN.md §11.1 targets re-measured and recorded in `docs/UX_TESTS.md`.
+- [x] Code pass: no dead code, leftover debugging, or unexplained TODOs.
 - [ ] Security pass: `/security-review` on the whole app.
 
 **Done when:** all checks pass and results are in the PR.
