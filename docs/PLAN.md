@@ -126,18 +126,18 @@ Each tutor chooses one mode. It can be changed at any time.
 
 ### 2.1 Rules for all paid modes
 
-- [ ] The tutor sets an hourly rate, stored in cents. Optional fixed prices for 30, 45, and 60 minutes.
+- [x] The tutor sets an hourly rate, stored in cents. Optional fixed prices for 30, 45, and 60 minutes.
 - [x] **The full price shows before a client requests a session**, on the confirmation, and on the session page. It is rate × duration with no other charges. A test asserts the price shown equals the price recorded and charged.
 - [x] The price is snapshotted onto the session at booking.
 - [x] The tutor's cancellation policy (free text plus a late-cancellation window in hours) shows on the profile and before booking.
 
 ### 2.2 Manual mode
 
-- [ ] The tutor lists accepted payment methods with handles or links, **visible only to connected clients**.
-- [ ] A "Pay" button opens the tutor's payment link, with the amount prefilled where the service supports it.
-- [ ] The client taps "I've paid" (optional). The tutor confirms "Received".
-- [ ] Balance per client. Earnings: this week, this month, this year, all time, collected vs outstanding.
-- [ ] Tutor-triggered payment reminder email (never automatic).
+- [x] The tutor lists accepted payment methods with handles or links, **visible only to connected clients**.
+- [x] A "Pay" button opens the tutor's payment link, with the amount prefilled where the service supports it.
+- [x] The client taps "I've paid" (optional). The tutor confirms "Received".
+- [x] Balance per client. Earnings: this week, this month, this year, all time, collected vs outstanding.
+- [x] Tutor-triggered payment reminder email (never automatic).
 
 ### 2.3 Autopay mode (Stripe Connect)
 
@@ -502,10 +502,10 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** two browsers exchange messages without a refresh and none are skipped (test sends several in the same second).
 
 **4g: Manual payments and earnings**
-- [ ] Models: payments.
-- [ ] Everything in §2.1 and §2.2.
-- [ ] Earnings dashboard: this week, this month, this year, all time, collected vs outstanding.
-- [ ] Free mode: hide every money surface and show hours.
+- [x] Models: payments.
+- [x] Everything in §2.1 and §2.2.
+- [x] Earnings dashboard: this week, this month, this year, all time, collected vs outstanding.
+- [x] Free mode: hide every money surface and show hours.
 
 **Done when:** the price-consistency test passes and free-mode pages show no currency symbols (tested).
 
