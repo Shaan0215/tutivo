@@ -2,5 +2,7 @@
   <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
     <a href="{{ url_for('public.terms') }}" class="text-secondary">Terms</a>
     <a href="{{ url_for('public.privacy') }}" class="text-secondary">Privacy</a>
+    <a href="{{ url_for('public.cookies') }}" class="text-secondary">Cookies</a>
+    <a href="{{ url_for('public.feedback', **({'from': request.path} if request.path != url_for('public.feedback') else {})) }}" class="text-secondary">Send feedback</a>
   </nav>
 </footer>

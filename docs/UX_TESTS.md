@@ -115,3 +115,11 @@ Taps: open the tab, tap a conversation, type, then **Send**: **3 taps**.
 **Earnings** (tutor sidebar, and a summary on Home): this week, this month, this year, and all time, each split into collected and outstanding, plus the list of what's still due, with **Received** on each.
 
 **Free (volunteer) mode:** no prices, balances, or earnings anywhere. Earnings shows **hours** instead.
+
+### 6a: Download my data, delete my account, feedback
+
+- **Download my data:** Settings, then **Download my data**: 1 tap. A JSON file downloads right away.
+- **Delete my account** (TRUST_AND_SAFETY.md §6): Settings, then **Delete account**. One screen says exactly what happens, then you enter your password and tap **Delete my account**: 2 taps plus the password. That's as easy as signing up. No offers to stay, and no guilt-trip wording.
+- **Changed your mind?** Sign in within 14 days and you'll see "Your account is scheduled for deletion on {date}" with **Keep my account**: 1 tap.
+- **Send feedback:** a link in the footer of every page and in the app's sidebar opens a single text box.
+- **Cookie notice:** a small bar at the bottom on your first visit with one **OK** button. It doesn't block the page.

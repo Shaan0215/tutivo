@@ -251,3 +251,83 @@ def unblock(user_id):
         safety.unblock(current_user._get_current_object(), user_id)
         flash("Unblocked.", "success")
     return redirect(url_for("account.settings") + "#blocked-title")
+
+
+# --- Download my data, delete my account (Phase 6a) ------------------------------
+
+
+@bp.get("/download")
+@login_required
+@limiter.limit("10 per hour")
+def download_data():
+    import json
+
+    from flask import Response
+
+    from app.services import data_rights
+
+    body = json.dumps(data_rights.export_data(current_user), indent=2, ensure_ascii=False)
+    return Response(
+        body,
+        mimetype="application/json",
+        headers={
+            "Content-Disposition": 'attachment; filename="tutivo-my-data.json"',
+            "Cache-Control": "no-store",
+        },
+    )
+
+
+@bp.route("/delete", methods=["GET", "POST"])
+@login_required
+@limiter.limit("10 per hour", methods=["POST"])
+def delete_account():
+    from flask_login import logout_user
+
+    from app.blueprints.account.forms import DeleteAccountForm
+    from app.services import data_rights
+
+    blockers = data_rights.deletion_blockers(current_user)
+    form = DeleteAccountForm()
+    if form.validate_on_submit() and not blockers:
+        if not current_user.check_password(form.password.data):
+            form.password.errors = ["That password isn't right."]
+        else:
+            user = current_user._get_current_object()
+            data_rights.request_deletion(user)
+            when = data_rights.deletion_date(user)
+            logout_user()
+            from flask import session
+
+            session.clear()
+            return render_template("account/deletion_scheduled.html", when=when)
+    return render_template(
+        "account/delete.html",
+        form=form,
+        blockers=blockers,
+        grace_days=data_rights.GRACE.days,
+    ), (400 if form.errors else 200)
+
+
+@bp.get("/deletion")
+@login_required
+def deletion_pending():
+    from app.services import data_rights
+
+    if current_user.deletion_requested_at is None:
+        return redirect(url_for("home.index"))
+    return render_template(
+        "account/deletion_pending.html",
+        when=data_rights.deletion_date(current_user),
+        button_form=ButtonForm(formdata=None),
+    )
+
+
+@bp.post("/keep")
+@login_required
+def keep_account():
+    from app.services import data_rights
+
+    if ButtonForm().validate_on_submit() and current_user.deletion_requested_at:
+        data_rights.cancel_deletion(current_user._get_current_object())
+        flash("Your account is staying. Nothing was deleted.", "success")
+    return redirect(url_for("home.index"))

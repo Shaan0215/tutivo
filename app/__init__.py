@@ -38,6 +38,7 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     init_security(app)
     _register_error_pages(app)
+    _register_deletion_gate(app)
 
     from app import models  # noqa: F401  (registers the tables with SQLAlchemy)
 
@@ -138,6 +139,24 @@ def _register_commands(app: Flask) -> None:
 
     app.cli.add_command(run_jobs_command)
     app.cli.add_command(create_admin_command)
+
+
+def _register_deletion_gate(app: Flask) -> None:
+    """While an account waits to be deleted, its owner only sees the "Keep my
+    account" screen (TRUST_AND_SAFETY.md §6)."""
+    from flask import redirect, request, url_for
+    from flask_login import current_user
+
+    allowed = {"account.deletion_pending", "account.keep_account", "auth.logout", "static"}
+
+    @app.before_request
+    def deletion_gate():
+        if (
+            current_user.is_authenticated
+            and current_user.deletion_requested_at is not None
+            and request.endpoint not in allowed
+        ):
+            return redirect(url_for("account.deletion_pending"))
 
 
 def _register_error_pages(app: Flask) -> None:

@@ -108,7 +108,29 @@ function setupCopyButtons() {
   });
 }
 
+function setupCookieNotice() {
+  const notice = document.getElementById("cookie-notice");
+  if (!notice) return;
+  let seen = false;
+  try {
+    seen = localStorage.getItem("cookie_notice_seen") === "1";
+  } catch (error) {
+    seen = false;
+  }
+  if (seen) return;
+  notice.hidden = false;
+  notice.querySelector("[data-dismiss-cookie-notice]").addEventListener("click", () => {
+    notice.hidden = true;
+    try {
+      localStorage.setItem("cookie_notice_seen", "1");
+    } catch (error) {
+      // Storage blocked: the notice shows again next time, which is fine.
+    }
+  });
+}
+
 detectTimeZone();
+setupCookieNotice();
 setupCopyButtons();
 setupThemeControl();
 setupToggles();

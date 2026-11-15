@@ -1,0 +1,24 @@
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import button %}
+{% block title %}Send feedback · {{ app_name }}{% endblock %}
+{% block content %}
+  <div class="max-w-[680px]">
+    <h1 class="mb-6 text-title-1">Send feedback</h1>
+    {% if sent %}
+      <p class="text-callout">Thanks. Every message is read, and it helps decide what to fix next.</p>
+      <p class="mt-4 text-callout"><a href="{{ page or url_for('public.index') }}">Go back</a></p>
+    {% else %}
+      <form method="post" class="flex flex-col gap-6" novalidate>
+        {{ button_form.csrf_token }}
+        <input type="hidden" name="from" value="{{ page }}">
+        <div class="field">
+          <label for="body" class="field-label">What's confusing, broken, or missing?</label>
+          <textarea id="body" name="body" class="input h-auto py-2" rows="6" maxlength="2000" required{% if error %} aria-invalid="true" aria-describedby="body-error"{% endif %}></textarea>
+          {% if error %}<p id="body-error" class="field-error">{{ error }}</p>{% endif %}
+          <p class="field-help">Please don't include passwords or other people's private details.</p>
+        </div>
+        <div>{{ button("Send feedback", kind="primary") }}</div>
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

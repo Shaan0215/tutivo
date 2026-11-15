@@ -17,6 +17,7 @@
         {% endfor %}
       </nav>
       <div class="flex flex-col gap-1 border-t border-border p-3">
+        <a href="{{ url_for('public.feedback', **{'from': request.path}) }}" class="nav-item">{{ icon("message", size=20) }}<span class="nav-label">Send feedback</span></a>
         <div class="flex items-center gap-3 px-3 py-2">
           {{ avatar(current_user.first_name, current_user.last_name, photo_url(current_user), size=32) }}
           <span class="nav-label truncate text-callout">{{ current_user.first_name }} {{ current_user.last_name }}</span>
@@ -37,6 +38,7 @@
       <h1 class="mb-8 text-title-1">{% block page_title %}{% endblock %}</h1>
       {% include "components/messages.html" %}
       {% block content %}{% endblock %}
+      <p class="mt-12 text-footnote md:hidden"><a href="{{ url_for('public.feedback', **{'from': request.path}) }}" class="text-secondary">Send feedback</a></p>
     </main>
 
     {# Phone: frosted bottom tab bar. #}

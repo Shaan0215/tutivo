@@ -52,3 +52,7 @@ class ChangeEmailForm(FlaskForm):
 class ChangePasswordForm(FlaskForm):
     current_password = current_password_field()
     new_password = password_field("New password", "new-password")
+
+
+class DeleteAccountForm(FlaskForm):
+    password = current_password_field()

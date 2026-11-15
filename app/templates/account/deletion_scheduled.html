@@ -1,0 +1,7 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Account deletion scheduled · {{ app_name }}{% endblock %}
+{% block heading %}Your account will be deleted{% endblock %}
+{% block content %}
+  <p class="text-callout">It's scheduled for deletion on <strong class="font-semibold">{{ when|day_label }}, {{ when.year }}</strong>. We emailed you to confirm.</p>
+  <p class="mt-4 text-callout text-secondary">Changed your mind? Sign in before then and tap "Keep my account".</p>
+{% endblock %}

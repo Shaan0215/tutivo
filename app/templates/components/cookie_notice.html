@@ -1,0 +1,8 @@
+{# Strictly necessary storage only, so this is a notice, not a consent banner
+   (TRUST_AND_SAFETY.md §5.2). Shown by app.js on the first visit. #}
+<div id="cookie-notice" class="fixed inset-x-0 z-50 flex justify-center px-4 bottom-[calc(88px+env(safe-area-inset-bottom))] md:bottom-6" hidden>
+  <div class="flex max-w-[560px] flex-wrap items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-callout">
+    <p class="flex-1">{{ app_name }} only uses cookies needed to keep you signed in. No tracking or ads. <a href="{{ url_for('public.cookies') }}">Cookie policy</a></p>
+    <button type="button" class="btn btn-secondary" data-dismiss-cookie-notice>OK</button>
+  </div>
+</div>
