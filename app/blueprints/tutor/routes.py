@@ -1,10 +1,15 @@
+from datetime import timedelta
+
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app.authz import get_or_404, role_required
 from app.blueprints.tutor import bp
 from app.blueprints.tutor.forms import (
+    BlockForm,
+    BookingRulesForm,
     DetailsForm,
+    HoursForm,
     NotesForm,
     PaymentForm,
     PolicyForm,
@@ -14,11 +19,19 @@ from app.blueprints.tutor.forms import (
 )
 from app.extensions import db, limiter
 from app.forms import ButtonForm
-from app.models import Connection, Learner, TutorSubject
+from app.models import (
+    AvailabilityBlock,
+    AvailabilityRule,
+    Connection,
+    Learner,
+    TutorSubject,
+)
+from app.models.availability import WEEKDAYS
 from app.models.user import TEEN
-from app.services import connections, photos
+from app.services import availability, connections, photos
 from app.services import tutors as tutor_service
 from app.services.events import track
+from app.utils.timeutil import utc_to_local, utcnow
 
 tutor_only = role_required("tutor")
 
@@ -414,3 +427,130 @@ def new_invite():
         connections.new_link_invite(current_user)
         flash("New link made. The old link no longer works.", "success")
     return redirect(url_for("tutor.clients") + "#invite-title")
+
+
+# --- Open times (Phase 4c) ----------------------------------------------------
+
+
+def _render_availability(status=200, **forms):
+    profile = _profile()
+    rules = availability.rules_for(current_user.id)
+    by_day = {i: [r for r in rules if r.weekday == i] for i in range(7)}
+    today = utc_to_local(utcnow(), current_user.timezone).date()
+    preview = availability.open_slots(
+        current_user, today, today + timedelta(days=13), duration_minutes=60
+    )
+    preview_days = {}
+    for slot in preview:
+        local = utc_to_local(slot.starts_at, current_user.timezone)
+        preview_days.setdefault(local.date(), []).append(local)
+    page = {
+        "by_day": by_day,
+        "weekdays": WEEKDAYS,
+        "presets": availability.PRESETS,
+        "blocks": availability.blocks_for(current_user.id, after=utcnow()),
+        "preview_days": list(preview_days.items())[:5],
+        "has_rules": bool(rules),
+        "hours_form": HoursForm(formdata=None),
+        "rules_form": BookingRulesForm(obj=profile, formdata=None),
+        "block_form": BlockForm(formdata=None),
+        "button_form": ButtonForm(formdata=None),
+        "format_minutes": availability.format_minutes,
+    }
+    page.update(forms)
+    return render_template("tutor/availability.html", **page), status
+
+
+@bp.get("/open-times")
+@tutor_only
+def open_times():
+    return _render_availability()
+
+
+@bp.post("/open-times/hours")
+@tutor_only
+def add_hours():
+    form = HoursForm()
+    if not form.validate_on_submit():
+        return _render_availability(400, hours_form=form)
+    for day in sorted({int(d) for d in form.days.data}):
+        problem = availability.add_rule(current_user.id, day, form.start_minute, form.end_minute)
+        if problem:
+            db.session.rollback()
+            form.start.errors = [problem]
+            return _render_availability(400, hours_form=form)
+    db.session.commit()
+    track("availability.saved", user_id=current_user.id)
+    db.session.commit()
+    flash("Hours added.", "success")
+    return redirect(url_for("tutor.open_times"))
+
+
+@bp.post("/open-times/preset/<key>")
+@tutor_only
+def add_preset(key):
+    if key not in availability.PRESETS:
+        abort(404)
+    if ButtonForm().validate_on_submit():
+        label, days, start, end = availability.PRESETS[key]
+        for day in days:
+            availability.add_rule(current_user.id, day, start, end)
+        db.session.commit()
+        track("availability.saved", user_id=current_user.id)
+        db.session.commit()
+        flash(f"Added {label[0].lower() + label[1:]}.", "success")
+    return redirect(url_for("tutor.open_times"))
+
+
+@bp.post("/open-times/rules/<int:rule_id>/remove")
+@tutor_only
+def remove_hours(rule_id):
+    rule = get_or_404(AvailabilityRule, rule_id, allowed=lambda r: r.tutor_id == current_user.id)
+    if ButtonForm().validate_on_submit():
+        db.session.delete(rule)
+        db.session.commit()
+        flash("Hours removed.", "success")
+    return redirect(url_for("tutor.open_times"))
+
+
+@bp.post("/open-times/rules")
+@tutor_only
+def update_booking_rules():
+    form = BookingRulesForm()
+    if not form.validate_on_submit():
+        return _render_availability(400, rules_form=form)
+    profile = _profile()
+    profile.min_notice_hours = form.min_notice_hours.data
+    profile.buffer_minutes = form.buffer_minutes.data
+    db.session.commit()
+    flash("Saved.", "success")
+    return redirect(url_for("tutor.open_times"))
+
+
+@bp.post("/open-times/days-off")
+@tutor_only
+def add_days_off():
+    form = BlockForm()
+    if not form.validate_on_submit():
+        return _render_availability(400, block_form=form)
+    last = form.last_day.data or form.first_day.data
+    problem = availability.block_days(
+        current_user.id, form.first_day.data, last, current_user.timezone
+    )
+    if problem:
+        form.last_day.errors = [problem]
+        return _render_availability(400, block_form=form)
+    db.session.commit()
+    flash("Days blocked.", "success")
+    return redirect(url_for("tutor.open_times") + "#days-off-title")
+
+
+@bp.post("/open-times/days-off/<int:block_id>/remove")
+@tutor_only
+def remove_days_off(block_id):
+    block = get_or_404(AvailabilityBlock, block_id, allowed=lambda b: b.tutor_id == current_user.id)
+    if ButtonForm().validate_on_submit():
+        db.session.delete(block)
+        db.session.commit()
+        flash("Days unblocked.", "success")
+    return redirect(url_for("tutor.open_times") + "#days-off-title")

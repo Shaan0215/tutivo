@@ -47,6 +47,8 @@ def create_app(overrides: dict | None = None) -> Flask:
     from app.navigation import is_current, nav_for_current_user
     from app.utils.money import format_cents, format_cents_prose
 
+    _register_filters(app)
+
     @app.context_processor
     def inject_globals():
         return {
@@ -60,6 +62,31 @@ def create_app(overrides: dict | None = None) -> Flask:
         }
 
     return app
+
+
+def _register_filters(app: Flask) -> None:
+    """Date and time formatting in the viewer's time zone (DESIGN.md §9)."""
+    from datetime import timedelta
+
+    from flask_login import current_user
+
+    from app.utils.timeutil import format_date, format_time, utc_to_local
+
+    def viewer_tz() -> str:
+        if current_user.is_authenticated:
+            return current_user.timezone
+        return app.config["DEFAULT_TIMEZONE"]
+
+    @app.template_filter("local_date")
+    def local_date(moment, end=False):
+        local = utc_to_local(moment, viewer_tz())
+        # A block that ends at midnight belongs to the day before.
+        if end and local.hour == 0 and local.minute == 0:
+            local -= timedelta(minutes=1)
+        return local.date()
+
+    app.add_template_filter(format_date, "day_label")
+    app.add_template_filter(format_time, "clock")
 
 
 def _photo_url(user) -> str | None:

@@ -1,16 +1,22 @@
 from flask_wtf import FlaskForm
 from wtforms import (
     BooleanField,
+    DateField,
     FieldList,
     IntegerField,
     RadioField,
+    SelectField,
+    SelectMultipleField,
     StringField,
     TextAreaField,
 )
 from wtforms.validators import InputRequired, Length, NumberRange, Optional, Regexp
+from wtforms.widgets import CheckboxInput, ListWidget
 
 from app.forms import strip
+from app.models.availability import WEEKDAYS
 from app.utils.money import parse_money_to_cents
+from app.utils.timeutil import parse_time_input
 
 MAX_RATE_CENTS = 100_000  # $1,000 an hour: anything above is almost surely a typo
 
@@ -146,4 +152,89 @@ class NotesForm(FlaskForm):
         validators=[Length(max=4000, message="Keep notes under 4,000 characters.")],
         render_kw={"rows": 6},
         description="Only you can see these.",
+    )
+
+
+class MultiCheckboxField(SelectMultipleField):
+    """A set of checkboxes (the default draws a multi-select list)."""
+
+    widget = ListWidget(prefix_label=False)
+    option_widget = CheckboxInput()
+
+
+class HoursForm(FlaskForm):
+    """Add weekly hours to one or more days. Times are typed the way people
+    write them ("4pm", "4:00 PM", "16:00")."""
+
+    days = MultiCheckboxField(
+        "Days",
+        choices=[(str(i), name[:3]) for i, name in enumerate(WEEKDAYS)],
+        validators=[InputRequired(message="Choose at least one day.")],
+    )
+    start = StringField(
+        "From",
+        filters=[strip],
+        validators=[InputRequired(message="Enter a start time, like 4:00 PM.")],
+        render_kw={"autocomplete": "off"},
+        description="Like 4pm or 16:00.",
+    )
+    end = StringField(
+        "To",
+        filters=[strip],
+        validators=[InputRequired(message="Enter an end time, like 6:00 PM.")],
+        render_kw={"autocomplete": "off"},
+    )
+
+    def validate(self, extra_validators=None):
+        ok = super().validate(extra_validators)
+        self.start_minute = self.end_minute = None
+        for name in ("start", "end"):
+            field = getattr(self, name)
+            if not field.data:
+                continue
+            try:
+                clock = parse_time_input(field.data)
+            except ValueError as error:
+                field.errors = [str(error)]
+                ok = False
+                continue
+            minute = clock.hour * 60 + clock.minute
+            if name == "end" and minute == 0:
+                minute = 1440  # "12am" as an end time means midnight
+            setattr(self, f"{name}_minute", minute)
+        if ok and self.start_minute >= self.end_minute:
+            self.end.errors = ["The end time must be after the start time."]
+            ok = False
+        return ok
+
+
+NOTICE_CHOICES = [(0, "No minimum"), (1, "1 hour"), (2, "2 hours"), (4, "4 hours")] + [
+    (12, "12 hours"),
+    (24, "1 day"),
+    (48, "2 days"),
+]
+BUFFER_CHOICES = [(0, "No break"), (10, "10 minutes"), (15, "15 minutes"), (30, "30 minutes")]
+
+
+class BookingRulesForm(FlaskForm):
+    min_notice_hours = SelectField(
+        "Minimum notice",
+        coerce=int,
+        choices=NOTICE_CHOICES,
+        description="How far ahead clients must book.",
+    )
+    buffer_minutes = SelectField(
+        "Break between sessions",
+        coerce=int,
+        choices=BUFFER_CHOICES,
+        description="Kept free before and after each session.",
+    )
+
+
+class BlockForm(FlaskForm):
+    first_day = DateField("First day", validators=[InputRequired(message="Choose a date.")])
+    last_day = DateField(
+        "Last day",
+        validators=[Optional()],
+        description="Leave empty to block one day.",
     )

@@ -41,3 +41,18 @@ Taps: 1 + 4 + 2 = **7 taps plus typing name, email, and password**. Nothing is a
 **Learners** tab, then first name, grade, optional notes, then **Add learner**. One screen.
 
 Hallway test: *not yet run.* (Owner task: a student goes from the invite link to connected in under 60 seconds.)
+
+### 4c: Tutor sets open times (target: under 2 minutes)
+
+**Open times** tab (also on the tutor's "Finish your profile" checklist).
+
+1. **Quick start:** one tap adds a common week. Choices: "Weekdays after school, 3:30 to 6:00 PM", "Weekday evenings, 6:00 to 9:00 PM", or "Weekend mornings, 9:00 AM to 12:00 PM".
+2. **Or add hours:** tap the days (Mon to Sun toggles), type a start and an end ("4pm", "4:00 PM", and "16:00" all work), then tap **Add hours**.
+3. Each day lists its hours, with **Remove** next to each.
+4. **Booking rules** (already filled with sensible defaults): minimum notice and a break between sessions. Change them only if needed.
+5. **Days off:** pick a first and last date, then tap **Block these days**.
+6. A preview below shows the next open times clients will see, so the tutor can check the result without guessing.
+
+Shortest path for a normal week: **1 tap** (a quick start). A custom week (Mon to Thu, 4 to 7 PM) takes 4 day taps, 2 times typed, and 1 tap: **5 taps plus 2 times**.
+
+Hallway test: *not yet run.*

@@ -621,6 +621,26 @@
     }
   }
 
+  /* Day toggles for open times: real checkboxes underneath. */
+  .day-toggle {
+    @apply cursor-pointer;
+  }
+
+  .day-toggle span {
+    @apply flex h-11 items-center justify-center rounded-lg bg-fill text-footnote font-medium
+      text-text;
+    transition: background-color 200ms ease-out;
+  }
+
+  .day-toggle input:checked + span {
+    @apply bg-accent-fill text-on-accent;
+  }
+
+  .day-toggle input:focus-visible + span {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   /* Shown only when they apply, with no JavaScript needed. */
   .safety-tips {
     display: none;
