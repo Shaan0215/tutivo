@@ -20,6 +20,7 @@ class NavItem:
 
 NAV_ITEMS = [
     NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
+    NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",)),
     NavItem("Profile", "person", "tutor.profile", roles=("tutor",)),
     NavItem("Tutors", "people", "client.tutors", roles=("student", "parent")),
     NavItem("Find", "search", "client.find", roles=("student", "parent")),
@@ -39,6 +40,7 @@ def is_current(item: NavItem) -> bool:
     groups = {
         "tutor.profile": ("tutor.profile", "tutor.setup", "tutor.add_subject", "tutor.update_"),
         "tutor.clients": ("tutor.client",),
+        "tutor.open_times": ("tutor.open_times",),
         "client.tutors": ("client.tutors", "client.request"),
         "client.learners": ("client.learners", "client.edit_learner"),
     }

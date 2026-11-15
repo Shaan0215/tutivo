@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Phase 4c: open times for tutors (weekly hours with one-tap quick starts, days off, minimum notice, and a break between sessions) with a preview of what clients will see.
 - Phase 4b: invite links that connect instantly, tutor search by subject, city, or ZIP, connection requests with accept and decline, client and tutor lists, private notes, ending a connection, and learners for parents.
 - Phase 4a: guided tutor setup, public tutor profiles at /t/<name>, subjects, cancellation policy, and profile photos for every account. Staging is deferred; `scripts/dev.sh --lan` lets phones on the same Wi-Fi try the app.
 - Phase 3: the design system (light and dark), components, app layout with sidebar and tab bar, restyled sign-up, sign-in, and settings screens, an Appearance setting, and automatic accessibility checks.

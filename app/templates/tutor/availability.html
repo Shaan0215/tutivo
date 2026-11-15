@@ -1,0 +1,118 @@
+{% extends "layouts/app.html" %}
+{% from "components/forms.html" import field %}
+{% from "components/ui.html" import button, card, empty_state %}
+{% block title %}Open times · {{ app_name }}{% endblock %}
+{% block page_title %}Open times{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    <p class="text-callout text-secondary">Clients can only book inside these hours. Times are in your time zone ({{ current_user.timezone.replace('_', ' ') }}).</p>
+
+    {% if not has_rules %}
+      {% call card("Quick start", title_id="quick") %}
+        <p class="mb-4 text-callout text-secondary">Add a common week in one tap. You can change it after.</p>
+        <div class="flex flex-col gap-3">
+          {% for key, (label, days, start, end) in presets.items() %}
+            <form method="post" action="{{ url_for('tutor.add_preset', key=key) }}">
+              {{ button_form.csrf_token }}
+              <button type="submit" class="btn btn-secondary btn-block h-auto min-h-11 justify-start py-3 text-left">{{ label|replace(" PM", "\u00a0PM")|replace(" AM", "\u00a0AM") }}</button>
+            </form>
+          {% endfor %}
+        </div>
+      {% endcall %}
+    {% endif %}
+
+    {% call card("Weekly hours", title_id="hours") %}
+      {% if has_rules %}
+        <div class="list-group mb-6" role="list">
+          {% for i in range(7) %}
+            <div class="list-row items-start" role="listitem">
+              <span class="w-24 shrink-0 pt-2 text-headline">{{ weekdays[i][:3] }}</span>
+              <span class="flex flex-1 flex-col gap-1">
+                {% for r in by_day[i] %}
+                  <span class="flex items-center justify-between gap-2">
+                    <span class="text-body tabular-nums">{{ format_minutes(r.start_minute) }} to {{ format_minutes(r.end_minute) }}</span>
+                    <form method="post" action="{{ url_for('tutor.remove_hours', rule_id=r.id) }}">
+                      {{ button_form.csrf_token }}
+                      <button type="submit" class="btn btn-plain" aria-label="Remove {{ weekdays[i] }} {{ format_minutes(r.start_minute) }} to {{ format_minutes(r.end_minute) }}">Remove</button>
+                    </form>
+                  </span>
+                {% else %}
+                  <span class="pt-2 text-callout text-secondary">Not available</span>
+                {% endfor %}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('tutor.add_hours') }}" novalidate class="flex flex-col gap-6">
+        {{ hours_form.csrf_token }}
+        <fieldset{% if hours_form.days.errors %} aria-describedby="days-error"{% endif %}>
+          <legend class="field-label mb-2">Days</legend>
+          <div class="grid grid-cols-7 gap-1">
+            {% for option in hours_form.days %}
+              <label class="day-toggle">{{ option(class="sr-only") }}<span>{{ option.label.text }}</span></label>
+            {% endfor %}
+          </div>
+          {% if hours_form.days.errors %}<p id="days-error" class="field-error mt-2">{{ hours_form.days.errors|join(' ') }}</p>{% endif %}
+        </fieldset>
+        <div class="grid grid-cols-2 gap-3">
+          {{ field(hours_form.start) }}
+          {{ field(hours_form.end) }}
+        </div>
+        <div>{{ button("Add hours", kind="primary" if not has_rules else "secondary") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("Booking rules", title_id="rules") %}
+      <form method="post" action="{{ url_for('tutor.update_booking_rules') }}" novalidate class="flex flex-col gap-6">
+        {{ rules_form.csrf_token }}
+        <div class="grid gap-6 sm:grid-cols-2">
+          {{ field(rules_form.min_notice_hours) }}
+          {{ field(rules_form.buffer_minutes) }}
+        </div>
+        <div>{{ button("Save") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("Days off", title_id="days-off") %}
+      {% if blocks %}
+        <div class="list-group mb-6" role="list">
+          {% for b in blocks %}
+            {% set first = b.starts_at|local_date %}{% set last = b.ends_at|local_date(end=True) %}
+            <div class="list-row" role="listitem">
+              <span class="text-body">{{ first|day_label }}{% if last != first %} to {{ last|day_label }}{% endif %}</span>
+              <form method="post" action="{{ url_for('tutor.remove_days_off', block_id=b.id) }}" class="ml-auto">
+                {{ button_form.csrf_token }}
+                <button type="submit" class="btn btn-plain">Unblock</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('tutor.add_days_off') }}" novalidate class="flex flex-col gap-6">
+        {{ block_form.csrf_token }}
+        <div class="grid grid-cols-2 gap-3">
+          {{ field(block_form.first_day) }}
+          {{ field(block_form.last_day) }}
+        </div>
+        <div>{{ button("Block these days") }}</div>
+      </form>
+    {% endcall %}
+
+    {% call card("What clients will see", title_id="preview") %}
+      {% if preview_days %}
+        <p class="mb-4 text-callout text-secondary">Open times for a 1-hour session in the next two weeks.</p>
+        <div class="flex flex-col gap-4">
+          {% for day, times in preview_days %}
+            <div>
+              <p class="text-headline">{{ day|day_label }}</p>
+              <p class="mt-1 text-callout text-secondary tabular-nums">{{ times[:6]|map('clock')|join(' · ') }}{% if times|length > 6 %} and {{ times|length - 6 }} more{% endif %}</p>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-callout text-secondary">No open times yet. Add hours above and they'll show here.</p>
+      {% endif %}
+    {% endcall %}
+  </div>
+{% endblock %}

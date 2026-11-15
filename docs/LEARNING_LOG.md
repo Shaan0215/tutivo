@@ -65,3 +65,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Learners.** A parent adds each child with only a first name and grade. Connected tutors see the names ("Parent of Sam"), and nobody else does.
 - **404 for other people's things.** Another tutor's client page, another parent's learner, and a stranger's photo all answer "not found".
 - **A migration lesson.** Always run `flask db upgrade` before `flask db migrate`. My local database was one change behind, so the new migration tried to add a column twice. The migration test in CI would have caught it.
+
+## Phase 4c: Open times
+
+- **Wall-clock hours, UTC moments.** Weekly hours are saved as clock times in the tutor's time zone ("Monday 4:00 to 6:00 PM") because that's what stays the same every week. Each actual slot is turned into a UTC moment only for a specific date, so 4 PM stays 4 PM after the clocks change, even though the UTC time moves by an hour.
+- **Daylight saving edge cases are tested.** On the night clocks spring forward, 2:00 to 2:59 AM doesn't exist, so no slot starts then. A session also can't run past the end of the hours on that night. Tests cover spring forward, fall back, and another country's time zone.
+- **One function decides what's bookable.** `open_slots()` checks weekly hours, minimum notice, days off, and busy times plus the tutor's break. Booking (4d) will call it again on the server before saving, so the screen and the server can never disagree.
+- **Overlapping hours merge.** Adding 4 to 5 PM and then 4:30 to 6 PM on the same day leaves one 4 to 6 PM block.
+- **A bug the browser test caught.** WTForms draws a multi-choice field as a dropdown list by default, so the day buttons didn't work in a real browser, even though the unit test (which sends form data directly) passed. A custom checkbox field fixed it. That's why both kinds of tests matter.
