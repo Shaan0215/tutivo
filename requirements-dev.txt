@@ -7,6 +7,7 @@ charset-normalizer==3.5.2
 cyclonedx-python-lib==11.12.0
 defusedxml==0.7.1
 filelock==4.2.10
+greenlet==3.5.6
 idna==3.20
 iniconfig==2.3.1
 license-expression==30.4.4
@@ -18,6 +19,7 @@ pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1
 platformdirs==4.14.5
+playwright==1.65.2
 pluggy==1.7.0
 py-serializable==2.2.0
 Pygments==2.21.0

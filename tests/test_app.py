@@ -7,14 +7,14 @@ from app.config import ConfigError, load_config, normalize_database_url
 def test_home_page_shows_app_name(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"<h1>Tutivo</h1>" in response.data
+    assert b">Tutivo</h1>" in response.data
 
 
 def test_app_name_comes_from_setting(monkeypatch, tmp_path):
     monkeypatch.setenv("APP_NAME", "Testname")
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'x.db'}")
     app = create_app({"TESTING": True})
-    assert b"<h1>Testname</h1>" in app.test_client().get("/").data
+    assert b">Testname</h1>" in app.test_client().get("/").data
 
 
 def test_every_blueprint_is_registered(app):

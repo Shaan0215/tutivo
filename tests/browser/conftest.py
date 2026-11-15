@@ -1,0 +1,118 @@
+"""Browser tests: a real (headless) Chrome against a running copy of the app.
+
+Run with the rest: pytest. They are skipped if Playwright's Chrome isn't
+installed (install it with: python -m playwright install chromium).
+"""
+
+import threading
+from datetime import date
+from pathlib import Path
+
+import pytest
+from werkzeug.serving import make_server
+
+from app import create_app
+from app.extensions import db
+
+AXE_SOURCE = (Path(__file__).parent.parent / "vendor" / "axe-4.14.0.min.js").read_text()
+PASSWORD = "correct horse battery"
+
+
+@pytest.fixture(scope="session")
+def browser():
+    sync_api = pytest.importorskip("playwright.sync_api")
+    with sync_api.sync_playwright() as playwright:
+        try:
+            launched = playwright.chromium.launch()
+        except Exception as error:  # Chrome not downloaded
+            pytest.skip(f"Playwright Chrome isn't installed: {error}")
+        yield launched
+        launched.close()
+
+
+@pytest.fixture(scope="session")
+def live_server(tmp_path_factory):
+    """The app on a free port, with CSRF on, as a real visitor would see it."""
+    import os
+
+    db_path = tmp_path_factory.mktemp("browser") / "browser.db"
+    os.environ.update(
+        {"ENV": "test", "DATABASE_URL": f"sqlite:///{db_path}", "MAIL_BACKEND": "memory"}
+    )
+    app = create_app({"RATELIMIT_ENABLED": False})
+    with app.app_context():
+        db.create_all()
+        from app.models import User
+        from app.utils.timeutil import utcnow
+
+        user = User(
+            email="avery@example.com",
+            role="tutor",
+            first_name="Avery",
+            last_name="Demo",
+            timezone="America/New_York",
+            birth_month=1,
+            birth_year=date.today().year - 30,
+            email_verified_at=utcnow(),
+        )
+        user.set_password(PASSWORD)
+        db.session.add(user)
+        db.session.commit()
+
+    server = make_server("127.0.0.1", 0, app, threaded=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+
+
+@pytest.fixture(params=["light", "dark"])
+def page(request, browser):
+    context = browser.new_context(
+        color_scheme=request.param, viewport={"width": 390, "height": 844}
+    )
+    tab = context.new_page()
+    tab.problems = []
+    # Pages like the 404 page are meant to return an error status; the browser
+    # logs that as "Failed to load resource". Real problems still show up below.
+    tab.on(
+        "console",
+        lambda m: (
+            m.type == "error"
+            and not m.text.startswith("Failed to load resource")
+            and tab.problems.append(m.text)
+        ),
+    )
+    tab.on(
+        "response",
+        lambda r: (
+            r.status >= 400
+            and r.request.resource_type != "document"
+            and tab.problems.append(f"{r.status} {r.url}")
+        ),
+    )
+    tab.on("pageerror", lambda error: tab.problems.append(str(error)))
+    yield tab
+    context.close()
+
+
+def run_axe(page) -> list[dict]:
+    """Accessibility violations on the current page (WCAG 2.2 A and AA)."""
+    page.evaluate(AXE_SOURCE)
+    result = page.evaluate(
+        """() => axe.run(document, {
+            runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']}
+        })"""
+    )
+    return [
+        {"id": v["id"], "help": v["help"], "nodes": [n["target"] for n in v["nodes"]][:5]}
+        for v in result["violations"]
+    ]
+
+
+def sign_in(page, base):
+    page.goto(f"{base}/auth/login")
+    page.fill("#email", "avery@example.com")
+    page.fill("#password", PASSWORD)
+    page.click("button:has-text('Sign in')")
+    page.wait_for_url(f"{base}/account")
