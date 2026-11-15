@@ -85,6 +85,11 @@ class User(UserMixin, TimestampMixin, db.Model):
         return self.deactivated_at is None
 
     @property
+    def is_available(self) -> bool:
+        """Can others reach this person? Not while deactivated or waiting to be deleted."""
+        return self.deactivated_at is None and self.deletion_requested_at is None
+
+    @property
     def is_verified(self) -> bool:
         return self.email_verified_at is not None
 
