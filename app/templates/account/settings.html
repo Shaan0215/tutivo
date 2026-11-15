@@ -48,7 +48,7 @@
     {% call card("Appearance") %}
       <form method="post" action="{{ url_for('account.update_appearance') }}" data-auto-submit class="flex flex-col gap-4 sm:flex-row sm:items-center">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        {{ segmented("theme", [("system", "System"), ("light", "Light"), ("dark", "Dark")], current_user.theme_preference, "Appearance") }}
+        {{ segmented("theme", [("light", "Light"), ("dark", "Dark"), ("system", "System")], current_user.theme_preference, "Appearance") }}
         <noscript>{{ button("Save", kind="secondary") }}</noscript>
       </form>
     {% endcall %}

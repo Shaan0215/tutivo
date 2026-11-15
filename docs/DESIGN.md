@@ -1,6 +1,8 @@
 # Tutivo Design System
 
-The goal is for opening Tutivo to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, monochrome, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
+The goal is for opening Tutivo to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
+
+**Inspiration (owner's decision, November 2026):** [apple.com](https://www.apple.com/) and [a24films.com](https://a24films.com/). From Apple: pill buttons, colored product panels, eased menus. From A24: very large type and pages that slide into each other. The owner asked for more life than the first version had: every button responds, moving between screens has motion so you never get lost, and color is used with confidence. The AI-look list in §10 still applies.
 
 This document is binding for all UI work. If something here seems wrong for a specific screen, raise it rather than deviating silently.
 
@@ -8,11 +10,11 @@ This document is binding for all UI work. If something here seems wrong for a sp
 
 ## 1. Principles
 
-1. **Content first.** About 95% of the UI is monochrome. Color is reserved for the primary action, the active tab, focus rings, and status.
+1. **Content first, with confident color.** Content sits on calm, neutral surfaces. Color marks meaning: the primary action, where you are (colored icon tiles in the sidebar, like iOS Settings), status capsules, and the landing page's colored bands. No gradients.
 2. **Quiet depth.** Surfaces are separated by 1px hairline borders and a slight change in surface color, never by heavy shadows.
 3. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
 4. **Precise type.** System fonts, tight tracking on headings, and tabular numbers for anything that lines up (times, prices, totals).
-5. **Tactile, not flashy.** Motion confirms an action (a press, a toggle). It never decorates.
+5. **Alive, not flashy.** Everything you touch answers: buttons press in and spring back, toggles stretch, markers slide to where you went, and pages glide into each other. Motion always explains something (what you pressed, where you went, what changed). Nothing loops or follows the cursor.
 6. **Accessible by default.** Every color pair meets WCAG 2.2 AA (§2.3). Every interaction works by keyboard. Motion respects reduced-motion settings.
 
 ---
@@ -44,11 +46,15 @@ Define these as CSS variables in `static/src/app.css` and expose them to Tailwin
 | `--red` | `#FF3B30` | `#FF453A` | Status dot: live now / alert. Error borders. |
 | `--red-text` | `#B8000F` | `#FF8A80` | Destructive button text and error messages (**see §2.3**) |
 | `--glass` | `rgb(255 255 255 / 0.75)` | `rgb(28 28 30 / 0.75)` | Sticky header, sidebar, and tab bar only |
+| `--tint-*` | Apple system colors (blue `#007AFF`, red, green, teal, indigo, orange, purple, pink, gray) | Their dark-mode versions | Sidebar icon tiles only. White glyphs, always beside a text label. |
+| `--band-*` | Soft washes (`#EAF3FF` blue, `#E8F7ED` green, `#FFF1E0` orange, `#F3EBFB` purple) | Deep versions (`#0B1A2C` and so on) | Landing page bands only |
+
+**Default theme: light.** New accounts and visitors see light. Settings offers Light, Dark, and System (System follows the device). Both ways of getting dark must set every token; `tests/test_design_tokens.py` checks this.
 
 ### 2.2 How color is used
 
 - One primary (accent) button per view, at most. Everything else is a secondary (gray fill) or plain (text) button.
-- Status always uses a **dot plus a text label**, never color alone. The label text stays in `--text` or `--text-secondary`. Only the dot is colored.
+- Status always uses a **dot plus a text label**, never color alone, inside a capsule tinted with 14% of the status color. The label text is `--text`.
 - Session status mapping:
 
   | Status | Dot | Label |
@@ -138,9 +144,9 @@ Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card.
 ## 5. Spacing, radii, and layout
 
 - **Spacing scale (px):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Nothing else.
-  - Inside cards: `p-6` (24px). Between cards: `gap-6`. Between page sections: 48px. Landing page sections: 96px.
+  - Inside cards: `p-6` (24px). Between cards: `gap-6`. Between page sections: 48px. Landing page bands: 80px on phones, 112px on wide screens.
   - Form fields: label to input 8px, field to field 24px. Group related fields in a card.
-- **Radii:** cards and sheets `rounded-2xl` (16px). List groups `rounded-xl` (12px). Buttons, inputs, and segmented controls `rounded-lg` (8px). Avatars and status dots fully round. Pills: none (no "pill badge" components).
+- **Radii:** cards and sheets `rounded-2xl` (16px). List groups `rounded-xl` (12px). Buttons are pills (fully round, like Apple's). Inputs and segmented controls `rounded-lg` (8px). Avatars, status dots, status capsules, and toasts fully round. Still no "pill badge" above a headline (§10).
 - **Layout widths:** the app content area is max 1120px, reading text max 680px, and auth cards 400px.
 - **App shell:**
   - Desktop (1024px and up): a 240px frosted sidebar on the left (app name, nav items, a "New session" primary button, and the account menu at the bottom), with the content on the canvas.
@@ -153,13 +159,25 @@ Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card.
 
 ## 6. Motion
 
-- Default transition: `transition-[background-color,border-color,color,transform] duration-200 ease-out`. Transition specific properties instead of `transition-all`, for smoothness.
-- Press feedback: `active:scale-[0.98]` on buttons and tappable rows.
-- **Hover changes the fill color (for example `--fill` to `--fill-hover`), never opacity.** Buttons that fade on hover are an AI-generated tell (§10).
-- Dialogs and sheets: a 200ms ease-out scale from 0.98 to 1 with a fade, using a spring-like curve, `cubic-bezier(0.2, 0.8, 0.2, 1)`.
-- Toggles and segmented controls: the thumb or selection indicator slides (200ms).
-- **No** fade-in on scroll, parallax, cursor-following effects, animated gradients, or confetti.
-- `prefers-reduced-motion: reduce` turns off scale and slide effects and keeps only instant color changes.
+Motion explains what happened. Values come from Emil Kowalski's animation standards (`.claude/skills/review-animations/STANDARDS.md`) and what apple.com and a24films.com actually do (measured in November 2026).
+
+**Curves (tokens in `app.css`):** `--ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` for anything entering or responding; `--ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for moving on screen; `--ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)` for toasts; `--ease-bounce` `cubic-bezier(0.34, 1.56, 0.64, 1)` for small overshoots (toggle thumb, icon tiles). Color changes use plain `ease`. Never `ease-in` and never `linear` on UI (only the spinner).
+
+**Durations:** press feedback 160ms, hover and color 200ms, controls 240 to 320ms, dialogs 280ms, toasts and page changes about 400ms. One-time landing entrances can run to 900ms.
+
+**Every button and tappable thing:**
+- Press: scales to 0.96 (rows 0.98, tabs 0.92) and springs back. Transitions, not keyframes, so a quick tap reverses smoothly.
+- Hover (pointer devices only, `@media (hover: hover)`): the fill changes color, never opacity. Plain buttons draw an underline in from the left. Icons inside buttons nudge: a plus turns 90°, a chevron moves 2px, a calendar tilts. List-row chevrons slide 3px. Sidebar tiles grow 8%.
+- Focus: the ring settles in from 6px out, so the eye finds where focus went.
+- Submitting: the label is replaced by a spinner that fades in, at the same width.
+
+**Moving between pages:** cross-document view transitions (CSS only). The menus and tab bar stay still. The old page fades out drifting 24px left while the new one glides in from 40px right, and Back reverses the direction. The gray "you are here" marker in the sidebar and the capsule behind the current tab slide to the new item. The sign-in card and setup card reshape to the next step's size, and the newly reached segment of the setup progress bar fills in.
+
+**Things that appear:** dialogs rise 8px and scale from 0.96 as the backdrop fades in, and sink away when closed. Toasts slide up from the bottom edge and slip back down when they go. Content that htmx swaps in rises 6px into place. Money totals count up once when a page opens. On the landing page, the headline's lines rise once when the page opens.
+
+**Never:** fade-in or slide-up on scroll, parallax, cursor-following effects, looping or attention-seeking animation, animated gradients, confetti, or `scale(0)`.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`): page transitions are off, and nothing slides, scales, rises, or counts. Colors still change, so every state stays clear.
 
 ---
 
@@ -167,7 +185,7 @@ Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card.
 
 Each component is a Jinja macro in `app/templates/components/`. Every component has visible default, hover, active, focus-visible, disabled, and (where relevant) error and loading states.
 
-- **Button:** `primary` (accent fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 16px, 15px text at weight 500. Loading replaces the label with a small spinner and keeps the same width.
+- **Button:** a pill. `primary` (accent fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 20px, 15px text at weight 500. Loading replaces the label with a small spinner and keeps the same width. Motion in §6.
 - **Focus ring:** `outline: 2px solid var(--accent); outline-offset: 2px` on `:focus-visible`, the same on every focusable element.
 - **Text field:** 1px `--border`, `--surface` background, `rounded-lg`, 40px tall, and a label above it (never placeholder-only). Helper or error text below it, linked with `aria-describedby`. Errors show a red text message and a red border, with an explanation of how to fix it.
 - **Segmented control:** a `--fill` track with a `--surface` sliding selection. Used for Upcoming / Past, Week / Month, and Light / Dark / System.
@@ -245,8 +263,8 @@ Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the own
 ### Landing page structure (to avoid the template look)
 
 1. Frosted top nav: wordmark, "For tutors", "Sign in", and the primary button "Get started".
-2. Hero, left-aligned on desktop: a plain headline (Display size), one sentence of explanation, one primary button, and a real product screenshot below or beside it.
-3. Three or four **alternating text-and-screenshot sections**, one per real workflow (invite clients, booking from your availability, session summaries, payment tracking). Each has a short title and two sentences. No icon grid.
+2. Hero, left-aligned on desktop: a very large headline (up to 88px, tight tracking, like A24), one sentence of explanation, one primary button, and a real product screenshot beside it.
+3. Four **full-width colored bands with alternating text and screenshots**, one per real workflow (invite clients, booking, session summaries, payment tracking), like Apple's product panels. Booking's band is solid accent blue with an oversized true statement ("Three taps to book.", measured in `tests/browser/test_ux_targets.py`). No icon grid, no gradients.
 4. An honest pricing line: "Free for tutors, students, and families. Tutivo takes no cut. With autopay, the card processor's fee applies and is shown up front."
 5. A short "Who builds this" paragraph (business details, see TRUST_AND_SAFETY.md §5).
 6. Footer: About, Contact, Privacy, Terms, Refunds and cancellations, Cookies, Accessibility, and Community guidelines. Every link works.

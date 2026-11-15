@@ -3,8 +3,8 @@
  * Built by scripts/build_css.sh into app/static/dist/app.css.
  *
  * Colors are CSS variables (tokens). Components use the tokens, never raw hex.
- * Light is the default. Dark applies when the system is dark and the person
- * hasn't chosen Light, or when they chose Dark (data-theme on <html>).
+ * Light is the default. Dark applies when the person chose Dark, or chose
+ * System and the device is dark (data-theme on <html>, set by theme.js).
  */
 
 @import "tailwindcss";
@@ -39,10 +39,28 @@
   --red-text: #b8000f;
   --glass: rgb(255 255 255 / 0.75);
   --dialog-shadow: 0 8px 30px rgb(0 0 0 / 0.12);
+  --shot-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.28);
+
+  /* Tile colors (the sidebar's icon tiles, like iOS Settings). */
+  --tint-blue: #007aff;
+  --tint-red: #ff3b30;
+  --tint-green: #34c759;
+  --tint-teal: #30b0c7;
+  --tint-indigo: #5856d6;
+  --tint-orange: #ff9500;
+  --tint-purple: #af52de;
+  --tint-pink: #ff2d55;
+  --tint-gray: #8e8e93;
+
+  /* Landing page bands: soft washes of the tile colors. */
+  --band-blue: #eaf3ff;
+  --band-green: #e8f7ed;
+  --band-orange: #fff1e0;
+  --band-purple: #f3ebfb;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="system"] {
     color-scheme: dark;
     --canvas: #000000;
     --surface: #1c1c1e;
@@ -60,6 +78,19 @@
     --red-text: #ff8a80;
     --glass: rgb(28 28 30 / 0.75);
     --dialog-shadow: none;
+    --shot-shadow: none;
+    --tint-blue: #0a84ff;
+    --tint-red: #ff453a;
+    --tint-green: #30d158;
+    --tint-teal: #40c8e0;
+    --tint-indigo: #5e5ce6;
+    --tint-orange: #ff9f0a;
+    --tint-purple: #bf5af2;
+    --tint-pink: #ff375f;
+    --band-blue: #0b1a2c;
+    --band-green: #0b2013;
+    --band-orange: #241606;
+    --band-purple: #1b1026;
   }
 }
 
@@ -81,6 +112,19 @@
   --red-text: #ff8a80;
   --glass: rgb(28 28 30 / 0.75);
   --dialog-shadow: none;
+  --shot-shadow: none;
+  --tint-blue: #0a84ff;
+  --tint-red: #ff453a;
+  --tint-green: #30d158;
+  --tint-teal: #40c8e0;
+  --tint-indigo: #5e5ce6;
+  --tint-orange: #ff9f0a;
+  --tint-purple: #bf5af2;
+  --tint-pink: #ff375f;
+  --band-blue: #0b1a2c;
+  --band-green: #0b2013;
+  --band-orange: #241606;
+  --band-purple: #1b1026;
 }
 
 @theme {
@@ -141,7 +185,12 @@
   --radius-xl: 12px;
   --radius-2xl: 16px;
 
+  /* Motion (DESIGN.md §6). Strong curves: built-in CSS easings feel weak. */
   --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* ---------- Base ---------- */
@@ -177,6 +226,15 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+    animation: focus-land 240ms var(--ease-out);
+  }
+
+  /* The ring settles into place, so the eye finds where focus went. */
+  @keyframes focus-land {
+    from {
+      outline-offset: 6px;
+      outline-color: transparent;
+    }
   }
 
   :focus:not(:focus-visible) {
@@ -200,18 +258,44 @@
   }
 
   /* Buttons */
+  /* Pill buttons, like Apple's. Every button answers the pointer: the fill
+     shifts on hover, the button presses in on tap and springs back. */
   .btn {
-    @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-lg px-4
+    @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-full px-5
       text-callout font-medium no-underline md:h-9;
     transition:
-      background-color 200ms ease-out,
-      border-color 200ms ease-out,
-      color 200ms ease-out,
-      transform 200ms ease-out;
+      background-color 200ms ease,
+      background-size 280ms var(--ease-out),
+      border-color 200ms ease,
+      color 200ms ease,
+      transform 160ms var(--ease-out);
   }
 
   .btn:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.96);
+  }
+
+  .btn-icon {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover:not(:disabled) .icon-plus {
+      transform: rotate(90deg);
+    }
+
+    .btn:hover:not(:disabled) :is(.icon-chevron-right, .icon-sign-out) {
+      transform: translateX(2px);
+    }
+
+    .btn:hover:not(:disabled) .icon-chevron-left {
+      transform: translateX(-2px);
+    }
+
+    .btn:hover:not(:disabled) .icon-calendar,
+    .btn:hover:not(:disabled) .icon-message {
+      transform: translateY(-1px) rotate(-6deg);
+    }
   }
 
   .btn:disabled,
@@ -244,12 +328,19 @@
     @apply bg-fill text-red-text;
   }
 
+  /* Plain buttons: an underline draws in from the left on hover. */
   .btn-plain {
     @apply bg-transparent px-2 text-accent-text;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0.5rem calc(50% + 0.8em);
+    background-size: 0 1px;
   }
 
-  .btn-plain:hover:not(:disabled) {
-    @apply bg-fill;
+  @media (hover: hover) and (pointer: fine) {
+    .btn-plain:hover:not(:disabled) {
+      background-size: calc(100% - 1rem) 1px;
+    }
   }
 
   .btn-block {
@@ -260,13 +351,21 @@
     @apply pointer-events-none;
   }
 
+  .spinner {
+    @apply absolute size-4 rounded-full border-2 border-current border-r-transparent;
+    animation:
+      spin 600ms linear infinite,
+      fade-in 160ms var(--ease-out);
+  }
+
   .btn[aria-busy="true"] .btn-label {
     @apply invisible;
   }
 
-  .spinner {
-    @apply absolute size-4 rounded-full border-2 border-current border-r-transparent;
-    animation: spin 700ms linear infinite;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
   }
 
   @keyframes spin {
@@ -294,7 +393,13 @@
 
   .input {
     @apply h-11 w-full rounded-lg border border-border bg-surface px-3 text-body text-text md:h-10;
-    transition: border-color 200ms ease-out;
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .input:focus-visible {
+    border-color: var(--accent);
   }
 
   .input:hover {
@@ -325,6 +430,17 @@
       bg-surface px-4 py-3;
   }
 
+  .choice {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .choice:active {
+    transform: scale(0.98);
+  }
+
   .choice:has(input:checked) {
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
@@ -347,7 +463,7 @@
   .segmented-thumb {
     @apply absolute bottom-0.5 left-0.5 top-0.5 rounded-md bg-surface;
     width: calc((100% - 4px) / 3);
-    transition: transform 200ms var(--ease-spring);
+    transition: transform 320ms var(--ease-out);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
   }
 
@@ -414,6 +530,21 @@
     transform: translateX(20px);
   }
 
+  /* Like iOS: the thumb stretches while pressed, then springs across. */
+  .toggle-thumb {
+    transition:
+      transform 320ms var(--ease-bounce),
+      width 200ms var(--ease-out);
+  }
+
+  .toggle:active .toggle-thumb {
+    width: 33px;
+  }
+
+  .toggle[aria-checked="true"]:active .toggle-thumb {
+    transform: translateX(14px);
+  }
+
   /* Card */
   .card {
     @apply rounded-2xl border border-border bg-surface p-6;
@@ -454,6 +585,16 @@
     transform: scale(0.98);
   }
 
+  .list-chevron svg {
+    transition: transform 240ms var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a.list-row:hover .list-chevron svg {
+      transform: translateX(3px);
+    }
+  }
+
   .list-row + .list-row::before {
     content: "";
     @apply absolute left-4 right-0 top-0 h-px bg-border;
@@ -476,8 +617,23 @@
   }
 
   /* Status: a dot plus a label, never color alone (DESIGN.md §2.2). */
+  /* A tinted capsule in the status color, with the dot and the words. */
   .status {
-    @apply inline-flex items-center gap-2 text-footnote text-secondary;
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-footnote font-medium
+      text-text;
+    background: color-mix(in srgb, var(--status-color, var(--text-tertiary)) 14%, transparent);
+  }
+
+  .status-green {
+    --status-color: var(--green);
+  }
+
+  .status-orange {
+    --status-color: var(--orange);
+  }
+
+  .status-red {
+    --status-color: var(--red);
   }
 
   .status-dot {
@@ -524,19 +680,32 @@
     box-shadow: var(--dialog-shadow);
   }
 
-  .dialog::backdrop {
-    background: rgb(0 0 0 / 0.4);
+  /* Dialogs rise and settle when they open and sink away when they close. */
+  .dialog {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+    transition:
+      opacity 240ms var(--ease-out),
+      transform 280ms var(--ease-out),
+      overlay 280ms allow-discrete,
+      display 280ms allow-discrete;
   }
 
   .dialog[open] {
-    animation: dialog-in 200ms var(--ease-spring);
+    opacity: 1;
+    transform: none;
   }
 
-  @keyframes dialog-in {
-    from {
-      opacity: 0;
-      transform: scale(0.98);
-    }
+  .dialog::backdrop {
+    background: rgb(0 0 0 / 0);
+    transition:
+      background-color 280ms var(--ease-out),
+      overlay 280ms allow-discrete,
+      display 280ms allow-discrete;
+  }
+
+  .dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0.4);
   }
 
   /* Toast */
@@ -551,10 +720,19 @@
     }
   }
 
+  /* Toasts slide up from the bottom edge and slip back down when they go. */
   .toast {
-    @apply pointer-events-auto flex items-center gap-4 rounded-xl border border-border bg-surface
-      px-4 py-3 text-callout text-text;
+    @apply pointer-events-auto flex items-center gap-4 rounded-full border border-border bg-surface
+      px-5 py-3 text-callout text-text;
     box-shadow: var(--dialog-shadow);
+    transition:
+      opacity 400ms var(--ease-drawer),
+      transform 400ms var(--ease-drawer);
+  }
+
+  .toast-leaving {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
   }
 
   /* Frosted glass: chrome only (DESIGN.md §3). */
@@ -580,32 +758,104 @@
 
   /* App navigation */
   .nav-item {
-    @apply flex h-11 items-center gap-3 rounded-lg px-3 text-callout font-medium text-text
-      no-underline md:h-9;
-    transition: background-color 200ms ease-out;
+    @apply relative isolate flex h-11 items-center gap-3 rounded-lg px-2 text-callout font-medium
+      text-text no-underline md:h-10;
+    transition:
+      background-color 200ms ease,
+      transform 160ms var(--ease-out);
   }
 
   .nav-item:hover {
     @apply bg-fill;
   }
 
-  /* The current page: gray fill, text stays --text (accent text on --fill is
-     under 4.5:1 in dark mode), and the icon takes the accent color. */
-  .nav-item[aria-current="page"] {
-    @apply bg-fill text-text;
+  .nav-item:active {
+    transform: scale(0.97);
   }
 
-  .nav-item[aria-current="page"] svg {
-    @apply text-accent;
+  /* The current page: a gray marker that slides to the new item when the
+     page changes, so you always see where you went (view transition below).
+     Text stays --text: accent text on --fill is under 4.5:1 in dark mode. */
+  .nav-indicator {
+    @apply absolute inset-0 -z-10 rounded-lg bg-fill;
+    view-transition-name: nav-indicator;
+  }
+
+  /* Colored icon tiles, like iOS Settings. White glyphs sit beside a text
+     label, so they're decorative (aria-hidden). */
+  .nav-tile {
+    @apply inline-flex size-7 shrink-0 items-center justify-center rounded-[7px] text-white;
+    background: var(--tile, var(--tint-gray));
+    transition: transform 240ms var(--ease-bounce);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .nav-item:hover .nav-tile {
+      transform: scale(1.08);
+    }
+  }
+
+  .tint-blue {
+    --tile: var(--tint-blue);
+  }
+
+  .tint-red {
+    --tile: var(--tint-red);
+  }
+
+  .tint-green {
+    --tile: var(--tint-green);
+  }
+
+  .tint-teal {
+    --tile: var(--tint-teal);
+  }
+
+  .tint-indigo {
+    --tile: var(--tint-indigo);
+  }
+
+  .tint-orange {
+    --tile: var(--tint-orange);
+  }
+
+  .tint-purple {
+    --tile: var(--tint-purple);
+  }
+
+  .tint-pink {
+    --tile: var(--tint-pink);
+  }
+
+  .tint-gray {
+    --tile: var(--tint-gray);
   }
 
   .tab-item {
     @apply flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 text-caption
       font-medium text-secondary no-underline;
+    transition:
+      color 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .tab-item:active {
+    transform: scale(0.92);
   }
 
   .tab-item[aria-current="page"] {
     @apply text-accent-text;
+  }
+
+  /* A capsule behind the current tab's icon. It slides between tabs. */
+  .tab-icon {
+    @apply relative isolate flex h-8 w-14 items-center justify-center;
+  }
+
+  .tab-indicator {
+    @apply absolute inset-0 -z-10 rounded-full;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    view-transition-name: tab-indicator;
   }
 
   /* Sidebar: 240px on desktop; a 72px icon rail on tablets that widens on hover or focus. */
@@ -634,6 +884,10 @@
     .sidebar:not(:hover):not(:focus-within) .nav-item {
       @apply justify-center px-0;
     }
+
+    .sidebar:not(:hover):not(:focus-within) .nav-indicator {
+      @apply inset-x-1.5;
+    }
   }
 
   /* Day toggles for open times: real checkboxes underneath. */
@@ -644,7 +898,14 @@
   .day-toggle span {
     @apply flex h-11 items-center justify-center rounded-lg bg-fill text-footnote font-medium
       text-text;
-    transition: background-color 200ms ease-out;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+
+  .day-toggle:active span {
+    transform: scale(0.94);
   }
 
   .day-toggle input:checked + span {
@@ -729,8 +990,18 @@
       bg-surface px-2 py-1 text-caption text-text no-underline;
   }
 
+  .cal-block {
+    transition:
+      background-color 200ms ease,
+      transform 160ms var(--ease-out);
+  }
+
   .cal-block:hover {
     @apply bg-surface-2;
+  }
+
+  .cal-block:active {
+    transform: scale(0.97);
   }
 
   .cal-hour {
@@ -753,21 +1024,128 @@
     @apply bg-surface-2;
   }
 
-  /* Landing page: text beside a real screenshot, alternating sides on wide screens. */
-  .landing-row {
-    @apply grid items-center gap-12 py-12 md:grid-cols-2 md:gap-16;
+  /* Landing page (DESIGN.md §6 and §10): big type like A24, product shots on
+     soft color bands like Apple. Each band spans the full width. */
+  .wrap {
+    @apply mx-auto w-full max-w-[1120px] px-4 md:px-8;
   }
 
-  .landing-row:nth-of-type(even) > div {
+  .hero {
+    @apply pb-16 pt-12 md:pb-24 md:pt-24;
+  }
+
+  .hero-title {
+    @apply font-semibold text-text;
+    font-size: clamp(2.75rem, 6.5vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+  }
+
+  .hero.landing-row {
+    @apply md:grid-cols-[1.4fr_1fr] md:gap-12;
+  }
+
+  /* Each line rises into place once when the page opens (not on scroll). */
+  .hero-line {
+    @apply block overflow-hidden pb-[0.08em];
+  }
+
+  .hero-line > span {
+    @apply block;
+    animation: line-rise 900ms var(--ease-out) both;
+  }
+
+  .hero-line:nth-child(2) > span {
+    animation-delay: 70ms;
+  }
+
+  .hero-line:nth-child(3) > span {
+    animation-delay: 140ms;
+  }
+
+  .hero-rise {
+    animation: soft-rise 800ms var(--ease-out) 220ms both;
+  }
+
+  @keyframes line-rise {
+    from {
+      transform: translateY(105%);
+    }
+  }
+
+  @keyframes soft-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+
+  .band {
+    @apply py-20 md:py-28;
+  }
+
+  .band-blue {
+    background: var(--band-blue);
+  }
+
+  .band-green {
+    background: var(--band-green);
+  }
+
+  .band-orange {
+    background: var(--band-orange);
+  }
+
+  .band-purple {
+    background: var(--band-purple);
+  }
+
+  .band-accent {
+    @apply bg-accent-fill text-on-accent;
+  }
+
+  .band-title {
+    @apply font-semibold;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .statement {
+    @apply font-semibold;
+    font-size: clamp(2.5rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .landing-row {
+    @apply grid items-center gap-12 md:grid-cols-2 md:gap-20;
+  }
+
+  .landing-row.flip > div {
     @apply md:order-2;
   }
 
   .landing-text {
-    @apply max-w-[680px] py-12;
+    @apply max-w-[680px];
+  }
+
+  .hero-shots {
+    @apply mt-16 grid grid-cols-1 items-end gap-6 sm:grid-cols-3 md:mt-20 md:gap-10;
+  }
+
+  .hero-shots .shot:not(:first-child) {
+    @apply hidden sm:block;
+  }
+
+  .hero-shots .shot:nth-child(2) {
+    @apply sm:-translate-y-10;
   }
 
   .shot {
-    @apply mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl border border-border;
+    @apply mx-auto w-full max-w-[320px] overflow-hidden rounded-[28px] border border-border
+      bg-surface;
+    box-shadow: var(--shot-shadow);
   }
 
   .shot img {
@@ -850,17 +1228,163 @@
   }
 }
 
-/* Reduced motion: no scale or slide, only instant color changes. */
+/* ---------- Moving between pages (DESIGN.md §6) ----------
+ * The browser keeps the menus and tab bar still and slides the page: the old
+ * one drifts left and fades, the new one glides in from the right (reversed
+ * when going Back; theme.js marks those). The "you are here" markers in the
+ * sidebar and tab bar slide to the new item. Browsers without view
+ * transitions simply change pages as before.
+ */
+@view-transition {
+  navigation: auto;
+}
+
+.vt-sidebar {
+  view-transition-name: sidebar;
+}
+
+.vt-topbar {
+  view-transition-name: topbar;
+}
+
+.vt-tabbar {
+  view-transition-name: tabbar;
+}
+
+.vt-card {
+  view-transition-name: card;
+}
+
+.vt-progress {
+  view-transition-name: progress;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root) {
+  animation: page-out 180ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 420ms var(--ease-out) 40ms both;
+}
+
+html:active-view-transition-type(back)::view-transition-old(root) {
+  animation-name: page-out-back;
+}
+
+html:active-view-transition-type(back)::view-transition-new(root) {
+  animation-name: page-in-back;
+}
+
+::view-transition-group(nav-indicator),
+::view-transition-group(tab-indicator),
+::view-transition-group(card) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(card) {
+  animation: page-fade-out 140ms var(--ease-out) both;
+}
+
+::view-transition-new(card) {
+  animation: page-fade-in 320ms var(--ease-out) 60ms both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+
+@keyframes page-out-back {
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes page-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Setup steps: the newly reached segment of the progress bar fills in. */
+.progress-new {
+  transform-origin: left;
+  animation: progress-fill 600ms var(--ease-out) 200ms both;
+}
+
+@keyframes progress-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Entry states for things that appear (no JavaScript needed). */
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+
+  .dialog[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+
+  .toast {
+    opacity: 0;
+    transform: translateY(16px) scale(0.98);
+  }
+}
+
+/* Reduced motion: nothing slides, scales, or rises. Pages change instantly
+   and colors still change, so every state stays clear. */
 @media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 
   .btn:active,
+  .choice:active,
+  .nav-item:active,
+  .tab-item:active,
+  .cal-block:active,
+  .day-toggle:active span,
   a.list-row:active,
   button.list-row:active {
     transform: none !important;
@@ -874,11 +1398,11 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .shot-light {
+  :root[data-theme="system"] .shot-light {
     display: none;
   }
 
-  :root:not([data-theme="light"]) .shot-dark {
+  :root[data-theme="system"] .shot-dark {
     display: block;
   }
 }

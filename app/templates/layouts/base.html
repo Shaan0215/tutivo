@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"{% if current_user.is_authenticated %} data-theme-pref="{{ current_user.theme_preference }}"{% if current_user.theme_preference != 'system' %} data-theme="{{ current_user.theme_preference }}"{% endif %}{% endif %}>
+<html lang="en"{% if current_user.is_authenticated %} data-theme-pref="{{ current_user.theme_preference }}" data-theme="{{ current_user.theme_preference }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <meta name="htmx-config" content='{"allowEval": false, "allowScriptTags": false, "includeIndicatorStyles": false, "selfRequestsOnly": true}'>
   <title>{% block title %}{{ app_name }}{% endblock %}</title>
   {% block head_extra %}{% endblock %}

@@ -64,7 +64,7 @@ class User(UserMixin, TimestampMixin, db.Model):
     birth_year: Mapped[int | None] = mapped_column(SmallInteger)
     accepted_terms_version: Mapped[str | None] = mapped_column(String(20))
     accepted_terms_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
-    theme_preference: Mapped[str] = mapped_column(String(8), default="system", nullable=False)
+    theme_preference: Mapped[str] = mapped_column(String(8), default="light", nullable=False)
     # Raising this number signs the user out everywhere (Phase 2).
     session_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     deactivated_at: Mapped[datetime | None] = mapped_column(UTCDateTime)

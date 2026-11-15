@@ -9,7 +9,7 @@
 <button type="{{ type }}" class="btn btn-{{ kind }} relative{% if block %} btn-block{% endif %}"
   {%- if disabled %} disabled{% if disabled_reason %} aria-describedby="{{ attrs.get('id', label|lower|replace(' ', '-')) }}-reason"{% endif %}{% endif %}
   {%- for key, value in attrs.items() %} {{ key }}="{{ value }}"{% endfor %}>
-  <span class="btn-label inline-flex items-center gap-2">{% if icon_name %}{{ icon(icon_name, size=18) }}{% endif %}{{ label }}</span>
+  <span class="btn-label inline-flex items-center gap-2">{% if icon_name %}{{ icon(icon_name, size=18, class="btn-icon") }}{% endif %}{{ label }}</span>
   <span class="spinner" hidden></span>
 </button>
 {%- if disabled and disabled_reason %}<p id="{{ attrs.get('id', label|lower|replace(' ', '-')) }}-reason" class="field-help mt-2">{{ disabled_reason }}</p>{% endif %}
@@ -17,7 +17,7 @@
 
 {% macro link_button(label, href, kind="secondary", icon_name=None, block=False) -%}
 <a href="{{ href }}" class="btn btn-{{ kind }}{% if block %} btn-block{% endif %}">
-  {%- if icon_name %}{{ icon(icon_name, size=18) }}{% endif %}{{ label -}}
+  {%- if icon_name %}{{ icon(icon_name, size=18, class="btn-icon") }}{% endif %}{{ label -}}
 </a>
 {%- endmacro %}
 
@@ -42,7 +42,7 @@
 
 {# Status label: a dot plus words (DESIGN.md §2.2). dot: green | orange | red | none #}
 {% macro status(label, dot="none") -%}
-<span class="status">
+<span class="status status-{{ dot }}">
   {%- if dot != "none" %}<span class="status-dot bg-{{ dot }}" aria-hidden="true"></span>{% endif -%}
   {{ label }}</span>
 {%- endmacro %}
@@ -61,7 +61,7 @@
 {% macro stat(label, value, note=None) -%}
 <div class="card">
   <p class="text-caption font-medium uppercase text-secondary">{{ label }}</p>
-  <p class="stat-value mt-2">{{ value }}</p>
+  <p class="stat-value mt-2" data-count-up>{{ value }}</p>
   {% if note %}<p class="mt-1 text-footnote text-secondary">{{ note }}</p>{% endif %}
 </div>
 {%- endmacro %}
@@ -90,7 +90,7 @@
     {% if subtitle %}<span class="list-row-subtitle truncate">{{ subtitle }}</span>{% endif %}
   </span>
   {% if meta %}<span class="list-row-meta">{{ meta }}</span>{% endif %}
-  {% if href %}<span class="{{ 'ml-2' if meta else 'ml-auto' }} text-tertiary">{{ icon("chevron-right", size=18) }}</span>{% endif %}
+  {% if href %}<span class="list-chevron {{ 'ml-2' if meta else 'ml-auto' }} text-tertiary">{{ icon("chevron-right", size=18) }}</span>{% endif %}
 </{{ tag }}>
 {%- endmacro %}
 

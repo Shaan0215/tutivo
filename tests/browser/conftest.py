@@ -29,9 +29,14 @@ def browser():
         # Test visitors have already dismissed the cookie notice, so it never
         # covers a button a test is about to tap. One test checks the notice
         # itself with show_cookie_notice=True.
+        # Contexts use reduced motion unless a test asks for motion=True, so
+        # accessibility checks see each page's final state, not a frame halfway
+        # through a fade. The tap-count tests and test_motion.py use real motion.
         original = launched.new_context
 
-        def new_context(*args, show_cookie_notice=False, **kwargs):
+        def new_context(*args, show_cookie_notice=False, motion=False, **kwargs):
+            if not motion:
+                kwargs.setdefault("reduced_motion", "reduce")
             context = original(*args, **kwargs)
             if not show_cookie_notice:
                 context.add_init_script("localStorage.setItem('cookie_notice_seen', '1')")
@@ -159,6 +164,10 @@ def live_app(tmp_path_factory):
         app.config["BROWSER_RESET_PATH"] = (
             f"/auth/reset/{tokens.make_token(tokens.RESET_PASSWORD, student)}"
         )
+        # Light is the default theme. The seeded people follow the browser, so
+        # the "dark" runs below really check dark mode.
+        db.session.execute(db.update(User).values(theme_preference="system"))
+        db.session.commit()
     return app
 
 
@@ -178,6 +187,8 @@ def page(request, browser):
     context = browser.new_context(
         color_scheme=request.param, viewport={"width": 390, "height": 844}
     )
+    # Signed-out pages: follow the browser too (the default is light).
+    context.add_init_script("try { localStorage.setItem('theme', 'system') } catch (e) {}")
     tab = context.new_page()
     tab.problems = []
     # Pages like the 404 page are meant to return an error status; the browser

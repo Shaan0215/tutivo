@@ -5,32 +5,33 @@
   {% set items = nav_items() %}
   <div class="md:pl-[72px] lg:pl-60">
     {# Sidebar (desktop) and icon rail (tablet). #}
-    <aside class="sidebar glass fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border md:flex" aria-label="App">
+    <aside class="sidebar vt-sidebar glass fixed inset-y-0 left-0 z-40 hidden flex-col border-r border-border md:flex" aria-label="App">
       <a href="{{ url_for('public.index') }}" class="flex h-14 items-center px-6 text-headline font-semibold text-text no-underline">
         <span class="nav-label">{{ app_name }}</span><span class="rail-only" aria-hidden="true">{{ app_name[:1] }}</span>
       </a>
       <nav aria-label="Main" class="flex flex-1 flex-col gap-1 px-3">
         {% for item in items %}
           <a href="{{ url_for(item.endpoint) }}" class="nav-item"{% if is_current(item) %} aria-current="page"{% endif %}>
-            {{ icon(item.icon, size=20) }}<span class="nav-label">{{ item.label }}</span>
+            {% if is_current(item) %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
+            <span class="nav-tile tint-{{ item.tint }}" aria-hidden="true">{{ icon(item.icon, size=18) }}</span><span class="nav-label">{{ item.label }}</span>
           </a>
         {% endfor %}
       </nav>
       <div class="flex flex-col gap-1 border-t border-border p-3">
-        <a href="{{ url_for('public.feedback', **{'from': request.path}) }}" class="nav-item">{{ icon("message", size=20) }}<span class="nav-label">Send feedback</span></a>
+        <a href="{{ url_for('public.feedback', **{'from': request.path}) }}" class="nav-item"><span class="nav-tile tint-green" aria-hidden="true">{{ icon("message", size=18) }}</span><span class="nav-label">Send feedback</span></a>
         <div class="flex items-center gap-3 px-3 py-2">
           {{ avatar(current_user.first_name, current_user.last_name, photo_url(current_user), size=32) }}
           <span class="nav-label truncate text-callout">{{ current_user.first_name }} {{ current_user.last_name }}</span>
         </div>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="nav-item w-full">{{ icon("sign-out", size=20) }}<span class="nav-label">Sign out</span></button>
+          <button type="submit" class="nav-item w-full"><span class="nav-tile tint-gray" aria-hidden="true">{{ icon("sign-out", size=18) }}</span><span class="nav-label">Sign out</span></button>
         </form>
       </div>
     </aside>
 
     {# Phone: frosted top bar with the page title. #}
-    <header class="glass sticky top-0 z-30 flex h-14 items-center border-b border-border px-4 md:hidden">
+    <header class="vt-topbar glass sticky top-0 z-30 flex h-14 items-center border-b border-border px-4 md:hidden">
       <p class="text-headline font-semibold" aria-hidden="true">{{ self.page_title() }}</p>
     </header>
 
@@ -42,10 +43,10 @@
     </main>
 
     {# Phone: frosted bottom tab bar. #}
-    <nav aria-label="Tabs" class="glass fixed inset-x-0 bottom-0 z-40 flex border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Tabs" class="vt-tabbar glass fixed inset-x-0 bottom-0 z-40 flex border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden">
       {% for item in items if item.in_tab_bar %}
         <a href="{{ url_for(item.endpoint) }}" class="tab-item py-2"{% if is_current(item) %} aria-current="page"{% endif %}>
-          {{ icon(item.icon, size=24) }}<span>{{ item.label }}</span>
+          <span class="tab-icon">{% if is_current(item) %}<span class="tab-indicator" aria-hidden="true"></span>{% endif %}{{ icon(item.icon, size=24) }}</span><span>{{ item.label }}</span>
         </a>
       {% endfor %}
     </nav>

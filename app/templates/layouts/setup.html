@@ -7,10 +7,10 @@
       <p class="text-footnote text-secondary tabular-nums">Step {{ number }} of {{ total }}</p>
     </header>
     <main id="content" class="mx-auto w-full max-w-[480px] flex-1 px-4 py-8">
-      <div class="mb-6 grid grid-cols-4 gap-2" aria-hidden="true">
-        {% for i in range(total) %}<span class="h-1 rounded-full {{ 'bg-accent' if i < number else 'bg-fill' }}"></span>{% endfor %}
+      <div class="vt-progress mb-6 grid grid-cols-4 gap-2" aria-hidden="true">
+        {% for i in range(total) %}<span class="h-1 overflow-hidden rounded-full bg-fill"><span class="progress-fill block h-full rounded-full bg-accent{% if i == number - 1 %} progress-new{% endif %}"{% if i >= number %} hidden{% endif %}></span></span>{% endfor %}
       </div>
-      <div class="card">
+      <div class="card vt-card">
         <h1 class="mb-6 text-title-2">{% block heading %}{% endblock %}</h1>
         {% include "components/messages.html" %}
         {% block content %}{% endblock %}

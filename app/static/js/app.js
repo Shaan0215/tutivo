@@ -18,11 +18,7 @@ function setupThemeControl() {
   document.querySelectorAll('input[name="theme"]').forEach((input) => {
     input.addEventListener("change", () => {
       const root = document.documentElement;
-      if (input.value === "light" || input.value === "dark") {
-        root.setAttribute("data-theme", input.value);
-      } else {
-        root.removeAttribute("data-theme");
-      }
+      root.setAttribute("data-theme", input.value);
       try {
         localStorage.setItem("theme", input.value);
       } catch (error) {
@@ -63,9 +59,60 @@ function setupDialogs() {
   });
 }
 
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 function setupToasts() {
   document.querySelectorAll(".toast[data-autodismiss]").forEach((toast) => {
-    setTimeout(() => toast.remove(), 4000);
+    setTimeout(() => {
+      // Slip down and fade (app.css .toast-leaving), then leave the page.
+      toast.classList.add("toast-leaving");
+      setTimeout(() => toast.remove(), reduceMotion() ? 0 : 400);
+    }, 4000);
+  });
+}
+
+// Content that htmx swaps in (a confirmed session, a new message) rises
+// gently into place, so the eye catches what changed.
+function setupSwapMotion() {
+  document.body.addEventListener("htmx:load", (event) => {
+    const element = event.detail && event.detail.elt;
+    if (!element || !element.animate || reduceMotion() || element === document.body) return;
+    element.animate(
+      [
+        { opacity: 0, transform: "translateY(6px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 320, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    );
+  });
+}
+
+// Totals count up once when the page opens ("$1,240.00" runs from $0.00).
+// The final text is exactly what the server sent.
+function setupCountUp() {
+  if (reduceMotion()) return;
+  document.querySelectorAll("[data-count-up]").forEach((element) => {
+    const text = element.textContent.trim();
+    const match = text.match(/^([^0-9]*)([0-9][0-9,]*)(\.[0-9]+)?(.*)$/);
+    if (!match) return;
+    const [, before, whole, fraction = "", after] = match;
+    const target = Number(whole.replace(/,/g, "") + fraction);
+    if (!Number.isFinite(target) || target === 0) return;
+    const decimals = fraction ? fraction.length - 1 : 0;
+    const format = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+      useGrouping: whole.includes(","),
+    });
+    const start = performance.now();
+    const duration = 700;
+    const step = (now) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 4);
+      element.textContent = t < 1 ? before + format.format(target * eased) + after : text;
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 }
 
@@ -137,3 +184,5 @@ setupToggles();
 setupDialogs();
 setupToasts();
 setupLoadingButtons();
+setupSwapMotion();
+setupCountUp();
