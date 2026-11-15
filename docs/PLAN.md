@@ -455,13 +455,13 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** a new tutor finishes setup in under 3 minutes on a phone. *Hallway test.*
 
 **4b: Finding and connecting**
-- [ ] Models: connections, invites, learners.
-- [ ] Invite link. Signing up through it connects automatically.
-- [ ] Search by subject, city, or ZIP (exact ZIP match), honoring `listed_in_search` and D11.
-- [ ] Connection requests from search: send, accept, decline. The requester can't accept their own request.
-- [ ] My tutors and My clients lists. Private tutor notes.
-- [ ] Parent: manage learners.
-- [ ] End a connection.
+- [x] Models: connections, invites, learners.
+- [x] Invite link. Signing up through it connects automatically.
+- [x] Search by subject, city, or ZIP (exact ZIP match), honoring `listed_in_search` and D11.
+- [x] Connection requests from search: send, accept, decline. The requester can't accept their own request.
+- [x] My tutors and My clients lists. Private tutor notes.
+- [x] Parent: manage learners.
+- [x] End a connection.
 
 **Done when:** a student can go from an invite link to a connected tutor in under 60 seconds. *Hallway test.*
 
