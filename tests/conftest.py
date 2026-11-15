@@ -29,14 +29,19 @@ def database_url(tmp_path):
 
 
 @pytest.fixture
-def app(database_url, monkeypatch):
+def app(database_url, monkeypatch, tmp_path):
     monkeypatch.setenv("ENV", "test")
     monkeypatch.delenv("DEBUG", raising=False)
     monkeypatch.delenv("FLASK_DEBUG", raising=False)
     monkeypatch.setenv("DATABASE_URL", database_url)
     monkeypatch.setenv("MAIL_BACKEND", "memory")
     application = create_app(
-        {"TESTING": True, "WTF_CSRF_ENABLED": False, "RATELIMIT_ENABLED": False}
+        {
+            "TESTING": True,
+            "WTF_CSRF_ENABLED": False,
+            "RATELIMIT_ENABLED": False,
+            "UPLOAD_FOLDER": str(tmp_path / "uploads"),
+        }
     )
     application.test_client_class = FreshClient
     with application.app_context():

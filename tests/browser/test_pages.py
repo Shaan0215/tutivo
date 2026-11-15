@@ -84,3 +84,46 @@ def test_dialog_opens_and_escape_closes(page, live_server):
     page.keyboard.press("Escape")
     assert not page.locator("#demo-dialog").is_visible()
     assert page.evaluate("document.activeElement.dataset.dialogOpen") == "demo-dialog"
+
+
+@pytest.mark.parametrize("step", ["subjects", "where", "payment", "profile"])
+def test_setup_steps(page, live_server, step):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/setup/{step}")
+    check(page)
+
+
+def test_tutor_profile_pages(page, live_server):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/profile")
+    check(page)
+    page.goto(f"{live_server}/t/avery-d")
+    check(page)
+
+
+def test_rate_box_appears_only_for_manual_payments(page, live_server):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/setup/payment")
+    assert not page.locator("#rate").is_visible()
+    page.check("input[value='manual']")
+    assert page.locator("#rate").is_visible()
+
+
+def test_setup_end_to_end_is_quick(browser, live_server):
+    """The 4a target is under 3 minutes for a person. The scripted path is 5 taps.
+    Runs once (it finishes setup for the shared test tutor)."""
+    import time
+
+    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(page, live_server)
+    start = time.monotonic()
+    page.goto(f"{live_server}/tutor/setup/subjects")
+    page.fill("#subjects-0", "Latin")
+    page.click("button:has-text('Next')")
+    page.click("button:has-text('Next')")
+    page.check("input[value='free']")
+    page.click("button:has-text('Next')")
+    page.click("button:has-text('Finish')")
+    page.wait_for_url("**/tutor/profile")
+    assert time.monotonic() - start < 10
+    assert page.locator("#profile-link").input_value().endswith("/t/avery-d")

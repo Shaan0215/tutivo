@@ -76,7 +76,7 @@ def main() -> int:
                 page.fill("#email", "avery@example.com")
                 page.fill("#password", PASSWORD)
                 page.click("button:has-text('Sign in')")
-                page.wait_for_url("**/account")
+                page.wait_for_url("**/tutor/**")
                 for path in paths:
                     page.goto(base + path)
                     page.wait_for_load_state("networkidle")
