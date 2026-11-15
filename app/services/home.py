@@ -6,7 +6,7 @@ from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import RescheduleProposal, TutoringSession, User
-from app.services import booking, connections
+from app.services import booking, connections, payments
 from app.utils.timeutil import utcnow
 
 
@@ -20,11 +20,19 @@ class Home:
     upcoming_count: int = 0
     recent_summaries: list = field(default_factory=list)
     held_requests: list = field(default_factory=list)
+    payments_reported: list = field(default_factory=list)
+    payments_due: list = field(default_factory=list)
+    earnings: dict | None = None
+    hours: dict | None = None
 
     @property
     def needs_action(self) -> bool:
         return bool(
-            self.session_requests or self.to_complete or self.proposals or self.connection_requests
+            self.session_requests
+            or self.to_complete
+            or self.proposals
+            or self.connection_requests
+            or self.payments_reported
         )
 
 
@@ -72,7 +80,16 @@ def build(user: User) -> Home:
             )
         )
         home.connection_requests = connections.connections_for(user, "pending")
+        free = user.tutor_profile is None or user.tutor_profile.payment_mode == "free"
+        if free:
+            home.hours = payments.hours(user)
+        else:
+            home.earnings = payments.earnings(user)
+            home.payments_reported = [
+                p for p in payments.outstanding_for_tutor(user) if p.status == "client_reported"
+            ]
     else:
+        home.payments_due = payments.outstanding_for_payer(user)
         home.held_requests = [
             s for s in upcoming if s.status == "requested" and not user.is_verified
         ]

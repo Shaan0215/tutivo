@@ -287,6 +287,9 @@ def complete(session: TutoringSession, user: User) -> None:
     session.status = "completed"
     track("session.completed", user_id=user.id)
     db.session.commit()
+    from app.services.payments import create_for_completed
+
+    create_for_completed(session)
 
 
 def no_show(session: TutoringSession, user: User) -> None:
