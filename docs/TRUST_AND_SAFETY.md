@@ -23,10 +23,16 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 | Program membership and the program's name | School and group tutoring programs, hours reports | Program members and the sponsor | Leaving the program or deletion |
 | Tutor payment handles (for example a Venmo username) | The "Pay" button | **Connected clients only** | Account deletion |
 | Learner first name, grade level, notes | Booking for a child | The parent and their connected tutors | Removed by the parent or at deletion |
+| A tutor's private notes about a client | Lesson planning | That tutor only | Cleared when either person's account is deleted |
 | Sessions, topics, summaries | Core feature | The two parties | Anonymized at deletion (§6) |
 | Payment records (amount, method name, status) | Payment tracking | The two parties | Anonymized at deletion (§6) |
 | Messages | Messaging | The two parties. Admin only for reported messages. | Deleted at the sender's account deletion (§6) |
+| Reports and blocks | Safety | Reports: admin. Blocks: nobody else. | Blocks: deleted at deletion. Reports: kept, attached to the anonymized placeholder |
+| Feedback | Improving the app | Admin | Deleted at the sender's account deletion |
+| Events ("booked a session", no content) | Metrics (Phase 6) | Admin, as totals | Kept, attached to the anonymized placeholder |
 | IP address and user agent in server logs | Security and rate limiting | Admin | 30 days |
+
+*(Phase 6c: `tests/test_data_inventory.py` lists every stored column and the Privacy Policy row that covers it. A new column without an entry fails CI. The check added the four rows above, and erasing a client now also clears the tutor's notes about them and deletes the person's feedback.)*
 
 **Explicitly not collected:** street address, phone number, day of birth, gender, card or bank numbers (Stripe holds those), precise location, contacts or address book, any learner's last name or photo, and any data from analytics or advertising tools. Students and parents give no location at all.
 
@@ -128,7 +134,7 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 - [x] Report and block are one tap away in every conversation and on every session.
 - [x] Contact between an adult and a 13 to 17 year old only exists after an invite link or accepted request, and stays inside the app.
 - [ ] Saving a card for autopay requires a payer aged 18 or older (PLAN.md §2).
-- [ ] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
+- [x] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
 
 **Neutral age screen**
 - [x] Signup asks for birth **month and year** in neutral dropdowns, with no default and no hint about what answer is "allowed". (This follows FTC guidance on age screens.)
@@ -155,7 +161,8 @@ Tutivo uses **only strictly necessary storage**:
 
 | Name | Type | Purpose | Lifetime |
 |---|---|---|---|
-| `session` | Cookie | Keeps you signed in and protects forms (CSRF) | Until browser close, or 30 days with "Remember me" |
+| `session` | Cookie | Keeps you signed in and protects forms (CSRF) | Until browser close |
+| `remember_token` | Cookie | Only set with "Keep me signed in" | 30 days |
 | `theme` | Local storage | Remembers Light / Dark / System | Until cleared |
 | `cookie_notice_seen` | Local storage | Hides the cookie notice after you dismiss it | Until cleared |
 
@@ -167,20 +174,20 @@ Tutivo uses **only strictly necessary storage**:
 
 Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effective date, rendered in the reading-width layout and linked in the footer.
 
-- [ ] **Privacy Policy:** who runs Tutivo (§5.4), what is collected (§1 table), why, who it's shared with (§3.2 table), "we don't sell your data or show ads", children's information (§4), retention, security measures in plain words, your rights (access, export, correction, deletion) and how to use them, response time (within 30 days), how changes are announced, and contact.
-- [ ] **Terms of Service:** eligibility (§4), account responsibilities, **Tutivo's role: a scheduling and communication tool. It doesn't employ, vet, or background-check tutors, and tutors are independent.** Payments are between the tutor and client. In autopay, Stripe processes the payment and the Terms explain charges, the 24-hour notice, flags, refunds, and disputes. Also: acceptable use (links the Community Guidelines), users own their content (with a license to Tutivo to operate the service), termination, disclaimers, limitation of liability, governing law (the operator's state), and contact. U.S. users only at launch.
-- [ ] **Refund and Cancellation Policy:** the app is free and takes no cut. Cancellation terms are set by each tutor and shown on their profile and before booking. For autopay: when and how a card is charged, how to flag a charge before it happens, how tutors issue full or partial refunds, how long refunds take, and what happens in a card dispute. For manual payments: refunds are arranged directly with the tutor. Explains what to do in a disagreement (talk to the tutor first, then report it).
-- [ ] **Cookie Policy** (§5.2).
-- [ ] **Community Guidelines:** respectful conduct, no harassment or discrimination, no sharing other people's personal information, no soliciting for anything other than tutoring, **academic integrity** (tutors help students learn; they don't complete graded work for them), special care with anyone under 18 (keep conversations about tutoring and on Tutivo, and never ask for personal social media or phone numbers), and how to report.
-- [ ] **Accessibility Statement:** the target (WCAG 2.2 AA), known issues if any, and how to report a barrier.
-- [ ] **About and Contact** (§5.4).
+- [x] **Privacy Policy:** who runs Tutivo (§5.4), what is collected (§1 table), why, who it's shared with (§3.2 table), "we don't sell your data or show ads", children's information (§4), retention, security measures in plain words, your rights (access, export, correction, deletion) and how to use them, response time (within 30 days), how changes are announced, and contact.
+- [x] **Terms of Service:** eligibility (§4), account responsibilities, **Tutivo's role: a scheduling and communication tool. It doesn't employ, vet, or background-check tutors, and tutors are independent.** Payments are between the tutor and client. In autopay, Stripe processes the payment and the Terms explain charges, the 24-hour notice, flags, refunds, and disputes. Also: acceptable use (links the Community Guidelines), users own their content (with a license to Tutivo to operate the service), termination, disclaimers, limitation of liability, governing law (the operator's state), and contact. U.S. users only at launch.
+- [x] **Refund and Cancellation Policy:** the app is free and takes no cut. Cancellation terms are set by each tutor and shown on their profile and before booking. For autopay: when and how a card is charged, how to flag a charge before it happens, how tutors issue full or partial refunds, how long refunds take, and what happens in a card dispute. For manual payments: refunds are arranged directly with the tutor. Explains what to do in a disagreement (talk to the tutor first, then report it).
+- [x] **Cookie Policy** (§5.2).
+- [x] **Community Guidelines:** respectful conduct, no harassment or discrimination, no sharing other people's personal information, no soliciting for anything other than tutoring, **academic integrity** (tutors help students learn; they don't complete graded work for them), special care with anyone under 18 (keep conversations about tutoring and on Tutivo, and never ask for personal social media or phone numbers), and how to report.
+- [x] **Accessibility Statement:** the target (WCAG 2.2 AA), known issues if any, and how to report a barrier.
+- [x] **About and Contact** (§5.4). *(Phase 6c: all drafts, marked "draft" on the page until the operator approves them. Names, state, and support address come from `OPERATOR_NAME`, `OPERATOR_STATE`, and `SUPPORT_EMAIL`, which production requires.)*
 
 ### 5.4 Business details
 
-- [ ] The About page states plainly who operates Tutivo (the D2 operator's name), who built it, the state and country, and how to reach support (`support@<domain>`).
-- [ ] The footer of every page and every email shows the operator name and a link to Contact.
-- [ ] No home address is published. Marketing emails (none exist) would legally need a postal address, and a PO box would be used then.
-- [ ] Nothing implies Tutivo is a larger company than it is (no "our team", "our offices", or invented company history).
+- [x] The About page states plainly who operates Tutivo (the D2 operator's name), who built it, the state and country, and how to reach support (`support@<domain>`).
+- [x] The footer of every page and every email shows the operator name and a link to Contact.
+- [x] No home address is published. Marketing emails (none exist) would legally need a postal address, and a PO box would be used then.
+- [x] Nothing implies Tutivo is a larger company than it is (no "our team", "our offices", or invented company history).
 
 ---
 
@@ -198,10 +205,10 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
   - **anonymizes** sessions and payment records the other party still needs for their bookkeeping (the name becomes "Former client" or "Former tutor", and the learner name and notes are removed);
   - writes an audit log entry with the internal id only, no personal data.
 - [x] An account with a scheduled or flagged charge, or an open dispute, can't be deleted until it is settled or cancelled. The screen says exactly what is pending.
-- [ ] Payment records needed for tax or dispute purposes are kept in anonymized form, and Stripe keeps its own records under its own policy. The Privacy Policy says so.
+- [x] Payment records needed for tax or dispute purposes are kept in anonymized form, and Stripe keeps its own records under its own policy. The Privacy Policy says so.
 - [ ] A parent can ask support to delete the account of their child aged 13 to 17. The process is in `docs/OPERATIONS.md`.
 - [ ] Deletion requests by email to support (for people who can't sign in) follow a documented process in `docs/OPERATIONS.md`: verify ownership, complete within 30 days, and reply when done.
-- [ ] The Privacy Policy states that backups roll off within 30 days, so deleted data fully disappears from backups within that window.
+- [x] The Privacy Policy states that backups roll off within 30 days, so deleted data fully disappears from backups within that window.
 
 ---
 
@@ -227,7 +234,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 - [x] Admin actions: dismiss, warn (by email), deactivate the account, or delete the content.
 - [ ] *(Built in 4f and 6b: urgent reports are emailed to the operator, only the operator's admin account can open them, and the confirmation says to call 911. Still open: the police and NCMEC steps in `docs/OPERATIONS.md`, Phase 8.)* **Escalation:** the owner is a minor. Any report involving an adult and a user under 18, anything sexual, threats, or self-harm goes straight to the operator (the owner's parent), who handles it. The report form sends these categories to the operator's email, and the owner doesn't review that content alone. `docs/OPERATIONS.md` says when to contact the police or the NCMEC CyberTipline, and the report confirmation tells users to call 911 in an emergency.
 - [x] Location safety: tutors share city and region only. In-person session locations are entered per session and are visible only to the two parties.
-- [ ] A "Safety tips" section in the Community Guidelines covers meeting in public places for in-person sessions with new clients, keeping communication on Tutivo, and a parent knowing about in-person sessions with anyone under 18.
+- [x] A "Safety tips" section in the Community Guidelines covers meeting in public places for in-person sessions with new clients, keeping communication on Tutivo, and a parent knowing about in-person sessions with anyone under 18.
 
 ---
 

@@ -126,3 +126,12 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Urgent reports are the operator's job.** Reports about sexual content, threats, self-harm, minor safety, or between an adult and a teen can only be opened by the admin account whose email is `OPERATOR_EMAIL` (your parent). Any other admin sees "Sent to the operator". The code enforces the rule that the owner never reviews that content alone.
 - **Metrics without trackers.** The numbers come from Tutivo's own tables and the `events` it already records: counts, sessions, hours, weekly active people, 4-week retention, and where people stop in each flow. No analytics company is involved. A scheduled job saves one snapshot row per week, and the admin page downloads them all as a CSV file.
 - **A Jinja name clash.** The reports page used `status` both as a variable and as the name of a component, and Jinja quietly used the wrong one. Renaming the variable fixed it.
+
+## Phase 6c: Legal pages and the data inventory
+
+- **Pages as Markdown files.** Each legal page is a plain text file in `content/legal/`, with a small header (title, version, effective date, draft or not). The app turns it into a web page. Words in braces, like `{operator_name}`, are filled in from settings, so your parent's name and the support address live in one place.
+- **Drafts, honestly labelled.** An AI wrote these pages from what the app really does. They aren't legal advice. Each page says "This is a draft" until the operator reads and approves it, and production refuses to start without the operator's name, state, and support email.
+- **Every sentence has to be true.** Writing the policies meant checking the code behind each promise. That turned up two gaps, both now fixed: deleting a client didn't clear the tutor's private notes about them, and deleting an account didn't delete that person's feedback.
+- **A test that guards the Privacy Policy.** `tests/test_data_inventory.py` lists every column the database stores and which row of the Privacy Policy covers it. If someone adds a column and forgets the policy, the tests fail.
+- **Tables on phones.** Wide tables turn into one small card per row on narrow screens, and each table gets a different name for screen readers.
+
