@@ -66,7 +66,7 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 - [ ] Error pages never show stack traces. Logs never contain passwords, tokens, or message bodies.
 
 **Supply chain**
-- [ ] Every dependency is pinned. Dependabot is on. `pip-audit` runs in CI.
+- [x] Every dependency is pinned. Dependabot is on. `pip-audit` runs in CI.
 - [ ] Before any new dependency is added, the PR notes what it is, why it's needed, its license, and whether it talks to the network.
 
 ---
