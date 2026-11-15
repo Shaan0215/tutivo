@@ -44,9 +44,16 @@ def create_app(overrides: dict | None = None) -> Flask:
     _register_blueprints(app)
     _register_commands(app)
 
+    from app.navigation import is_current, nav_for_current_user
+
     @app.context_processor
-    def inject_app_name():
-        return {"app_name": app.config["APP_NAME"]}
+    def inject_globals():
+        return {
+            "app_name": app.config["APP_NAME"],
+            "nav_items": nav_for_current_user,
+            "is_current": is_current,
+            "show_test_banner": app.config["SHOW_TEST_BANNER"],
+        }
 
     return app
 
@@ -56,6 +63,11 @@ def _register_blueprints(app: Flask) -> None:
 
     for blueprint in ALL_BLUEPRINTS:
         app.register_blueprint(blueprint)
+
+    if app.config["ENV"] in ("development", "test"):
+        from app.blueprints.dev import bp as dev
+
+        app.register_blueprint(dev)
 
 
 def _register_commands(app: Flask) -> None:

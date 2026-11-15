@@ -1,58 +1,59 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/app.html" %}
 {% from "components/forms.html" import field %}
+{% from "components/ui.html" import button, button_form, card, segmented %}
 {% block title %}Settings · {{ app_name }}{% endblock %}
+{% block page_title %}Settings{% endblock %}
 {% block content %}
-  <h1>Settings</h1>
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if not current_user.is_verified %}
+      {% call card("Confirm your email", title_id="verify") %}
+        <p class="mb-4 text-callout text-secondary">We sent a link to {{ current_user.email }}. Confirm it before messaging or turning on autopay.</p>
+        {{ button_form(url_for('account.resend_verification'), "Send a new link", kind="primary") }}
+      {% endcall %}
+    {% endif %}
 
-  {% if not current_user.is_verified %}
-    <section aria-labelledby="verify-heading">
-      <h2 id="verify-heading">Confirm your email</h2>
-      <p>We sent a link to {{ current_user.email }}. You need to confirm it before messaging or turning on autopay.</p>
-      <form method="post" action="{{ url_for('account.resend_verification') }}">
-        {{ button_form.csrf_token }}
-        <button type="submit">Send a new link</button>
+    {% call card("Profile") %}
+      <form method="post" action="{{ url_for('account.update_profile') }}" novalidate class="flex flex-col gap-6">
+        {{ profile_form.csrf_token }}
+        <div class="grid gap-6 sm:grid-cols-2">
+          {{ field(profile_form.first_name) }}
+          {{ field(profile_form.last_name) }}
+        </div>
+        {{ field(profile_form.timezone, hint="Times are shown in this time zone.") }}
+        <div>{{ button("Save", kind="secondary") }}</div>
       </form>
-    </section>
-  {% endif %}
+    {% endcall %}
 
-  <section aria-labelledby="profile-heading">
-    <h2 id="profile-heading">Profile</h2>
-    <form method="post" action="{{ url_for('account.update_profile') }}" novalidate>
-      {{ profile_form.csrf_token }}
-      {{ field(profile_form.first_name) }}
-      {{ field(profile_form.last_name) }}
-      {{ field(profile_form.timezone) }}
-      <button type="submit">Save</button>
-    </form>
-  </section>
+    {% call card("Appearance") %}
+      <form method="post" action="{{ url_for('account.update_appearance') }}" data-auto-submit class="flex flex-col gap-4 sm:flex-row sm:items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {{ segmented("theme", [("system", "System"), ("light", "Light"), ("dark", "Dark")], current_user.theme_preference, "Appearance") }}
+        <noscript>{{ button("Save", kind="secondary") }}</noscript>
+      </form>
+    {% endcall %}
 
-  <section aria-labelledby="email-heading">
-    <h2 id="email-heading">Email</h2>
-    <p>Your email is {{ current_user.email }}.</p>
-    <form method="post" action="{{ url_for('account.change_email') }}" novalidate>
-      {{ email_form.csrf_token }}
-      {{ field(email_form.new_email) }}
-      {{ field(email_form.current_password) }}
-      <button type="submit">Change email</button>
-    </form>
-  </section>
+    {% call card("Email") %}
+      <p class="mb-6 text-callout text-secondary">Your email is {{ current_user.email }}.</p>
+      <form method="post" action="{{ url_for('account.change_email') }}" novalidate class="flex flex-col gap-6">
+        {{ email_form.csrf_token }}
+        {{ field(email_form.new_email) }}
+        {{ field(email_form.current_password) }}
+        <div>{{ button("Change email", kind="secondary") }}</div>
+      </form>
+    {% endcall %}
 
-  <section aria-labelledby="password-heading">
-    <h2 id="password-heading">Password</h2>
-    <form method="post" action="{{ url_for('account.change_password') }}" novalidate>
-      {{ password_form.csrf_token }}
-      {{ field(password_form.current_password) }}
-      {{ field(password_form.new_password) }}
-      <button type="submit">Change password</button>
-    </form>
-  </section>
+    {% call card("Password") %}
+      <form method="post" action="{{ url_for('account.change_password') }}" novalidate class="flex flex-col gap-6">
+        {{ password_form.csrf_token }}
+        {{ field(password_form.current_password) }}
+        {{ field(password_form.new_password) }}
+        <div>{{ button("Change password", kind="secondary") }}</div>
+      </form>
+    {% endcall %}
 
-  <section aria-labelledby="devices-heading">
-    <h2 id="devices-heading">Signed-in devices</h2>
-    <p>Signs you out on every phone and computer except this one.</p>
-    <form method="post" action="{{ url_for('account.sign_out_everywhere') }}">
-      {{ button_form.csrf_token }}
-      <button type="submit">Sign out everywhere else</button>
-    </form>
-  </section>
+    {% call card("Signed-in devices", title_id="devices") %}
+      <p class="mb-4 text-callout text-secondary">Signs you out on every phone and computer except this one.</p>
+      {{ button_form(url_for('account.sign_out_everywhere'), "Sign out everywhere else") }}
+    {% endcall %}
+  </div>
 {% endblock %}

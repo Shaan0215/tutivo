@@ -1,18 +1,32 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/auth.html" %}
 {% from "components/forms.html" import field %}
+{% from "components/ui.html" import button %}
 {% block title %}Sign up · {{ app_name }}{% endblock %}
+{% block heading %}Create your account{% endblock %}
 {% block content %}
-  <h1>Create your account</h1>
-  <form method="post" novalidate>
+  <form method="post" novalidate class="flex flex-col gap-6">
     {{ form.csrf_token }}
     {{ field(form.role) }}
-    <fieldset>
-      <legend>Date of birth</legend>
-      {{ field(form.birth_month) }}
-      {{ field(form.birth_year) }}
+    <fieldset class="flex flex-col gap-2">
+      <legend class="field-label mb-2">Date of birth</legend>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="field">
+          {{ form.birth_month.label(class="sr-only") }}
+          {{ form.birth_month(class="input", **({'aria-invalid': 'true', 'aria-describedby': 'birth-error'} if form.birth_month.errors or form.birth_year.errors else {})) }}
+        </div>
+        <div class="field">
+          {{ form.birth_year.label(class="sr-only") }}
+          {{ form.birth_year(class="input", **({'aria-invalid': 'true', 'aria-describedby': 'birth-error'} if form.birth_month.errors or form.birth_year.errors else {})) }}
+        </div>
+      </div>
+      {% if form.birth_month.errors or form.birth_year.errors %}
+        <p id="birth-error" class="field-error">{{ (form.birth_month.errors + form.birth_year.errors)|join(' ') }}</p>
+      {% endif %}
     </fieldset>
-    <button type="submit">Next</button>
+    {{ button("Next", kind="primary", block=True) }}
   </form>
-  <p>Teachers running a tutoring program get a sponsor account by invitation.</p>
-  <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+{% endblock %}
+{% block below_card %}
+  <p class="mt-6 text-center text-callout text-secondary">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  <p class="mt-2 text-center text-footnote text-secondary">Teachers running a tutoring program get a sponsor account by invitation.</p>
 {% endblock %}

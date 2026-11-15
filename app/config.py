@@ -93,4 +93,6 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "TERMS_VERSION": env.get("TERMS_VERSION", "draft-1"),
         # Extra image host allowed by the Content Security Policy (R2, Phase 4a).
         "IMAGE_HOST": env.get("R2_PUBLIC_URL", ""),
+        # The "Test site" banner on staging (Phase 3.5).
+        "SHOW_TEST_BANNER": _bool(env.get("SHOW_TEST_BANNER")),
     }

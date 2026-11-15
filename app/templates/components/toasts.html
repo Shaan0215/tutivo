@@ -1,0 +1,8 @@
+{# Success messages appear as toasts. Errors stay on the page (see components/messages.html). #}
+{% with messages = get_flashed_messages(with_categories=true, category_filter=["success"]) %}
+  <div class="toast-region" role="status" aria-live="polite">
+    {% for category, message in messages %}
+      <div class="toast" data-autodismiss>{{ message }}</div>
+    {% endfor %}
+  </div>
+{% endwith %}

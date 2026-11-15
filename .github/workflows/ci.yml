@@ -46,10 +46,18 @@ jobs:
       - name: Check formatting
         run: ruff format --check .
 
+      - name: Build CSS
+        run: scripts/build_css.sh
+
+      - name: Install the browser for accessibility tests
+        if: matrix.database == 'sqlite'
+        run: python -m playwright install --with-deps chromium
+
       - name: Tests
         env:
           TEST_DATABASE_URL: ${{ matrix.database == 'postgresql' && 'postgresql+pg8000://tutivo:tutivo@localhost:5432/tutivo_test' || '' }}
-        run: pytest
+        # Browser tests (accessibility in light and dark) run once, on the SQLite row.
+        run: pytest ${{ matrix.database == 'postgresql' && '--ignore=tests/browser' || '' }}
 
       - name: Check dependencies for known security issues
         run: pip-audit -r requirements.txt

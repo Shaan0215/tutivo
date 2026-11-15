@@ -97,14 +97,14 @@ The only services that touch user data are listed here and in the Privacy Policy
 | Uptime monitor | Pings `/healthz` | None |
 | Sentry (optional, only if added) | Error reports | Scrubbed error context (PII scrubbing on, no request bodies) |
 
-- [ ] No analytics scripts, ad pixels, social media embeds, chat widgets, Google Fonts, or runtime CDNs.
+- [x] No analytics scripts, ad pixels, social media embeds, chat widgets, Google Fonts, or runtime CDNs.
 - [ ] Email open tracking and click tracking are **turned off** in the email provider.
 - [ ] Every new third party requires updating this table and the Privacy Policy in the same PR.
 
 ### 3.3 Licenses for assets and code
 
-- [ ] Fonts: system fonts only, nothing bundled. SF Pro is referenced by name, never shipped (Apple's license forbids it).
-- [ ] Icons: custom SVGs, or a permissively licensed set with the license kept in `static/icons/LICENSE`. No SF Symbols.
+- [x] Fonts: system fonts only, nothing bundled. SF Pro is referenced by name, never shipped (Apple's license forbids it).
+- [x] Icons: custom SVGs, or a permissively licensed set with the license kept in `static/icons/LICENSE`. No SF Symbols.
 - [ ] Images: only screenshots of Tutivo itself. No stock or AI-generated images.
 - [ ] Python and JS dependencies: run `pip-licenses` and confirm every license is permissive (MIT, BSD, Apache 2.0, or similar). Record the result in `docs/THIRD_PARTY_LICENSES.md`.
 
@@ -239,10 +239,10 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 - [ ] Full keyboard support: logical tab order, a visible focus ring on everything, a "Skip to content" link, Escape closes dialogs, and arrow keys work in segmented controls, the calendar, and menus.
 - [ ] Semantic HTML: one `<h1>` per page, ordered headings, landmarks (`header`, `nav`, `main`, `footer`), and real `<button>` and `<a>` elements (no clickable `div`s).
 - [ ] Forms: visible labels, `autocomplete` attributes (`email`, `current-password`, `new-password`, `given-name`, `family-name`), errors announced and linked to fields, and nothing that relies on placeholder text.
-- [ ] Zoom: no `user-scalable=no`. Layout works at 200% zoom and at 320px width without horizontal scrolling.
+- [x] Zoom: no `user-scalable=no`. Layout works at 200% zoom and at 320px width without horizontal scrolling.
 - [ ] Touch targets of at least 44 × 44px.
-- [ ] `prefers-reduced-motion` and `prefers-reduced-transparency` are respected.
-- [ ] Unique, descriptive `<title>` on every page. `<html lang="en">`.
+- [x] `prefers-reduced-motion` and `prefers-reduced-transparency` are respected.
+- [x] Unique, descriptive `<title>` on every page. `<html lang="en">`.
 - [ ] No time limits on forms. Toasts don't hold essential information that disappears.
 - [ ] CI runs axe-core on every page with zero violations allowed. A manual VoiceOver and keyboard pass happens in Phase 7.
 

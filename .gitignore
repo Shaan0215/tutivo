@@ -16,3 +16,7 @@ venv/
 instance/
 .ruff_cache/
 .pytest_cache/
+
+# Built files and downloaded tools
+app/static/dist/
+bin/

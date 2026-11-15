@@ -1,0 +1,33 @@
+{#
+  Tutivo's own icon set (DESIGN.md §8): drawn for this project on a 24px grid,
+  1.5px stroke, rounded caps and joins. No icon library is used.
+
+  icon("calendar")                      decorative, next to a text label
+  icon("close", label="Close")          meaningful on its own
+#}
+{% set ICON_PATHS = {
+  "home": '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  "calendar": '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+  "people": '<circle cx="9" cy="8.5" r="3.25"/><path d="M3.5 19.5c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.6a3.25 3.25 0 0 1 0 5.8M17.5 14.9c1.6.7 2.7 2.3 3 4.6"/>',
+  "message": '<path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10l-4.5 3.5V16.5h1a2 2 0 0 1-2-2z"/>',
+  "wallet": '<rect x="3.5" y="6" width="17" height="13" rx="2.5"/><path d="M3.5 10h17M16 14.5h1.5"/>',
+  "settings": '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+  "plus": '<path d="M12 5v14M5 12h14"/>',
+  "chevron-right": '<path d="m9.5 6 6 6-6 6"/>',
+  "chevron-left": '<path d="m14.5 6-6 6 6 6"/>',
+  "check": '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  "close": '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  "clock": '<circle cx="12" cy="12" r="8.25"/><path d="M12 7.5V12l3 2"/>',
+  "search": '<circle cx="11" cy="11" r="6.25"/><path d="m15.75 15.75 4 4"/>',
+  "sign-out": '<path d="M14 4.5H7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7M10.5 12h9.5M17 8.5l3.5 3.5-3.5 3.5"/>',
+  "sun": '<circle cx="12" cy="12" r="3.75"/><path d="M12 3v1.75M12 19.25V21M3 12h1.75M19.25 12H21M5.6 5.6l1.25 1.25M17.15 17.15l1.25 1.25M18.4 5.6l-1.25 1.25M6.85 17.15 5.6 18.4"/>',
+  "alert": '<path d="M12 4.5 20.5 19h-17z"/><path d="M12 10v4M12 16.75v.25"/>',
+} %}
+
+{% macro icon(name, label=None, size=24, class="") -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 {{ class }}"
+  {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true" focusable="false"{% endif %}>
+  {{- ICON_PATHS[name] | safe -}}
+</svg>
+{%- endmacro %}

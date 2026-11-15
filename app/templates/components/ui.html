@@ -1,0 +1,136 @@
+{#
+  Tutivo components (DESIGN.md §7). Import what you need:
+    {% from "components/ui.html" import button, card, status %}
+#}
+{% from "components/icons.html" import icon %}
+
+{# kind: primary | secondary | plain | destructive #}
+{% macro button(label, kind="secondary", type="submit", icon_name=None, block=False, disabled=False, disabled_reason=None, attrs={}) -%}
+<button type="{{ type }}" class="btn btn-{{ kind }} relative{% if block %} btn-block{% endif %}"
+  {%- if disabled %} disabled{% if disabled_reason %} aria-describedby="{{ attrs.get('id', label|lower|replace(' ', '-')) }}-reason"{% endif %}{% endif %}
+  {%- for key, value in attrs.items() %} {{ key }}="{{ value }}"{% endfor %}>
+  <span class="btn-label inline-flex items-center gap-2">{% if icon_name %}{{ icon(icon_name, size=18) }}{% endif %}{{ label }}</span>
+  <span class="spinner" hidden></span>
+</button>
+{%- if disabled and disabled_reason %}<p id="{{ attrs.get('id', label|lower|replace(' ', '-')) }}-reason" class="field-help mt-2">{{ disabled_reason }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro link_button(label, href, kind="secondary", icon_name=None, block=False) -%}
+<a href="{{ href }}" class="btn btn-{{ kind }}{% if block %} btn-block{% endif %}">
+  {%- if icon_name %}{{ icon(icon_name, size=18) }}{% endif %}{{ label -}}
+</a>
+{%- endmacro %}
+
+{# A form with only a button, protected by CSRF (sign out, resend, delete). #}
+{% macro button_form(action, label, kind="secondary", block=False) -%}
+<form method="post" action="{{ action }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {{ button(label, kind=kind, block=block) }}
+</form>
+{%- endmacro %}
+
+{% macro card(title=None, title_id=None) -%}
+<section class="card"{% if title %} aria-labelledby="{{ title_id or (title|lower|replace(' ', '-')) }}-title"{% endif %}>
+  {% if title %}
+    <div class="card-header">
+      <h2 id="{{ title_id or (title|lower|replace(' ', '-')) }}-title" class="text-title-3">{{ title }}</h2>
+    </div>
+  {% endif %}
+  {{ caller() }}
+</section>
+{%- endmacro %}
+
+{# Status label: a dot plus words (DESIGN.md §2.2). dot: green | orange | red | none #}
+{% macro status(label, dot="none") -%}
+<span class="status">
+  {%- if dot != "none" %}<span class="status-dot bg-{{ dot }}" aria-hidden="true"></span>{% endif -%}
+  {{ label }}</span>
+{%- endmacro %}
+
+{# Avatar: the photo, or initials on a gray fill. Never random colors. #}
+{# size: 32 | 40 | 48 | 64 #}
+{% macro avatar(first_name, last_name="", photo_url=None, size=40) -%}
+{% if photo_url %}
+  <img src="{{ photo_url }}" alt="Photo of {{ first_name }}" width="{{ size }}" height="{{ size }}"
+    class="avatar avatar-{{ size }} object-cover">
+{% else %}
+  <span class="avatar avatar-{{ size }}" aria-hidden="true">{{ (first_name[:1] ~ last_name[:1])|upper }}</span>
+{% endif %}
+{%- endmacro %}
+
+{% macro stat(label, value, note=None) -%}
+<div class="card">
+  <p class="text-caption font-medium uppercase text-secondary">{{ label }}</p>
+  <p class="stat-value mt-2">{{ value }}</p>
+  {% if note %}<p class="mt-1 text-footnote text-secondary">{{ note }}</p>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro empty_state(text, action_label=None, action_href=None) -%}
+<div class="empty">
+  <p>{{ text }}</p>
+  {% if action_label %}{{ link_button(action_label, action_href, kind="primary") }}{% endif %}
+</div>
+{%- endmacro %}
+
+{# Grouped list. Use with {% call list_group("Caption") %} ... rows ... {% endcall %} #}
+{% macro list_group(caption=None) -%}
+<div>
+  {% if caption %}<h2 class="list-caption">{{ caption }}</h2>{% endif %}
+  <div class="list-group" role="list">{{ caller() }}</div>
+</div>
+{%- endmacro %}
+
+{% macro list_row(title, subtitle=None, meta=None, href=None, leading=None) -%}
+{% set tag = "a" if href else "div" %}
+<{{ tag }} class="list-row{% if leading %} list-row-inset{% endif %}" role="listitem"{% if href %} href="{{ href }}"{% endif %}>
+  {% if leading %}{{ leading }}{% endif %}
+  <span class="flex min-w-0 flex-col">
+    <span class="list-row-title truncate">{{ title }}</span>
+    {% if subtitle %}<span class="list-row-subtitle truncate">{{ subtitle }}</span>{% endif %}
+  </span>
+  {% if meta %}<span class="list-row-meta">{{ meta }}</span>{% endif %}
+  {% if href %}<span class="{{ 'ml-2' if meta else 'ml-auto' }} text-tertiary">{{ icon("chevron-right", size=18) }}</span>{% endif %}
+</{{ tag }}>
+{%- endmacro %}
+
+{#
+  Segmented control: radio buttons underneath, so arrow keys and forms work
+  with no JavaScript. The selection slides with CSS alone. 2 to 4 options.
+  options: list of (value, label)
+#}
+{% macro segmented(name, options, selected, legend, auto_submit=False) -%}
+<fieldset class="segmented" data-count="{{ options|length }}"
+  {%- if auto_submit %} data-auto-submit{% endif %}>
+  <legend class="sr-only">{{ legend }}</legend>
+  <span class="segmented-thumb" aria-hidden="true"></span>
+  {% for value, label in options %}
+    <input type="radio" id="{{ name }}-{{ value }}" name="{{ name }}" value="{{ value }}"{% if value == selected %} checked{% endif %}>
+    <label for="{{ name }}-{{ value }}">{{ label }}</label>
+  {% endfor %}
+</fieldset>
+{%- endmacro %}
+
+{# Toggle switch with role="switch". The hidden input carries the value in forms. #}
+{% macro toggle(name, label, checked=False, description=None) -%}
+<div class="flex items-center justify-between gap-4">
+  <span class="flex flex-col">
+    <span id="{{ name }}-label" class="text-body">{{ label }}</span>
+    {% if description %}<span id="{{ name }}-description" class="text-footnote text-secondary">{{ description }}</span>{% endif %}
+  </span>
+  <input type="hidden" name="{{ name }}" value="{{ 'on' if checked else 'off' }}">
+  <button type="button" class="toggle" role="switch" aria-checked="{{ 'true' if checked else 'false' }}"
+    aria-labelledby="{{ name }}-label"{% if description %} aria-describedby="{{ name }}-description"{% endif %}
+    data-toggle-for="{{ name }}">
+    <span class="toggle-thumb"></span>
+  </button>
+</div>
+{%- endmacro %}
+
+{# Dialog: native <dialog>. Open with a button that has data-dialog-open="<id>". #}
+{% macro dialog(id, title) -%}
+<dialog id="{{ id }}" class="dialog" aria-labelledby="{{ id }}-title">
+  <h2 id="{{ id }}-title" class="text-title-3">{{ title }}</h2>
+  <div class="mt-4">{{ caller() }}</div>
+</dialog>
+{%- endmacro %}

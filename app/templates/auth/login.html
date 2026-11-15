@@ -1,15 +1,20 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/auth.html" %}
 {% from "components/forms.html" import field %}
+{% from "components/ui.html" import button %}
 {% block title %}Sign in · {{ app_name }}{% endblock %}
+{% block heading %}Sign in{% endblock %}
 {% block content %}
-  <h1>Sign in</h1>
-  <form method="post" novalidate>
+  <form method="post" novalidate class="flex flex-col gap-6">
     {{ form.csrf_token }}
     {{ field(form.email) }}
-    {{ field(form.password) }}
+    <div class="flex flex-col gap-2">
+      {{ field(form.password) }}
+      <a href="{{ url_for('auth.forgot_password') }}" class="self-start text-footnote">Forgot your password?</a>
+    </div>
     {{ field(form.remember) }}
-    <button type="submit">Sign in</button>
+    {{ button("Sign in", kind="primary", block=True) }}
   </form>
-  <p><a href="{{ url_for('auth.forgot_password') }}">Forgot your password?</a></p>
-  <p>New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
+{% endblock %}
+{% block below_card %}
+  <p class="mt-6 text-center text-callout text-secondary">New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
 {% endblock %}

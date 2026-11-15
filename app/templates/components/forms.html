@@ -1,23 +1,32 @@
-{# A labeled field with helper text and errors linked by aria-describedby. #}
-{% macro field(f, type=None) %}
+{#
+  Form fields (DESIGN.md §7): a visible label above, helper text and errors
+  below, linked with aria-describedby. Never placeholder-only.
+#}
+{% macro field(f, hint=None) %}
   {% set describe = [] %}
-  {% if f.description %}{% set _ = describe.append(f.id ~ '-help') %}{% endif %}
+  {% if f.description or hint %}{% set _ = describe.append(f.id ~ '-help') %}{% endif %}
   {% if f.errors %}{% set _ = describe.append(f.id ~ '-error') %}{% endif %}
-  {% set attrs = {'aria-describedby': describe|join(' ')} if describe else {} %}
+  {% set attrs = {} %}
+  {% if describe %}{% set _ = attrs.update({'aria-describedby': describe|join(' ')}) %}{% endif %}
   {% if f.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif %}
+  {% if f.flags.required %}{% set _ = attrs.update({'required': True}) %}{% endif %}
   <div class="field">
     {% if f.type == 'BooleanField' %}
-      {{ f(**attrs) }} {{ f.label }}
+      <label class="flex cursor-pointer items-start gap-3 text-callout">
+        {{ f(class="check mt-0.5", **attrs) }}<span>{{ caller() if caller else f.label.text }}</span>
+      </label>
     {% elif f.type == 'RadioField' %}
-      <fieldset {% if describe %}aria-describedby="{{ describe|join(' ') }}"{% endif %}>
-        <legend>{{ f.label.text }}</legend>
-        {% for option in f %}<div>{{ option() }} {{ option.label }}</div>{% endfor %}
+      <fieldset class="flex flex-col gap-2"{% if describe %} aria-describedby="{{ describe|join(' ') }}"{% endif %}>
+        <legend class="field-label mb-2">{{ f.label.text }}</legend>
+        {% for option in f %}
+          <label class="choice text-body">{{ option(class="check") }}<span>{{ option.label.text }}</span></label>
+        {% endfor %}
       </fieldset>
     {% else %}
-      {{ f.label }}
-      {{ f(**attrs) }}
+      {{ f.label(class="field-label") }}
+      {{ f(class="input", **attrs) }}
     {% endif %}
-    {% if f.description %}<p id="{{ f.id }}-help">{{ f.description }}</p>{% endif %}
-    {% if f.errors %}<p id="{{ f.id }}-error" class="error">{{ f.errors|join(' ') }}</p>{% endif %}
+    {% if f.description or hint %}<p id="{{ f.id }}-help" class="field-help">{{ hint or f.description }}</p>{% endif %}
+    {% if f.errors %}<p id="{{ f.id }}-error" class="field-error">{{ f.errors|join(' ') }}</p>{% endif %}
   </div>
 {% endmacro %}

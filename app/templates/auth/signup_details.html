@@ -1,21 +1,22 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/auth.html" %}
 {% from "components/forms.html" import field %}
+{% from "components/ui.html" import button %}
 {% block title %}Your details · {{ app_name }}{% endblock %}
+{% block heading %}Your details{% endblock %}
 {% block content %}
-  <h1>Your details</h1>
-  <form method="post" novalidate>
+  <form method="post" novalidate class="flex flex-col gap-6">
     {{ form.csrf_token }}
     {{ form.timezone() }}
-    {{ field(form.first_name) }}
-    {{ field(form.last_name) }}
+    <div class="grid grid-cols-2 gap-3">
+      {{ field(form.first_name) }}
+      {{ field(form.last_name) }}
+    </div>
     {{ field(form.email) }}
     {{ field(form.password) }}
-    <div class="field">
-      {{ form.agree(**({'aria-describedby': 'agree-error', 'aria-invalid': 'true'} if form.agree.errors else {})) }}
-      <label for="agree">I agree to the <a href="{{ url_for('public.terms') }}">Terms of Service</a> and <a href="{{ url_for('public.privacy') }}">Privacy Policy</a></label>
-      {% if form.agree.errors %}<p id="agree-error" class="error">{{ form.agree.errors|join(' ') }}</p>{% endif %}
-    </div>
-    <button type="submit">Create account</button>
+    {% call field(form.agree) %}I agree to the <a href="{{ url_for('public.terms') }}">Terms of Service</a> and <a href="{{ url_for('public.privacy') }}">Privacy Policy</a>{% endcall %}
+    {{ button("Create account", kind="primary", block=True) }}
   </form>
-  <p><a href="{{ url_for('auth.signup') }}">Back</a></p>
+{% endblock %}
+{% block below_card %}
+  <p class="mt-6 text-center text-callout"><a href="{{ url_for('auth.signup') }}">Back</a></p>
 {% endblock %}

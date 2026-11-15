@@ -1,7 +1,11 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import link_button %}
 {% block title %}{{ app_name }}: scheduling and payments for tutors{% endblock %}
 {% block content %}
-  <h1>{{ app_name }}</h1>
-  <p>Sessions, scheduling, and payment tracking for tutors, students, and families.</p>
-  <p>This site is being built. Sign up opens soon.</p>
+  <section class="max-w-[680px] py-12">
+    <h1 class="text-display font-semibold md:text-[56px] md:leading-[60px]">{{ app_name }}</h1>
+    <p class="mt-4 text-title-3 font-normal text-secondary">Sessions, scheduling, and payment tracking for tutors, students, and families.</p>
+    <p class="mt-4 text-callout text-secondary">This site is being built. Sign up opens soon.</p>
+    <div class="mt-8">{{ link_button("Get started", url_for('auth.signup'), kind="primary") }}</div>
+  </section>
 {% endblock %}
