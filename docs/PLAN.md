@@ -1,197 +1,247 @@
-# TutorHub Rebuild Plan
+# Tutivo Build Plan
 
-This is the master plan for turning the TutorHub CS50 final project into a real product that independent tutors and their clients use every week.
+This is the master plan for turning the TutorHub CS50 final project into **Tutivo**, a real product that tutors, students, and families use every week.
 
 Companion documents:
 
-- [`DESIGN.md`](DESIGN.md): the visual design system, copy rules, and the "does this look AI-generated" checklist.
-- [`TRUST_AND_SAFETY.md`](TRUST_AND_SAFETY.md): security, privacy, legal pages, minors, and accessibility requirements.
+- [`DESIGN.md`](DESIGN.md): the visual design system, copy rules, and user experience standards. Binding for all UI.
+- [`TRUST_AND_SAFETY.md`](TRUST_AND_SAFETY.md): security, privacy, minors, legal pages, and accessibility. Binding.
 - [`../CLAUDE.md`](../CLAUDE.md): standing rules for any AI coding session in this repo.
 
 ## How to use this plan
 
-1. Work through the phases **in order**, one phase per branch and one pull request (PR) per phase.
-2. At the end of each phase, stop, summarize what changed in plain language, show screenshots where there is UI, and wait for the owner to review and merge.
+1. Work through the phases in §6 **in order**. Each phase or sub-phase (4a, 4b, and so on) is one branch and one pull request (PR), sized to finish in one or two sittings.
+2. At the end of each one, stop, summarize what changed in plain language, show screenshots where there is UI, teach the owner (see CLAUDE.md), and wait for the owner to review and merge.
 3. Tick the checkboxes in this file as tasks are completed, in the same PR.
 4. If a task turns out to be wrong or much bigger than expected, say so and propose a change to this plan instead of quietly doing something different.
 
+## Glossary (these words mean exactly this everywhere)
+
+| Term | Meaning |
+|---|---|
+| **Tutor** | An account (13 or older) that offers tutoring. |
+| **Student** | An account (13 or older) that books tutoring for themselves. |
+| **Parent** | An account (18 or older) that books tutoring for one or more learners and can pay for a student. |
+| **Learner** | A child's profile inside a parent account (first name and grade). A learner has no login. Used for children under 13, and optionally for older children. |
+| **Client** | The student or parent on the other side of a tutor. "Client" is used in the data model and in tutor-facing screens. |
+| **Sponsor** | A teacher or coordinator account that runs a program and sees its hours. |
+| **Program** | A tutoring group run by a sponsor (for example a school honor society's peer tutoring). |
+| **Admin** | The operator's account for moderation and metrics. |
+| **Launch version** | Everything in Phases 0 to 8. Also called Milestone A. |
+| **The owner** | The 15-year-old student who makes the product decisions. |
+| **The operator** | The owner's parent, who legally owns the accounts (D2). |
+
+The product name is **Tutivo** in all user-facing text, read from the `APP_NAME` setting. The repo and folder are still named `tutorhub`.
+
 ---
 
-## 0. Strategy (read this first; it overrides the phase order in §6)
+## 0. Strategy
 
-**Why this project exists.** The owner is a 15-year-old student at TJHSST who wants this to be a meaningful part of a selective college application. A five-advisor review reached one conclusion: the code and the polish count for almost nothing with admissions readers. Two things count: real people depending on the product over time, vouched for by an adult, and the owner's own understanding of how it works.
+**Why this project exists.** The owner attends TJHSST and wants this to be a meaningful part of a selective college application. An outside review reached one conclusion: the code and the polish count for almost nothing with admissions readers. Two things count: real people depending on the product over time, vouched for by an adult, and the owner's own understanding of how it works.
 
 **What that means for the build:**
 
-1. **Users before features.** Ship the smallest version that solves the top problem, put it in front of real tutors, then build what they ask for.
-2. **The problems are already known.** The owner interviewed tutors. Their top two problems:
-   - **Availability.** Clients keep asking for times the tutor isn't free, and finding a time takes too many messages.
-   - **Getting paid.** Tutors dislike asking for money. They want clients to set up automatic payment that pays out after a session is completed.
-3. **Pilot group.** Latin tutors at TJHSST, with the Latin teacher as adult sponsor. Then the owner's friends who tutor.
-4. **The owner must learn it.** Every phase ends with a short lesson and a few questions the owner answers in their own words (see CLAUDE.md). The owner is open about using AI tools and never hides it when asked.
-5. **School comes first.** The owner has a few hours a week. Phases must be small enough to finish in one or two sittings.
+1. **Real users are the goal.** Every decision favors getting tutors and students using it weekly and keeping them.
+2. **The problems are known.** The owner interviewed tutors. Their top two problems:
+   - **Availability.** Clients ask for times the tutor isn't free, and finding a time takes too many messages.
+   - **Getting paid.** Tutors dislike asking for money. They want automatic payment after a completed session.
+3. **Pilot group.** Latin peer tutors at TJHSST, with the Latin teacher as sponsor. Then the owner's friends who tutor.
+4. **User experience is the top product priority.** DESIGN.md §11 sets hard targets and requires tests with real people.
+5. **The owner must learn it.** Every phase ends with a lesson (CLAUDE.md). The owner is open about using AI tools.
+6. **School comes first.** The owner has a few hours a week.
 
-### Milestones
+**Owner's rule: nothing from the original CS50 app is removed.**
 
-**Owner's rule: nothing from the original CS50 app is removed.** Every feature below exists in the original and must exist, improved, in the launch version:
-
-| Original feature | In the rebuild |
+| Original feature | In the launch version |
 |---|---|
-| Student and tutor accounts, chosen at signup | Kept (email login replaces usernames) |
-| Find tutors by subject, city, or ZIP code | Kept. Tutors give city and ZIP (never a street address). |
-| Connection requests, accept or decline, can't accept your own | Kept, plus invite links that connect instantly |
-| My tutors / My students lists, private tutor notes | Kept |
-| Book a session with the three checks (connected, valid time, no overlap) | Kept, now booked from the tutor's open times |
-| Session page: topics to cover, topics covered, confirm, decline, cancel, complete | Kept (topics covered becomes the tutor's summary) |
-| Rate snapshot at booking | Kept |
-| Tutor dashboard: pending requests, revenue by week, month, and total | Kept |
-| Paid / unpaid tracking | Kept, plus autopay |
-| Calendar of confirmed and completed sessions | Kept, with week and month views |
-| Messaging between connected users, live updates, read tracking | Kept (id-based polling fixes the skipped-message bug) |
-| Account settings: profile, password, bio, rate, subjects | Kept |
-| Profile picture upload | Kept, with safe handling (TRUST_AND_SAFETY.md §3.1) |
+| Student and tutor accounts, chosen at signup | Kept. Email login replaces usernames. Parent and sponsor accounts are added. |
+| Find tutors by subject, city, or ZIP code | Kept (Phase 4b). Tutors give city and ZIP, never a street address. |
+| Connection requests, accept or decline, can't accept your own | Kept (4b), plus invite links that connect instantly. |
+| My tutors / My students lists, private tutor notes | Kept (4b). |
+| Book a session with the three checks (connected, valid time, no overlap) | Kept (4d), booked from the tutor's open times (4c). |
+| Session page: topics to cover, topics covered, confirm, decline, cancel, complete | Kept (4d). "Topics covered" becomes the tutor's summary. |
+| Rate snapshot at booking | Kept (4d). |
+| Tutor dashboard: pending requests, revenue by week, month, and total | Kept (4e, 4g). |
+| Paid / unpaid tracking | Kept (4g), plus autopay (4h). |
+| Calendar of confirmed and completed sessions | Kept (4e), with week and month views. |
+| Messaging between connected users, live updates, read tracking | Kept (4f). |
+| Account settings: profile, password, bio, rate, subjects | Kept (2, 4a). |
+| Profile picture upload | Kept (4a), with safe handling. |
 
-**Milestone A: launch version.** All of Phases 0 to 8 in §6, in order, with these notes:
+**Milestones**
 
-- Phase 4 includes **availability** and **autopay** (§2 Stage 2), the two problems tutors named. Autopay is built and tested in Stripe's test mode. It switches to live mode once the parent's Stripe account is set up.
-- These Phase 4 and 5 items are the only ones that may wait until after launch if time runs short, and only with the owner's agreement: recurring series, email invites to a list, QR codes, monthly statements, CSV export, the ICS calendar feed, and PWA install.
-- **Show tutors early.** From the end of Phase 4's first screens onward, the owner shows the work to two or three tutors and writes down where they hesitate (DESIGN.md §11). Their feedback changes the build before launch.
-
-**Milestone B: pilot (8 weeks of real use).** Onboard the TJ Latin tutors with the teacher sponsor, then friends who tutor. Fix what breaks. Record weekly numbers from the metrics page. Collect feedback every week.
-
-**Checkpoint (3 months after launch).** If at least 5 tutors use it in a typical week with real students, keep investing. If not, find out why before building anything new.
-
-**Backlog (build when users ask):** everything in §8.
+- **Milestone A, the launch version:** Phases 0 to 8.
+- **Milestone B, the pilot:** 8 weeks of real use (§7).
+- **Checkpoint, 3 months after launch:** if at least 5 tutors use it in a typical week with real students, keep investing. If not, find out why before building anything new.
+- **Phase 9** (portfolio) runs alongside the pilot.
 
 ---
 
-## 1. Owner decisions
+## 1. Decisions and people tasks
 
-These need the owner's input. Each has a recommended default so work can continue; the default applies until the owner says otherwise.
+### Decisions
 
-| # | Decision | Recommended default | Needed by |
-|---|----------|--------------------|-----------|
-| D1 | **Product name.** | **Decided: Tutivo.** The name lives in one config value (`APP_NAME`). The repo and folder keep the name `tutorhub` for now. `tutivo.com` is taken, so check `tutivo.app` and similar, and run a USPTO trademark search before buying. | Phase 8 |
-| D2 | **Operator of record.** Legal pages, the domain, hosting billing, and the Stripe account need a responsible adult. | **Decided: the owner is 15, so a parent or guardian is the operator** and owns the billing accounts. The owner is credited as the builder. The parent must agree before Phase 8. | Phase 8 |
-| D3 | **Who logs in.** | **Decided: anyone 13 or older can create an account and use the app on their own, as a tutor or a student.** For children under 13, a parent creates the account and adds the child as a learner. See TRUST_AND_SAFETY.md §4. | Phase 1 |
-| D4 | **Tutor search at launch.** | **Decided: kept, as in the original app** (search by subject, city, or ZIP). Adult tutors are listed by default and can turn it off. Tutors aged 13 to 17 are not listed and connect by invite link. | Phase 4 |
-| D5 | **Payments.** | **Decided: autopay through Stripe is in the launch version**, alongside manual tracking for tutors who don't want it (see §2). The owner's parents have agreed to own the accounts. | Phase 4 |
-| D6 | **Domain.** | Buy one once D1's checks pass (roughly $10 to $20 a year). | Phase 8 |
-| D7 | **Hosting budget.** | **Decided: the owner is willing to pay once it's complete.** Still present current prices and wait for approval before any sign-up. | Phase 8 |
-| D8 | **Code license.** | "All rights reserved" for now. Going open source later is easy, but it can't be undone. | Phase 9 |
-| D9 | **Repo visibility.** | Private until Phase 9, then public. | Phase 9 |
-| D10 | **Support email.** | `support@<domain>` forwarded to the owner's inbox (Cloudflare Email Routing is free). The owner's personal email never appears in the app. | Phase 8 |
+| # | Decision | Status |
+|---|----------|--------|
+| D1 | **Name: Tutivo.** `tutivo.com` is taken. Before buying a domain, check `tutivo.app` and similar and run a USPTO trademark search. | Decided. Checks due before Phase 8. |
+| D2 | **Operator: the owner's parent.** The parent owns the domain, hosting, email, storage, and Stripe accounts, is named in the legal pages, and handles the most serious reports (TRUST_AND_SAFETY.md §8). The owner is credited as the builder. | Decided. Parents have agreed. |
+| D3 | **Accounts: anyone 13 or older signs up and uses the app alone**, as a tutor or student. No parent confirmation. Children under 13 are learners inside a parent account. | Decided. |
+| D4 | **Tutor search is kept.** Adult tutors are listed by default and can turn it off. Tutors aged 13 to 17 are never in the public search. They are found through invite links and program rosters. | Decided. |
+| D5 | **Payments: autopay through Stripe ships in the launch version**, alongside manual tracking and a free (volunteer) mode. | Decided. |
+| D6 | **Domain:** buy one once D1's checks pass. | Due before Phase 8. |
+| D7 | **Budget:** the owner will pay once it's complete. Present current prices and wait for approval before any sign-up. | Decided. |
+| D8 | **Code license:** "All rights reserved" for now. | Default. |
+| D9 | **Repo visibility:** private until Phase 9. | Default. |
+| D10 | **Support email:** `support@<domain>` forwarded to the owner and the operator. | Due in Phase 8. |
+| D11 | **May students aged 13 to 17 search for and send requests to adult tutors they don't know?** Default: **yes**, because search is an original feature and D3 says teens use the app fully. The protections in TRUST_AND_SAFETY.md §4 apply. The safer alternative is invite and program roster only for under-18 students. | **Owner and operator should confirm before Phase 4b.** |
+| D12 | **Tutors under 18 and autopay.** Payment companies generally require an adult account holder. Default: a tutor under 18 can use autopay only if their own parent completes the Stripe payout setup as the account holder. Otherwise they use manual tracking or free mode. | **Verify against Stripe's current rules before Phase 4h.** |
+| D13 | **Programs and sponsor view** (Phase 4i) are new, added for the school pilot. | **Confirm the details with the teacher sponsor.** |
 
----
+### People tasks (things only humans can do)
 
-## 2. Payments strategy
-
-Tutors told the owner they dislike asking clients for money and want automatic payment after each session. Both of the following ship in the launch version. Each tutor chooses: manual tracking (Stage 1), autopay (Stage 2), or no payments at all (many school peer tutors are unpaid).
-
-### Stage 1: manual payment tracking
-
-For tutors who don't turn on autopay, money does **not** move through the app. Tutors keep getting paid the way they already are (Venmo, Zelle, PayPal, Cash App, cash, check). TutorHub makes the amount owed clear and the record keeping effortless.
-
-Why:
-
-- **No liability for money.** Moving money means refunds, chargebacks, fraud, and disputes. Holding money and paying it out yourself can count as money transmission, which is regulated.
-- **No age problem.** Payment processors require an adult account owner. The track-only model works no matter who runs the app.
-- **No fees.** "Free for tutors, no fees" is a real selling point and is honest.
-- **Faster launch.** The tutors joining first already have payment habits with their clients. Changing how they get paid would be friction on day one.
-
-v1 payment features:
-
-- [ ] Tutor sets an hourly rate (and optional fixed prices for common lengths, such as 30, 45, or 60 minutes).
-- [ ] **The full price shows before a client requests a session**, again on the confirmation, and on the session page. It's rate × duration, with no other charges.
-- [ ] The price is snapshotted onto the session when it's booked (the current app already does this; keep it).
-- [ ] The tutor lists the payment methods they accept, with handles or links. **These are visible only to connected clients**, never publicly.
-- [ ] A "Pay" button opens the tutor's payment link, with the amount prefilled where the service supports it (PayPal.me and Cash App links can include an amount).
-- [ ] Two-step payment status: the client taps "I've paid" (optional), then the tutor confirms "Received". States: `unpaid`, `client_reported`, `paid`, `waived`.
-- [ ] Balance per client: total unpaid, oldest unpaid session.
-- [ ] Monthly statement per client, printable and saveable as a PDF through the browser's print dialog using a print stylesheet.
-- [ ] Earnings dashboard: this week, this month, this year, all time, collected vs outstanding (`tabular-nums`).
-- [ ] CSV export of earnings for taxes.
-- [ ] Tutor-triggered payment reminder email (never automatic nagging).
-- [ ] Each tutor's cancellation policy (free text plus a "late cancellation window" in hours) shows on their profile and before booking. TutorHub doesn't enforce charges. It records late cancellations so the tutor can decide.
-
-Data model: keep a separate `payments` table (amount in cents, method, status, timestamps, nullable `external_id`), even though v1 only records manual payments. Phase 2 can then plug in without a migration headache.
-
-### Stage 2: autopay with Stripe Connect
-
-**Before going live:** the parent (D2) creates and owns the Stripe platform account and reads the Terms and Refund Policy. Development uses Stripe's test mode, which needs no real money. Before building, check Stripe's current age rules for connected accounts: tutors under 18 will probably need a parent to own their payout account.
-
-How it works:
-
-- [ ] Tutors turn on payouts through Stripe Connect **Express**. Stripe hosts the onboarding, verifies identity, and pays the tutor's bank account directly. Money never sits in an account the owner controls.
-- [ ] A client saves a card once on a **Stripe-hosted page**. Card numbers never touch the app's servers. The payer must be 18 or older, so students under 18 have a parent add the card.
-- [ ] Autopay is a clear opt-in per tutor: "Pay {tutor} automatically after each completed session." It can be turned off in one click at any time.
-- [ ] When the tutor marks a session completed, the client gets an email with the amount. The card is charged **24 hours later** unless the client flags a problem. Flagging pauses the charge and notifies the tutor.
-- [ ] The amount charged is always the price shown at booking. A test asserts it.
-- [ ] Stripe's processing fee (roughly 2.9% plus 30 cents per charge in the U.S.; confirm the current rate) is shown to the tutor before they turn payouts on. The platform takes 0%.
-- [ ] Failed charges: notify both sides, retry once, then fall back to manual "Payment due".
-- [ ] Refunds: the tutor can refund a charge in full or in part from the session page. The Refund Policy page is updated before launch.
-- [ ] Webhooks with signature verification and idempotency keys. Every charge and payout is recorded in the `payments` table.
-- [ ] Receipts by email for every charge.
-- [ ] A separate security review of all payment code before it goes live.
-
-**Never:** store card numbers, build a custom card form, or collect money into a personal account and pay tutors manually.
+| When | Who | Task |
+|---|---|---|
+| Now | Owner | Ask the Latin teacher to sponsor the pilot. Ask what the tutors need (service hours? a roster?), and whether the school or district must approve a student-run tool before students use it for a school program. Write the answers in `docs/PILOT.md`. |
+| Now | Owner | Line up 3 people (a tutor, a student, a parent) willing to try screens on their phone during Phase 4. |
+| Before Phase 3.5 | Operator | Create the Render account (hosting). |
+| Before Phase 4a | Operator | Create the Cloudflare account (image storage, and later the domain and email forwarding). |
+| Before Phase 4h | Operator | Create the Stripe account. Test mode is enough to build with. |
+| Before Phase 4h | Owner and operator | Settle D11 and D12. |
+| Before Phase 5 | Operator | Create the email provider account. |
+| Before Phase 8 | Operator | Read and approve the legal pages. Decide whether to pay for a short lawyer review before Stripe goes live (recommended). Buy the domain. |
+| Every phase | Owner | Do the lesson, answer the questions, do the hands-on task. |
+| Phase 4 onward | Owner | Run the hallway tests (DESIGN.md §11.2). Schedule testers a week ahead. |
 
 ---
 
-## 3. Product scope for v1
+## 2. Payments
 
-### Who it's for
+Each tutor chooses one mode. It can be changed at any time.
 
-Independent tutors (including high school and college students who tutor) and the families or adult learners they already work with. The launch strategy is **tutor-led**: the owner recruits tutors they know, and those tutors bring their existing clients. Every v1 feature should serve that path first.
+| Mode | For | What the app does |
+|---|---|---|
+| **Free** | Volunteer and peer tutors | No prices, balances, or earnings appear anywhere. The dashboard shows hours instead. This is the default for program tutors. |
+| **Manual** | Tutors paid by Venmo, Zelle, cash, and so on | Tracks what is owed and paid. Money does not move through the app. |
+| **Autopay** | Tutors who want automatic payment | The client's saved card is charged after each completed session, through Stripe. |
+
+### 2.1 Rules for all paid modes
+
+- [ ] The tutor sets an hourly rate, stored in cents. Optional fixed prices for 30, 45, and 60 minutes.
+- [ ] **The full price shows before a client requests a session**, on the confirmation, and on the session page. It is rate × duration with no other charges. A test asserts the price shown equals the price recorded and charged.
+- [ ] The price is snapshotted onto the session at booking.
+- [ ] The tutor's cancellation policy (free text plus a late-cancellation window in hours) shows on the profile and before booking.
+
+### 2.2 Manual mode
+
+- [ ] The tutor lists accepted payment methods with handles or links, **visible only to connected clients**.
+- [ ] A "Pay" button opens the tutor's payment link, with the amount prefilled where the service supports it.
+- [ ] The client taps "I've paid" (optional). The tutor confirms "Received".
+- [ ] Balance per client. Earnings: this week, this month, this year, all time, collected vs outstanding.
+- [ ] Tutor-triggered payment reminder email (never automatic).
+
+### 2.3 Autopay mode (Stripe Connect)
+
+Built in Stripe **test mode** first. Everything about Stripe's behavior and fees in this section must be checked against Stripe's current documentation at the start of Phase 4h, and the plan corrected if it differs.
+
+**Setup**
+- [ ] Tutors turn on payouts through Stripe Connect **Express**. Stripe hosts the onboarding, verifies identity, and pays the tutor's bank directly. Money never sits in an account the owner or operator controls. Under-18 tutors: see D12.
+- [ ] Before turning it on, the tutor sees Stripe's processing fee (roughly 2.9% plus 30 cents per charge in the U.S.; confirm), any payout or account fees, and that Tutivo takes 0%.
+- [ ] A payer saves a card once on a **Stripe-hosted page** (a SetupIntent with permission for later charges). Card numbers never touch Tutivo's servers.
+- [ ] **The payer must be 18 or older.** A student aged 13 to 17 taps "Ask a parent to pay", which emails a link. The parent creates a parent account (or signs in), is linked to that student as payer, and saves the card. This is a payment step chosen by the family, not an account approval.
+- [ ] Autopay is a clear opt-in per tutor: "Pay {tutor} automatically after each completed session." The consent (who, when, which tutor) is recorded. It can be turned off in one tap at any time.
+
+**Each charge**
+- [ ] When the tutor marks a session completed, the payer gets an email with the amount, and the charge is scheduled for **24 hours later** (`charge_after`).
+- [ ] The scheduled job (runs at least every 15 minutes) creates the charge. Idempotency keys make a double run harmless.
+- [ ] **Flagging:** before the charge, the payer can tap "There's a problem" with a reason. The charge pauses and the tutor is notified. The tutor can change the amount, waive it, or reply. The payer approves the result, which charges it. A flag unresolved after 7 days converts the session to manual "Payment due" and both sides are told.
+- [ ] Failed charge: notify both sides, retry once after 3 days, then convert to manual "Payment due".
+- [ ] Late cancellations and no-shows are **not charged automatically**. The tutor may tap "Charge for this session" if their posted policy allows it. It follows the same 24-hour notice and flag steps.
+- [ ] Refunds: the tutor can refund a charge in full or in part from the session page.
+- [ ] Email receipt for every charge and refund.
+- [ ] A per-charge limit (default $300) guards against mistakes.
+
+**Engineering**
+- [ ] Use destination charges, so the payment appears as going to the tutor. With this charge type the platform (the operator) is responsible for disputes. Disputed amounts are recovered from the tutor's future payouts where Stripe allows. **The operator must understand and accept this before live mode.**
+- [ ] Webhooks with signature verification and idempotent handling, covering: charge succeeded and failed, refund, dispute opened and closed, payout account updated or disabled.
+- [ ] Payment statuses: `unpaid`, `client_reported`, `scheduled`, `flagged`, `processing`, `paid`, `failed`, `refunded`, `partially_refunded`, `disputed`, `waived`.
+- [ ] Use the Stripe CLI to test webhooks locally.
+
+**Before live mode (all required)**
+- [ ] The operator has created the live Stripe account and completed its verification.
+- [ ] D12 is settled and implemented.
+- [ ] The Terms and the Refund Policy describe autopay, flags, refunds, and disputes, and the operator has approved them. A short lawyer review is strongly recommended.
+- [ ] The operator knows who is responsible for tax forms for tutors (Stripe can issue them for Express accounts; confirm the settings and any fees).
+- [ ] The `/security-review` skill has been run on all payment code and the findings are fixed.
+- [ ] A full test in live mode with a real card and a small amount, then a refund.
+
+**Never:** store card numbers, build a custom card form, or collect money into a personal account and pay tutors by hand.
+
+---
+
+## 3. Product scope (launch version)
 
 ### The core loop
 
-1. A tutor signs up and completes a short setup: profile, subjects, rate, weekly availability, cancellation policy, and payment methods.
-2. The tutor shares an invite link (or QR code, or sends email invites) with existing clients.
-3. A client signs up through the link and is **automatically connected** to that tutor (no separate request step).
-4. The client adds learner profiles if booking for a child.
-5. The client books from the tutor's open times. The tutor confirms, or turns on auto-confirm.
-6. Both sides get confirmation and reminder emails, and the session appears in their own calendar app through a calendar feed.
-7. After the session, the tutor writes a short summary (topics covered, homework). The client gets it by email.
-8. Payment is tracked (§2), and the tutor's earnings dashboard updates.
+1. A tutor signs up and completes a short setup: profile, subjects, payment mode, and weekly open times.
+2. The tutor shares an invite link, or a student finds them in search or in a program roster.
+3. The student (or parent) signs up through the link and is connected automatically. From search, they send a request and the tutor accepts.
+4. The client books from the tutor's open times. The tutor confirms, or has auto-confirm on.
+5. Both get confirmation and reminder emails.
+6. After the session, the tutor marks it completed and can write a summary, which the client can read.
+7. Payment follows the tutor's mode (§2). Free-mode sessions count toward hours.
 
 ### Features by role
 
 **Tutor**
-- [ ] Guided setup with progress, skippable steps, and the ability to come back later.
-- [ ] Public profile page at `/t/<slug>` (name, headline, bio, subjects with levels, online/in-person, general area at city level only, rate, cancellation policy). It's only reachable by link unless the tutor opts into the directory.
-- [ ] Invite link, a QR code of that link (for flyers), and email invites to a list of addresses.
-- [ ] Weekly availability (recurring hours per weekday), one-off blocked dates, a minimum notice period, and buffer time between sessions.
-- [ ] Booking requests inbox, plus an optional auto-confirm for connected clients.
-- [ ] **Recurring weekly sessions** (a "series"): most tutoring is the same slot every week. Cancelling one occurrence doesn't cancel the series.
-- [ ] Sessions: upcoming and past (segmented control), detail page, mark completed, mark no-show, write the summary.
-- [ ] Clients list: learner names, private tutor notes, balance, next session.
-- [ ] Calendar: week and month views, and a subscribable ICS feed URL (secret, revocable token).
-- [ ] Earnings dashboard and CSV export (§2).
+- [ ] Guided setup that can be skipped and resumed. The dashboard shows a short checklist until it's done.
+- [ ] Profile page at `/t/<slug>`: name, photo or initials, headline, bio, subjects with levels, online or in person, city, rate (hidden in free mode), cancellation policy.
+- [ ] Invite link.
+- [ ] Open times: weekly hours, blocked dates, minimum notice, buffer between sessions.
+- [ ] Requests inbox, optional auto-confirm.
+- [ ] Sessions: upcoming and past, detail, confirm, decline, cancel, complete, no-show, summary.
+- [ ] Clients list with private notes, balance or hours, and next session.
+- [ ] Calendar: week and month.
+- [ ] Earnings (paid modes) or hours (free mode).
 - [ ] Messages.
 
-**Client (parent/guardian or adult learner)**
-- [ ] Join through a tutor's invite link, or find a tutor in the directory (tutors who opted in).
-- [ ] Manage learners (first name, grade level, optional notes on subjects or goals). An adult learner books for "Myself".
-- [ ] Book from open times, with the price and cancellation policy shown before confirming. Request a reschedule or cancel.
-- [ ] Home: next session, recent session summaries, balance owed per tutor.
-- [ ] Session history and statements.
+**Student (13 or older)**
+- [ ] Join through an invite link, a program code, or search.
+- [ ] Book for themselves, see the price and policy first, cancel, ask to reschedule.
+- [ ] Home: next session, recent summaries, balance owed (paid modes).
+- [ ] "Ask a parent to pay" for autopay.
 - [ ] Messages.
+
+**Parent (18 or older)**
+- [ ] Everything a student can do, booking on behalf of learners.
+- [ ] Manage learners (first name, grade, optional notes).
+- [ ] Be the payer for a linked student aged 13 to 17, and see that student's sessions and charges with the tutors they pay for. A parent does not see the student's messages.
+
+**Sponsor (teacher)**
+- [ ] Create a program and share its join code.
+- [ ] Read-only program page: tutors, students, sessions completed, hours per tutor by date range. No messages, notes, or summaries.
+- [ ] Printable hours report.
 
 **Everyone**
 - [ ] In-app notifications plus email, with per-type email preferences.
-- [ ] Settings: name, email, password, time zone, appearance (System, Light, Dark).
-- [ ] Download my data (JSON). Delete my account (TRUST_AND_SAFETY.md §6).
-- [ ] Report a user or message, and block a user.
-- [ ] Installable as a home screen app (PWA manifest, icons, theme colors). No offline mode in v1.
+- [ ] Settings: name, email, password, photo, time zone, appearance (System, Light, Dark).
+- [ ] Download my data. Delete my account.
+- [ ] Report and block.
+- [ ] "Send feedback" link on every page.
 
-**Admin (the owner)**
-- [ ] Admin area behind an `admin` role: reports queue, user lookup, deactivate or reactivate an account, deletion log.
-- [ ] A metrics page computed from the app's own database (no third-party analytics): tutors, clients, active connections, sessions booked, sessions completed, weekly active users, retention by week. These numbers are the college application story.
+**Admin**
+- [ ] Reports queue, user lookup, deactivate or reactivate, deletion log.
+- [ ] Metrics page (§6 Phase 6).
 
-### Out of scope for v1 (do not build yet)
+### Session rules
 
-Processing payments, video calls (tutors paste their own Zoom or Meet link per session or as a default), group sessions, reviews and ratings, teen logins, native mobile apps, AI features, file sharing in messages, SMS.
+- A session belongs to one tutor and one client. If the client is a parent, it also names a learner.
+- **Reschedule** means: either side proposes a new time on the session page. The other side accepts (the session moves, after the same overlap checks) or declines (nothing changes). One open proposal at a time.
+- **Late cancel** means cancelled inside the tutor's late-cancellation window. It is recorded, and both sides see it.
+- The **summary** is written and edited only by the tutor and is readable by the client (and emailed to them). `topics_requested` is written by the client and readable by the tutor.
+
+### Not in the launch version
+
+Video calls (tutors paste their own meeting link), group sessions, reviews and ratings, native mobile apps, AI features, file sharing in messages, SMS. See §8.
 
 ---
 
@@ -201,23 +251,24 @@ Processing payments, video calls (tutors paste their own Zoom or Meet link per s
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Language | Python 3.12+ | Install via Homebrew. The system Python 3.9 is past end of life. |
-| Web framework | Flask 3 with an app factory and blueprints | Stays close to the original code, so the owner can follow it. |
+| Language | Python 3.12+ | Installed via Homebrew. |
+| Web framework | Flask 3, app factory, blueprints | |
 | Database access | SQLAlchemy 2 (Flask-SQLAlchemy) | Replaces `cs50.SQL`. |
-| Migrations | Flask-Migrate (Alembic) | Every schema change is a migration. `schema.sql` is retired. |
-| Database | SQLite for local development, PostgreSQL in production | CI runs the tests against PostgreSQL too. |
-| Auth | Flask-Login, werkzeug password hashing | Log in with email. Usernames go away. |
-| Forms and CSRF | Flask-WTF | CSRF protection on every POST. |
-| Rate limiting | Flask-Limiter | Login, signup, password reset, invites, messages. |
-| Styling | Tailwind CSS v4 via the **standalone CLI** (no Node.js needed) | Built to `static/dist/app.css`. No CDN in production. |
-| Interactivity | Small vanilla JS modules plus htmx (self-hosted, pinned version) | Partial page updates without a single-page-app rewrite. |
-| Email | One transactional email provider (Resend or Postmark) | Domain set up with SPF, DKIM, and DMARC. |
-| Background jobs | A scheduled job (cron on the host) for reminders and cleanup | Keep it simple. No task queue in v1. |
-| Images | None in v1 (initials avatars). Tutor photos come later through object storage (see TRUST_AND_SAFETY.md §3). | |
-| Hosting | Render (web service + managed Postgres + cron job) | Gunicorn as the server. Prices are confirmed with the owner first (D7). |
-| Tests | pytest, plus Playwright with axe-core for page and accessibility checks | |
-| CI | GitHub Actions: lint (ruff), tests, Tailwind build, accessibility checks | |
-| Dependency safety | Dependabot plus `pip-audit` in CI | |
+| Migrations | Flask-Migrate (Alembic) | Every schema change is a migration. Models are added in the phase that needs them. |
+| Database | SQLite locally, PostgreSQL on staging and production | CI runs tests on PostgreSQL too. |
+| Auth | Flask-Login, werkzeug password hashing | Server-side check of a `session_version` on the user row, so "sign out everywhere" works. |
+| Forms and CSRF | Flask-WTF | htmx requests send the CSRF token through `hx-headers`. |
+| Rate limiting | Flask-Limiter with **shared storage** on staging and production (a Redis-compatible store) | In-memory storage is per worker and doesn't limit correctly. |
+| Styling | Tailwind CSS v4, standalone CLI, pinned version | Built to `static/dist/app.css` in CI and in the deploy build script. |
+| Interactivity | Vanilla JS modules plus htmx (self-hosted, pinned) | Configure htmx with inline styles and `eval` off so it works under the Content Security Policy. No inline scripts. |
+| Email | Resend or Postmark | A console mailer for local development from Phase 2. |
+| Scheduled work | `flask run-jobs`, one idempotent command run by the host's cron every 10 to 15 minutes | Reminders, scheduled charges, deletions, cleanup. Each job is safe to run twice. |
+| Payments | Stripe Connect Express, Stripe-hosted pages | §2.3. |
+| Images | Profile photos re-encoded with Pillow and stored in Cloudflare R2 | TRUST_AND_SAFETY.md §3.1. A local folder in development. |
+| Hosting | Render: web service, PostgreSQL, key-value store, cron job | Separate **staging** and **production**, each with its own database, secrets, Stripe keys, and webhook secrets. |
+| Tests | pytest, Playwright with axe-core | |
+| CI | GitHub Actions: ruff, tests, Tailwind build, accessibility checks | |
+| Dependency safety | Dependabot, `pip-audit` | |
 
 ### Project structure (target)
 
@@ -225,249 +276,340 @@ Processing payments, video calls (tutors paste their own Zoom or Meet link per s
 tutorhub/
   app/
     __init__.py          # create_app(), extensions, security headers
-    config.py            # settings loaded from environment variables
-    models/              # SQLAlchemy models, one file per area
-    services/            # business logic: booking, availability, payments, notifications
+    config.py            # settings from environment variables
+    models/
+    services/            # booking, availability, payments, notifications, metrics
     blueprints/
-      public/            # landing, legal pages, tutor public profiles, directory
-      auth/              # signup, login, verification, password reset, age and consent
-      tutor/             # setup, dashboard, clients, availability, earnings
-      client/            # home, learners, booking
-      sessions/          # session detail and lifecycle
+      public/            # landing, legal, tutor profiles, search
+      auth/
+      tutor/
+      client/            # student and parent screens
+      sessions/
       messages/
-      account/           # settings, data export, deletion
+      payments/          # Stripe onboarding, cards, webhooks
+      programs/          # programs and sponsor view
+      account/
       admin/
     templates/
-      layouts/           # marketing.html, app.html, auth.html, email/
-      components/        # Jinja macros: button, field, card, list_row, status, avatar, dialog...
+      layouts/
+      components/
     static/
-      src/app.css        # Tailwind entry and design tokens
-      dist/              # built CSS (gitignored, built in CI and on deploy)
+      src/app.css
+      dist/              # built CSS (gitignored)
       js/
-      icons/             # inline SVG icon set (see DESIGN.md §8)
+      icons/
+  content/legal/         # versioned Markdown legal pages
   migrations/
   tests/
-  scripts/               # dev setup, tailwind build, seed demo data
+  scripts/
   docs/
   .env.example
-  requirements.txt       # pinned versions
+  requirements.txt
   README.md
 ```
 
 ### Data model (target)
 
-All timestamps are stored in **UTC**. All money is stored as **integer cents**. Every table has `created_at`, and tables users edit also have `updated_at`.
+Timestamps are UTC. Money is integer cents. Every table has `created_at`. Editable tables have `updated_at`.
 
-- **users**: id, email (unique, case-insensitive), password_hash, email_verified_at, role (`tutor` | `client` | `admin`), first_name, last_name, timezone (IANA name, detected from the browser at signup), age_bracket (`18_plus` | `13_17`), guardian_email and guardian_confirmed_at (13 to 17 only), accepted_terms_version and accepted_terms_at, theme_preference, deactivated_at, deleted_at.
-- **tutor_profiles**: user_id, slug (unique), headline, bio, rate_cents, currency, offers_online, offers_in_person, city, region, country, cancellation_policy_text, late_cancel_hours, payment_methods (structured list), default_meeting_link, listed_in_directory (default **false**), auto_confirm (default false), min_notice_hours, buffer_minutes.
-- **subjects** and **tutor_subjects**: subject name plus level (such as "Algebra II, High school").
-- **learners**: id, client_id, first_name, grade_level, notes, is_self.
-- **connections**: tutor_id, client_id, status (`pending` | `accepted` | `declined` | `ended`), requested_by, source (`invite` | `directory`), tutor_notes (private to the tutor).
-- **invites**: token (random, unguessable), tutor_id, email (nullable for link invites), expires_at, accepted_by, accepted_at.
-- **availability_rules**: tutor_id, weekday, start_minute, end_minute (in the tutor's time zone).
-- **availability_blocks**: tutor_id, starts_at, ends_at, reason (private).
-- **session_series**: tutor_id, client_id, learner_id, weekday, start time, duration, starts_on, ends_on.
-- **sessions**: tutor_id, client_id, learner_id, series_id, subject, starts_at, ends_at, status (`requested` | `confirmed` | `completed` | `declined` | `cancelled` | `no_show`), requested_by, mode (`online` | `in_person`), meeting_link, location_note (visible only to the two parties), rate_cents_snapshot, price_cents, topics_requested (client-editable), summary (**tutor-only**), cancelled_by, cancelled_at, cancel_reason, is_late_cancel.
-- **payments**: session_id (nullable), tutor_id, client_id, amount_cents, method, status, reported_at, confirmed_at, external_id (nullable, for later).
-- **conversations** and **messages**: conversation between exactly two users. Message: sender_id, body (max 4,000 characters), created_at, read_at. **Poll with message id, not timestamp** (see §5).
-- **notifications**: user_id, type, payload, read_at.
-- **email_preferences**: user_id, notification type, enabled. Plus a per-user unsubscribe token.
-- **calendar_feeds**: user_id, token (revocable).
-- **reports** and **blocks**.
-- **audit_log**: admin actions and account deletions (no message contents).
+- **users**: id, email (unique, case-insensitive), password_hash, email_verified_at, role (`tutor` | `student` | `parent` | `sponsor` | `admin`), first_name, last_name, photo_key (nullable), timezone, birth_month, birth_year (used only to compute whether the user is under 13, 13 to 17, or 18 and older; never shown), accepted_terms_version, accepted_terms_at, theme_preference, session_version, stripe_customer_id (nullable), deactivated_at, deletion_requested_at.
+- **tutor_profiles**: user_id, slug (unique), headline, bio, payment_mode (`free` | `manual` | `autopay`), rate_cents (nullable), fixed_prices (optional), currency, offers_online, offers_in_person, city, region, zip, cancellation_policy_text, late_cancel_hours, payment_methods (manual mode), default_meeting_link, listed_in_search (default **true** for 18 and older, always false under 18), auto_confirm, min_notice_hours, buffer_minutes, stripe_account_id (nullable), stripe_payouts_enabled.
+- **subjects**, **tutor_subjects**: subject name plus level.
+- **learners**: id, parent_id, first_name, grade_level, notes.
+- **payer_links**: parent_id, student_id, created_at, ended_at. Created by "Ask a parent to pay".
+- **connections**: tutor_id, client_id, status (`pending` | `accepted` | `declined` | `ended`), requested_by, source (`invite` | `search` | `program`), tutor_notes (private), autopay_enabled, autopay_consented_at, autopay_payer_id.
+- **invites**: token, tutor_id, email (nullable), expires_at, accepted_by, accepted_at. **invite_suppressions**: email hash.
+- **availability_rules**: tutor_id, weekday, start_minute, end_minute (tutor's time zone). **availability_blocks**: tutor_id, starts_at, ends_at.
+- **sessions**: tutor_id, client_id, learner_id (nullable), series_id (nullable), subject, starts_at, ends_at, status (`requested` | `confirmed` | `completed` | `declined` | `cancelled` | `no_show`), requested_by, mode (`online` | `in_person`), meeting_link, location_note, rate_cents_snapshot, price_cents (0 in free mode), topics_requested, summary, attended_confirmed_at (client's one-tap confirmation, used for program hours), cancelled_by, cancelled_at, cancel_reason, is_late_cancel.
+- **reschedule_proposals**: session_id, proposed_by, new_starts_at, new_ends_at, status (`open` | `accepted` | `declined` | `withdrawn`).
+- **session_series** (Phase 4j): tutor_id, client_id, learner_id, weekday, start time, duration, starts_on, ends_on.
+- **payments**: session_id, tutor_id, payer_id, amount_cents, method (`manual` | `stripe`), status (§2.3 list), charge_after, flag_reason, flagged_at, stripe_payment_intent_id, stripe_refund_id, refunded_cents, reported_at, confirmed_at.
+- **stripe_events**: event id (unique), type, processed_at. Makes webhook handling idempotent.
+- **conversations**, **messages**: two users per conversation. Message: sender_id, body (max 4,000 characters), read_at. Polled by message id.
+- **programs**: name, join_code, sponsor_id. **program_members**: program_id, user_id, member_role (`tutor` | `student`).
+- **notifications**, **email_preferences** (plus a per-user unsubscribe token).
+- **calendar_feeds** (Phase 4j): user_id, token.
+- **reports**, **blocks**, **feedback** (text from the "Send feedback" link).
+- **events**: user_id, name, created_at, small payload. Feeds the metrics page and the funnels in DESIGN.md §11.2. No personal content.
+- **audit_log**: admin actions and deletions.
 
-The existing `tutorhub.db` contains CS50 test accounts. **Do not migrate it.** Start a fresh database and leave the old file untouched on disk.
+The existing `tutorhub.db` holds CS50 test accounts. **Do not migrate it.** Start a fresh database and leave the file untouched.
 
 ---
 
-## 5. Issues found in the current code
+## 5. Issues found in the original code
 
-Fix all of these during the rebuild. Line numbers refer to the original `app.py` in the first commit.
+Fix all of these during the rebuild. Line numbers refer to `app.py` in the first commit.
 
 | Where | Problem | Fix |
 |---|---|---|
-| Every form | No CSRF protection, so another site could submit forms as a logged-in user. | Flask-WTF CSRF on all POST routes. |
-| `app.py:12-16` | No `SECRET_KEY`. Sessions are stored as files on disk. | Signed cookie sessions with `SECRET_KEY` from the environment, plus `Secure`, `HttpOnly`, and `SameSite=Lax` cookie flags. |
-| `app.py:32`, `app.py:792` | `SELECT *` on users loads the password hash into every page template. | Select only the needed columns. Never pass the hash to templates. |
-| `app.py:74-76` | Signup says "username already taken" or "email already registered", which lets anyone check whether an email has an account. | Generic responses. The verification email handles the "already registered" case. |
-| `/login` | No rate limit, so passwords can be guessed indefinitely. | Rate limits, and a short lockout after repeated failures. |
-| `app.py:776-777` | The password can be changed without entering the current password. | Require the current password. Sign out other sessions when it changes. Send a "your password changed" email. |
-| `app.py:787` | Uploads check only the file extension, have no size limit, keep EXIF metadata (which can include GPS location), and are served from `static/`. | Remove uploads in v1. Later: re-encode with Pillow, size limits, random filenames, and object storage. |
-| `app.py:585` | The student can edit `topics_covered`. | Split into `topics_requested` (client) and `summary` (tutor only). |
-| `app.py:604` | Either party can cancel at any time, including after the session happened, and there's no record of who cancelled. | Cancel only future sessions. Record `cancelled_by`, the reason, and the late-cancel flag. Notify the other party. |
-| `app.py:593` and all booking logic | Dates and times have no time zone and are compared against the server's local clock. | UTC storage plus per-user time zones (§4). |
-| `app.py:733`, `static/script.js:58` | Message polling compares against a second-precision timestamp. Two messages in the same second can be skipped. | Poll by the last message id. Poll only while the tab is visible, and back off when idle. |
-| `app.py:23-28` | `no-store` cache headers on every response, including CSS and JS. | Apply them only to authenticated HTML. Static files get long cache lifetimes with hashed filenames. |
-| `app.py:829` | `debug=True` in the main block. | Debug only through the local config. Never in production. |
-| `app.py:260` | Builds the SQL `WHERE` clause with an f-string. Safe today, but fragile. | SQLAlchemy queries. |
-| `templates/layout.html:5` | `maximum-scale=1, user-scalable=no` blocks pinch-zoom, which fails accessibility rules. | Remove both. |
-| `templates/layout.html:7-12, 66` | Loads Bootstrap from jsDelivr and fonts from Google Fonts. These are third-party requests that share visitors' IP addresses. | Remove them. Tailwind is built locally and system fonts are used. |
-| `helpers.py` `apology()` | CS50's meme-style error page. | Proper 400, 403, 404, 429, and 500 pages in the design system. |
-| Registration | Requires a full street address. | Removed. Tutors give city and region only. Clients give no location. |
+| Every form | No CSRF protection. | Flask-WTF CSRF on all POST routes. |
+| `app.py:12-16` | No `SECRET_KEY`. Sessions stored as files. | Signed cookie sessions, `SECRET_KEY` from the environment, `Secure`, `HttpOnly`, `SameSite=Lax`. |
+| `app.py:32`, `app.py:792` | `SELECT *` on users loads the password hash into every template. | Select only needed columns. |
+| `app.py:74-76` | Signup reveals whether an email has an account. | Generic responses. |
+| `/login` | No rate limit. | Rate limits and a short lockout. |
+| `app.py:776-777` | Password can be changed without the current one. | Require it. Sign out other sessions. Send an email. |
+| `app.py:787` | Uploads check only the extension, have no size limit, keep location metadata, and are served from `static/`. | Keep the feature with safe handling (TRUST_AND_SAFETY.md §3.1). |
+| `app.py:585` | The student can edit `topics_covered`. | `topics_requested` (client) and `summary` (tutor). |
+| `app.py:604` | Either party can cancel at any time, with no record of who. | Future sessions only. Record who, why, and late-cancel. Notify. |
+| `app.py:593` and booking logic | No time zones. | UTC storage, per-user time zones. |
+| `app.py:733`, `static/script.js:58` | Message polling by second-precision timestamp can skip messages. | Poll by message id, only while the tab is visible. |
+| `app.py:23-28` | `no-store` on every response. | Only on authenticated HTML. |
+| `app.py:829` | `debug=True`. | Debug only in local config. |
+| `app.py:260` | f-string SQL `WHERE`. | SQLAlchemy queries. |
+| `templates/layout.html:5` | Blocks pinch-zoom. | Remove. |
+| `templates/layout.html:7-12, 66` | Bootstrap and Google Fonts loaded from other companies' servers. | Remove. Tailwind built locally, system fonts. |
+| `helpers.py` `apology()` | Meme error page. | Proper error pages. |
+| Registration | Requires a street address. | Removed. Tutors give city, region, and ZIP. Students and parents give no location. |
 
-What the original code does well, which should be kept: authorization checks that the user is a party to a session or conversation, the rule that you can't accept your own request, the overlap check for double booking, the rate snapshot, and `textContent` for message bodies (no XSS).
+Keep what the original does well: party checks on sessions and conversations, the can't-accept-your-own-request rule, the overlap check, the rate snapshot, and `textContent` for message bodies.
 
 ---
 
 ## 6. Phases
 
-Each phase lists tasks and a **Done when** check. Do not start a phase until the previous PR is merged.
+Do not start a phase until the previous PR is merged. Every phase ends with the owner lesson (CLAUDE.md) and an entry in `docs/LEARNING_LOG.md`.
 
-### Phase 0: Local setup and guardrails
+### Phase 0: Setup and guardrails
 
-- [ ] Install Python 3.12+ via Homebrew (ask the owner first, and explain what it is).
-- [ ] Create a virtual environment (`.venv`), pinned `requirements.txt`, and `requirements-dev.txt`.
-- [ ] Add `.env.example` with every setting documented. Keep the real `.env` gitignored.
-- [ ] Add `scripts/dev.sh`: one command that installs dependencies, builds CSS, runs migrations, and starts the server.
-- [ ] Add ruff (linting and formatting) and pytest. Write a first smoke test.
-- [ ] GitHub Actions CI on every PR: lint and tests.
-- [ ] Enable Dependabot.
-- [ ] Turn on branch protection for `main` (PRs only) using `gh`.
+- [ ] Install Python 3.12+ via Homebrew (ask first, explain what it is).
+- [ ] Virtual environment, pinned `requirements.txt` and `requirements-dev.txt`.
+- [ ] `.env.example` listing every setting the project will need, with a comment for each. `.env` stays gitignored.
+- [ ] `scripts/dev.sh`: one command to install, migrate, build CSS, and run.
+- [ ] ruff and pytest, with a first smoke test against the current app.
+- [ ] GitHub Actions CI on every PR. Dependabot. Branch protection on `main`.
+- [ ] Create `docs/LEARNING_LOG.md`, `docs/UX_TESTS.md`, `docs/FRICTION_LOG.md`, `docs/PILOT.md`, and `CHANGELOG.md` with short headers.
+- [ ] Owner lesson: what a branch, commit, and pull request are. The owner makes one small commit and merges the PR themselves.
 
-**Done when:** the owner can run one command and see the current app working locally, and CI passes on a PR.
+**Done when:** one command runs the current app locally, CI passes, and the owner has merged their first PR.
 
-### Phase 1: Foundation and data model
+### Phase 1: Foundation
 
-- [ ] Restructure into the app factory and blueprints (§4).
-- [ ] Replace `cs50.SQL` with SQLAlchemy models for the full v1 data model (§4).
-- [ ] Generate the initial Alembic migration. Delete `schema.sql`.
-- [ ] Add a time zone utility (convert to and from UTC with `zoneinfo`) and a money utility (cents to display), both unit tested.
-- [ ] Booking service: availability calculation, overlap detection including buffers, minimum notice, series expansion. Thoroughly unit tested, including daylight saving time changes.
-- [ ] `scripts/seed_demo.py`: realistic **clearly fake** demo data for development and screenshots. Never run in production.
-- [ ] Remove the `cs50` dependency entirely.
+- [ ] App factory and blueprints (§4). `APP_NAME` setting.
+- [ ] SQLAlchemy models and first migration for: users, tutor_profiles, subjects, tutor_subjects, events, audit_log. Delete `schema.sql`.
+- [ ] Time zone and money utilities, unit tested.
+- [ ] `flask run-jobs` command with an empty job list and a test that running it twice is harmless.
+- [ ] Console mailer (prints emails locally) behind a small `send_email()` function.
+- [ ] `track(event)` helper writing to `events`.
+- [ ] `scripts/seed_demo.py`: clearly fake demo data. Refuses to run in production.
+- [ ] Remove the `cs50` dependency.
 
-**Done when:** all models and services have tests, `cs50` is gone from the code and requirements, and the test suite passes on SQLite and PostgreSQL in CI.
+**Done when:** tests pass on SQLite and PostgreSQL in CI and `cs50` is gone.
 
-### Phase 2: Accounts, authentication, and safety core
+### Phase 2: Accounts and security
 
-- [ ] Signup with email, password (minimum 10 characters, no other composition rules), first name, and last name.
-- [ ] Neutral age screen and guardian confirmation flow (TRUST_AND_SAFETY.md §4).
-- [ ] Consent checkboxes for Terms and Privacy, unchecked by default (TRUST_AND_SAFETY.md §5).
-- [ ] Email verification, and resend with a rate limit.
-- [ ] Login, logout, "remember me", session rotation on login.
-- [ ] Forgot password: single-use, expiring token, with the same response whether or not the email exists.
-- [ ] Change password (requires the current password), change email (verify the new address, notify the old one).
+- [ ] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
+- [ ] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
+- [ ] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
+- [ ] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification.
+- [ ] Login, logout, optional "remember me", session rotation.
+- [ ] Forgot password, change password, change email.
+- [ ] `session_version` check so "sign out everywhere" works.
 - [ ] Rate limits on all auth routes.
-- [ ] Security headers: Content Security Policy, HSTS (production), `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`.
-- [ ] Authorization helpers (`require_party(session)`, `require_role()`) used on every route, with tests asserting that a different user gets a 403 or 404.
+- [ ] Security headers (TRUST_AND_SAFETY.md §2).
+- [ ] Authorization helpers used on every route. Another user's record returns **404**.
+- [ ] Basic account settings: name, email, password, time zone.
 
-**Done when:** every item in TRUST_AND_SAFETY.md §2 is checked off and tested.
+**Done when:** TRUST_AND_SAFETY.md §2 (accounts, requests, headers), §4 (age screen), and §5.1 (signup consent) are checked off and tested.
 
 ### Phase 3: Design system and app shell
 
-Follow DESIGN.md exactly.
+Follow DESIGN.md.
 
-- [ ] Tailwind v4 standalone build, design tokens as CSS variables, light, dark, and system themes, and a theme toggle with no flash of the wrong theme.
-- [ ] Jinja component macros: button (primary, secondary, plain, destructive), text field, textarea, select, checkbox, toggle, segmented control, card, grouped list and list row, status label, avatar (initials), empty state, dialog (native `<dialog>`), toast, table, page header, stat, and tabs.
-- [ ] Layouts: marketing (frosted top nav), auth (centered card), app (frosted sidebar on desktop, frosted bottom tab bar on mobile), and email.
-- [ ] A `/dev/components` page (local development only) that shows every component in every state, in both themes.
-- [ ] Error pages: 400, 403, 404, 429, 500.
-- [ ] PWA manifest, icons, `theme-color` for both themes.
+- [ ] Tailwind v4 standalone build with a pinned version. Design tokens. Light, dark, and system themes with no flash, using an external script (no inline JS).
+- [ ] htmx, self-hosted and configured for the Content Security Policy.
+- [ ] Component macros (DESIGN.md §7).
+- [ ] Layouts: marketing, auth, app (sidebar on desktop, tab bar on mobile), email.
+- [ ] `/dev/components` page (local only).
+- [ ] Error pages.
+- [ ] Restyle the Phase 2 screens with the components.
+- [ ] Install Playwright and axe-core. Add an accessibility test for every existing page to CI.
 
-**Done when:** the components page has been screenshotted at 390px and 1440px wide in light and dark mode, the screenshots are shown to the owner, and the DESIGN.md checklist (§10) passes.
+**Done when:** the components page is screenshotted at 390px and 1440px in both themes and shown to the owner, and the DESIGN.md §10 audit passes.
+
+### Phase 3.5: Staging
+
+Ask before each sign-up. Present prices first (D7).
+
+- [ ] Render staging: web service (gunicorn), PostgreSQL, key-value store, cron job running `flask run-jobs`.
+- [ ] Build script: install dependencies, download the pinned Tailwind binary, build CSS, run `flask db upgrade`.
+- [ ] `/healthz` endpoint.
+- [ ] Staging secrets set in the dashboard. Staging is password-protected or unlisted, and shows a "Test site" banner.
+- [ ] Auto-deploy `main` to staging.
+
+**Done when:** the owner can open the staging site on their phone and sign up.
 
 ### Phase 4: Core product
 
-Build each screen with the new components. After each group, screenshot it and show the owner.
+Before each sub-phase, write its flow as numbered steps and count the taps against DESIGN.md §11.1. A sub-phase is done when its tasks are tested, it is on staging, and it has passed a hallway test (DESIGN.md §11.2) where one is listed.
 
-- [ ] Tutor setup flow.
-- [ ] Tutor public profile `/t/<slug>`, opt-in directory, and search by subject, level, online/in-person, and city.
-- [ ] Invites: link, QR code (generated server-side), email invites. Accepting an invite connects the client automatically.
-- [ ] Client learner management.
-- [ ] Availability editor (weekly grid, blocked dates, notice period, buffer).
-- [ ] Booking flow: pick learner, subject, length, and an open time, then review the price and policy, then request. Auto-confirm when enabled.
-- [ ] Recurring series.
-- [ ] Session detail and lifecycle: confirm, decline, cancel (with late-cancel detection), reschedule request, complete, no-show, summary.
-- [ ] Payment tracking, balances, statements, earnings dashboard, CSV export (§2).
-- [ ] Tutor dashboard ("Today"): next session, items needing action, this week's earnings, outstanding balance.
-- [ ] Client home: next session, latest summaries, balances.
-- [ ] Clients list (tutor) and tutors list (client).
+**4a: Tutor setup and profile**
+- [ ] Models: add remaining tutor_profile fields.
+- [ ] Guided setup (headline, subjects, payment mode, city and ZIP, online or in person).
+- [ ] Profile page `/t/<slug>`.
+- [ ] Profile photo upload for any account, with safe handling (TRUST_AND_SAFETY.md §3.1) and R2 storage. Avatar component shows the photo or initials.
+- [ ] Subjects management.
+
+**Done when:** a new tutor finishes setup in under 3 minutes on a phone. *Hallway test.*
+
+**4b: Finding and connecting**
+- [ ] Models: connections, invites, learners.
+- [ ] Invite link. Signing up through it connects automatically.
+- [ ] Search by subject, city, or ZIP (exact ZIP match), honoring `listed_in_search` and D11.
+- [ ] Connection requests from search: send, accept, decline. The requester can't accept their own request.
+- [ ] My tutors and My clients lists. Private tutor notes.
+- [ ] Parent: manage learners.
+- [ ] End a connection.
+
+**Done when:** a student can go from an invite link to a connected tutor in under 60 seconds. *Hallway test.*
+
+**4c: Open times**
+- [ ] Models: availability_rules, availability_blocks.
+- [ ] Weekly open-times editor, built phone first. School presets when the tutor is in a program (for example "Lunch", "After school").
+- [ ] Blocked dates, minimum notice, buffer.
+- [ ] Availability service: open slots for a tutor and date range, tested across daylight saving changes.
+
+**Done when:** a tutor sets a normal week in under 2 minutes. *Hallway test.*
+
+**4d: Booking and sessions**
+- [ ] Models: sessions, reschedule_proposals.
+- [ ] Booking flow: tutor, then an open slot, then review (subject, length, learner, price, and policy prefilled from last time and editable), then request. Four taps or fewer from home.
+- [ ] The three original checks plus buffer and notice, enforced on the server.
+- [ ] Auto-confirm when enabled.
+- [ ] Session page and lifecycle: confirm, decline, cancel (with late-cancel), complete, no-show, summary, topics requested, meeting link or location.
+- [ ] Reschedule proposals.
+- [ ] "Add to Calendar" file per session.
+- [ ] Emails: requested, confirmed, declined, cancelled, rescheduled.
+
+**Done when:** the booking flow passes a Playwright test and a *hallway test*.
+
+**4e: Dashboards and calendar**
+- [ ] Tutor dashboard: next session, items needing action (one-tap confirm), setup checklist.
+- [ ] Student and parent home.
 - [ ] Calendar week and month views.
-- [ ] Messages: conversation list with unread counts, thread view, id-based polling, max length, report message.
+- [ ] Sessions list, upcoming and past.
 
-**Done when:** the full core loop in §3 can be clicked through end to end with demo data, covered by a Playwright test.
+**Done when:** a tutor can confirm a request in one tap from the dashboard.
+
+**4f: Messages**
+- [ ] Models: conversations, messages.
+- [ ] Conversation list with unread counts. Thread view. Send.
+- [ ] Polling by message id, only while visible. Read tracking.
+- [ ] Length limit, rate limit, report a message, block.
+
+**Done when:** two browsers exchange messages without a refresh and none are skipped (test sends several in the same second).
+
+**4g: Manual payments and earnings**
+- [ ] Models: payments.
+- [ ] Everything in §2.1 and §2.2.
+- [ ] Earnings dashboard: this week, this month, this year, all time, collected vs outstanding.
+- [ ] Free mode: hide every money surface and show hours.
+
+**Done when:** the price-consistency test passes and free-mode pages show no currency symbols (tested).
+
+**4h: Autopay**
+- [ ] Re-check §2.3 against Stripe's current documentation and D12. Update this plan if anything differs.
+- [ ] Models: payer_links, stripe_events, Stripe fields.
+- [ ] Everything in §2.3 "Setup", "Each charge", and "Engineering", in test mode.
+- [ ] Emails: charge scheduled, receipt, failed, flagged, refunded, ask a parent to pay.
+- [ ] Run `/security-review` on the payment code.
+
+**Done when:** on staging in test mode, a completed session is charged 24 hours later (time is simulated in tests), a flag pauses it, a refund works, and replaying a webhook changes nothing. *Hallway test of turning on autopay.*
+
+**4i: Programs and hours**
+- [ ] Confirm the details with the sponsor first (D13, `docs/PILOT.md`).
+- [ ] Models: programs, program_members.
+- [ ] Sponsor creates a program. Tutors and students join with a code.
+- [ ] Program roster, visible only to members: tutors, subjects, and a "See open times" button.
+- [ ] Students tap once to confirm a session happened (`attended_confirmed_at`). Only confirmed sessions count toward hours.
+- [ ] Sponsor page and printable hours report.
+- [ ] Tutor's own hours page and printable report.
+
+**Done when:** the sponsor can open one page and see each tutor's confirmed hours for a date range.
+
+**4j: Extras (may wait until after launch, with the owner's agreement)**
+- [ ] Recurring weekly series.
+- [ ] Email invites to a list, with the suppression list.
+- [ ] QR code for the invite link.
+- [ ] Monthly statements and CSV export.
+- [ ] Subscribable calendar feed.
+- [ ] Installable home screen app (manifest and icons).
 
 ### Phase 5: Notifications and email
 
-- [ ] Email provider integration with a development mode that prints emails to the console instead of sending.
-- [ ] Email templates in the design system (plain, readable, no images required, with a plain-text alternative).
-- [ ] Emails: verify email, password reset, password or email changed, invite, guardian confirmation, session requested, confirmed, declined, cancelled, rescheduled, reminder 24 hours before (scheduled job), session summary, payment reminder (tutor-triggered), new message (batched, at most one email per conversation per hour).
-- [ ] Email preferences page. Every non-essential email includes a working one-click unsubscribe (`List-Unsubscribe` and `List-Unsubscribe-Post` headers) and a "manage preferences" link. Security emails can't be turned off, and they say so.
+- [ ] Real email provider on staging. Templates in the design system with plain-text versions.
+- [ ] 24-hour session reminder (scheduled job).
+- [ ] New-message email, at most one per conversation per hour.
+- [ ] Summary email to the client.
 - [ ] In-app notifications list.
-- [ ] ICS calendar feed per user with a revocable token. "Add to Calendar" `.ics` download per session.
+- [ ] Email preferences page and one-click unsubscribe (TRUST_AND_SAFETY.md §10).
 
-**Done when:** every email has been sent to a test inbox, checked on a phone in light and dark mode, and unsubscribe has been verified to work.
+**Done when:** every email has been received in a test inbox, checked on a phone in both themes, and unsubscribe works.
 
-### Phase 6: Trust, legal, and data rights
+### Phase 6: Trust, legal, and admin
 
 Follow TRUST_AND_SAFETY.md.
 
-- [ ] Pages: Privacy Policy, Terms of Service, Refund and Cancellation Policy, Cookie Policy, Community Guidelines, About and Contact (business details), Accessibility Statement.
-- [ ] Cookie notice, built accurately for the cookies actually used (TRUST_AND_SAFETY.md §5).
-- [ ] Download my data (JSON). Delete my account, with a 14-day grace period and then permanent deletion by the scheduled job.
-- [ ] Report and block, plus the admin reports queue.
-- [ ] Admin area and metrics page.
-- [ ] Data inventory table in TRUST_AND_SAFETY.md, verified against the actual models.
+- [ ] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2).
+- [ ] Download my data. Delete my account (§6).
+- [ ] Report and block flows complete. Admin reports queue with the escalation rule (§8).
+- [ ] Admin area.
+- [ ] Metrics page from the `events` and core tables: tutors, students, parents, active connections, sessions booked and completed, hours, weekly active users, 4-week retention, and funnel completion for signup, open-times setup, first booking, and autopay setup. A "Save weekly snapshot" job writes dated numbers to a table and a downloadable file.
+- [ ] "Send feedback" link on every page, stored in `feedback` and shown in admin.
+- [ ] Data inventory (§1) verified against the models.
 
-**Done when:** every checkbox in TRUST_AND_SAFETY.md is ticked, and the legal pages have been read and approved by the owner (and by the D2 operator if that's a different person).
+**Done when:** every applicable checkbox in TRUST_AND_SAFETY.md is ticked and the operator has approved the legal pages.
 
 ### Phase 7: Quality pass
 
-- [ ] Accessibility: automated axe checks on every page in CI (zero violations), a manual keyboard-only run through the core loop, a VoiceOver run through signup and booking, and the contrast table in DESIGN.md verified.
-- [ ] Performance: Lighthouse 95+ on Performance, Accessibility, Best Practices, and SEO for the landing page and dashboard on mobile.
-- [ ] Responsive check at 360, 390, 768, 1024, and 1440px widths, in both themes.
-- [ ] Run the DESIGN.md §10 "AI-generated look" audit on every page and fix every hit.
-- [ ] Copy pass: every visible string checked against the DESIGN.md §9 copy rules.
-- [ ] Code pass: no dead code, no leftover debugging, no commented-out blocks, no "TODO" without an issue, consistent naming, and comments only where the reason isn't obvious.
-- [ ] Security pass: run the `/security-review` skill and fix the findings.
+- [ ] Accessibility: axe checks on every page with zero violations, keyboard-only run of the core loop, VoiceOver run of signup and booking, contrast verified.
+- [ ] Performance: Lighthouse 95+ on mobile for the landing page and dashboard. Every interaction responds within 100 ms.
+- [ ] Responsive check at 360, 390, 768, 1024, and 1440px in both themes.
+- [ ] DESIGN.md §10 audit and §9 copy pass on every page.
+- [ ] DESIGN.md §11.1 targets re-measured and recorded in `docs/UX_TESTS.md`.
+- [ ] Code pass: no dead code, leftover debugging, or unexplained TODOs.
+- [ ] Security pass: `/security-review` on the whole app.
 
-**Done when:** all checks pass and the results are summarized in the PR.
+**Done when:** all checks pass and results are in the PR.
 
-### Phase 8: Deployment
+### Phase 8: Production launch
 
-Ask the owner before every sign-up or payment.
+- [ ] D1 checks done. The operator buys the domain.
+- [ ] Render production environment, separate from staging, with daily database backups. **Restore drill:** restore a backup into a scratch database once and write down the steps.
+- [ ] Custom domain and HTTPS.
+- [ ] Email domain (SPF, DKIM, DMARC). Support forwarding (D10).
+- [ ] Stripe "Before live mode" list in §2.3 completed. Live keys and webhook secret set.
+- [ ] Uptime check on `/healthz`.
+- [ ] Production smoke test: sign up as tutor, student, and parent; connect; set open times; book; confirm; message; complete; autopay with a real small charge and refund; delete an account.
+- [ ] `docs/OPERATIONS.md`: deploy, roll back, restore, handle a report, a deletion request, a payment dispute.
 
-- [ ] Confirm D1 (name) and D6 (domain). The owner buys the domain.
-- [ ] Render: web service (gunicorn), managed PostgreSQL with daily backups, and a cron job for reminders and cleanup. Environment variables set in the dashboard, never in the repo.
-- [ ] Custom domain plus HTTPS. Redirect `www` to the bare domain (or the reverse).
-- [ ] Email domain set up (SPF, DKIM, DMARC). Test that emails don't land in spam.
-- [ ] Support email forwarding (D10).
-- [ ] Error monitoring: start with Render logs. If Sentry is added, PII scrubbing is on and it's listed in the Privacy Policy.
-- [ ] A free uptime check pinging a `/healthz` endpoint.
-- [ ] Production smoke test: sign up as a tutor and as a client, book, confirm, message, delete account.
-- [ ] A short `docs/OPERATIONS.md`: how to deploy, roll back, restore a backup, and handle a deletion request or a report.
+**Done when:** the smoke test passes on the real domain.
 
-**Done when:** the app is live on the real domain and the smoke test passes in production.
+### Phase 9: Portfolio (alongside the pilot)
 
-### Phase 9: Launch and portfolio
-
-- [ ] README rewrite (portfolio quality): what it is and who it's for, live link, real screenshots in light and dark mode, the feature list, tech stack, an architecture overview, how to run it locally, and an "Origin" section linking the CS50 video and the original README (moved to `docs/cs50-original.md`).
-- [ ] Before making the repo public: scan the full git history for secrets, confirm no real user data is committed, and add the copyright notice (D8).
+- [ ] README: what it is, who uses it, live link, real screenshots, features, tech stack, architecture, how to run it, an honest "How this was built" section (the owner's product decisions and user research, built with AI coding tools), and an "Origin" section linking the CS50 video and the original README (moved to `docs/cs50-original.md`).
+- [ ] Before making the repo public: scan the git history for secrets and confirm no real user data is committed.
 - [ ] Make the repo public (D9).
-- [ ] Onboarding kit for the first tutors: a one-page "how to get started" guide, a flyer template with their QR code, and a message they can send their clients.
-
-**Done when:** the first real tutor has invited a real client and a real session has been booked.
+- [ ] Onboarding kit for tutors: a one-page guide and a message to send their students.
 
 ---
 
-## 7. Launch plan (non-code)
+## 7. Pilot plan (Milestone B)
 
-1. **Recruit 3 to 5 tutors first.** Sit with each one (in person or on a call) while they set up. Watch where they hesitate, and write it down.
-2. **Help each tutor invite their clients.** Tutors bringing clients is the growth engine. Make it a 2-minute task.
-3. **Weekly check-ins** for the first month. Ask: "What did you do outside TutorHub this week that you wish you could do in it?"
-4. **Keep a public changelog** (`CHANGELOG.md` or a page on the site) of improvements made from user feedback. It proves iteration.
-5. **Track these numbers from week one** (admin metrics page): active tutors, active clients, sessions booked per week, sessions completed, the percentage of invited clients who join, and 4-week retention.
-6. **Write down stories.** A tutor who stopped using a spreadsheet, a parent who liked the session summaries. Concrete stories are more convincing than numbers in essays and interviews.
+0. **Before launch:** agree the pilot with the teacher sponsor in `docs/PILOT.md`: who takes part, dates, what data is collected, and any school approval needed. If the school can't approve it, run the pilot with the owner's friends who tutor outside school.
+1. **Onboard each tutor in person.** Watch them set up. Write down every hesitation in `docs/FRICTION_LOG.md`.
+2. **Weekly:** save the metrics snapshot, read the feedback, fix the top friction, and note the change in `CHANGELOG.md`.
+3. **Every two weeks:** a five-minute check-in with the sponsor.
+4. **End of pilot:** a two-question survey for tutors and students, a few quotes used with written permission, and a one-page summary the sponsor reviews. These are the evidence an adult can vouch for.
+5. **Then:** bring in friends who tutor for pay, and test autopay with them.
 
 ---
 
-## 8. After v1 (ideas, in rough priority order)
+## 8. After launch (ideas, in rough priority order)
 
-1. Stripe Connect payments (§2), only if tutors ask.
-2. Teen learner logins with guardian oversight (the guardian can see messages and sessions).
-3. Session packages (buy 10 sessions) and sibling or multi-learner discounts set by the tutor.
-4. Reviews, only from clients with a completed session, with no incentives and no editing by the tutor.
-5. Tutor photos (TRUST_AND_SAFETY.md §3).
-6. Shared resources per learner (files or links the tutor attaches to sessions).
-7. Group sessions.
-8. Web push notifications.
+1. Session packages and sibling discounts set by the tutor.
+2. Reviews, only from clients with a completed session.
+3. Shared resources per student (links or files attached to sessions).
+4. Group sessions.
+5. Web push notifications.
+6. More programs at other schools.

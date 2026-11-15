@@ -1,6 +1,6 @@
-# TutorHub Design System
+# Tutivo Design System
 
-The goal is for opening TutorHub to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, monochrome, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
+The goal is for opening Tutivo to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, monochrome, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
 
 This document is binding for all UI work. If something here seems wrong for a specific screen, raise it rather than deviating silently.
 
@@ -164,7 +164,7 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 - **Card:** `--surface`, a 1px `--border`, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action.
 - **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
 - **Status label:** an 8px dot and a 13px label (§2.2).
-- **Avatar:** a circle with initials (the first letter of the first and last name), using `--fill` with `--text-secondary` initials. No random colors per user.
+- **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text-secondary` initials. No random colors per user.
 - **Stat:** a caption label, a large `tabular-nums` number, and an optional footnote comparison ("+2 vs last week"). Never a fake trend.
 - **Empty state:** one short sentence saying what will appear here, and one action. No illustrations, mascots, or emojis.
 - **Dialog:** native `<dialog>` with focus trapping, Escape to close, and focus returned to the trigger. Destructive confirmations name the exact thing being deleted.
@@ -186,14 +186,14 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 
 ## 9. Copy rules
 
-TutorHub sounds like a calm, competent assistant.
+Tutivo sounds like a calm, competent assistant.
 
 - **Sentence case** everywhere ("Book a session", not "Book A Session").
 - **No em dashes.** Use a period, comma, colon, or parentheses. Time ranges use "to" or an en dash: "4:00 to 5:00 PM".
 - **No emojis** in the UI, emails, headings, or README.
 - **Be concrete.** "Sessions, scheduling, and payment tracking for independent tutors" works. "Empower your learning journey" doesn't.
 - **Banned words:** seamless, seamlessly, empower, unlock, elevate, supercharge, revolutionize, game-changer, next-level, cutting-edge, effortless, magic, journey (for anything but travel), leverage, robust, delightful, world-class, all-in-one.
-- **No unsupported claims:** no "trusted by thousands", "loved by tutors", "#1", "verified tutors", or "safe and secure" unless it's true and specifically backed up. TutorHub doesn't verify tutors or run background checks, and the copy never implies it does.
+- **No unsupported claims:** no "trusted by thousands", "loved by tutors", "#1", "verified tutors", or "safe and secure" unless it's true and specifically backed up. Tutivo doesn't verify tutors or run background checks, and the copy never implies it does.
 - **No fake social proof:** no placeholder testimonials, invented ratings, made-up usage numbers, or logos of schools that don't use it.
 - **Buttons say what happens:** "Request session", "Confirm", "Send invite". Not "Submit" or "Continue" when something specific happens.
 - **Errors say what went wrong and how to fix it:** "That time was just booked. Pick another time." Not "Something went wrong."
@@ -236,7 +236,7 @@ Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the own
 1. Frosted top nav: wordmark, "For tutors", "Sign in", and the primary button "Get started".
 2. Hero, left-aligned on desktop: a plain headline (Display size), one sentence of explanation, one primary button, and a real product screenshot below or beside it.
 3. Three or four **alternating text-and-screenshot sections**, one per real workflow (invite clients, booking from your availability, session summaries, payment tracking). Each has a short title and two sentences. No icon grid.
-4. An honest pricing line: "Free for tutors and families. TutorHub doesn't process payments or take a cut."
+4. An honest pricing line: "Free for tutors, students, and families. Tutivo takes no cut. With autopay, the card processor's fee applies and is shown up front."
 5. A short "Who builds this" paragraph (business details, see TRUST_AND_SAFETY.md §5).
 6. Footer: About, Contact, Privacy, Terms, Refunds and cancellations, Cookies, Accessibility, and Community guidelines. Every link works.
 
@@ -266,7 +266,7 @@ The interface looking good is half the job. The other half is that nobody ever h
 10. **Forgiving inputs.** Accept "4pm", "4:00 PM", and "16:00". Trim spaces. Never clear a form because one field was wrong.
 11. **Plain words.** Use the words tutors and families use ("session", "open times", "payment"), not system words ("connection", "status", "record").
 12. **Consistency.** The same action looks and sits in the same place everywhere.
-13. **No instructions needed.** If a screen needs a paragraph to explain it, redesign the screen. No tutorials, tooltips tours, or onboarding carousels.
+13. **No instructions needed.** If a screen needs a paragraph to explain it, redesign the screen. No tutorials, tooltip tours, or onboarding carousels.
 
 ### 11.2 Process (how these rules are enforced)
 
