@@ -22,6 +22,7 @@ from app.models import (
     Block,
     Connection,
     Conversation,
+    Feedback,
     Invite,
     Learner,
     Message,
@@ -265,6 +266,7 @@ def erase(user: User) -> None:
         (Invite, Invite.tutor_id),
         (Block, Block.blocker_id),
         (Block, Block.blocked_id),
+        (Feedback, Feedback.user_id),
     ):
         for row in db.session.scalars(db.select(model).where(column == user_id)):
             db.session.delete(row)
@@ -275,8 +277,8 @@ def erase(user: User) -> None:
     ):
         connection.status = "ended"
         connection.ended_at = connection.ended_at or now
-        if connection.tutor_id == user_id:
-            connection.tutor_notes = None
+        # The tutor's notes go whoever is deleted: they're about the client.
+        connection.tutor_notes = None
     profile = db.session.get(TutorProfile, user_id)
     if profile is not None:
         db.session.delete(profile)

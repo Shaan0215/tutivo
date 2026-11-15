@@ -555,13 +555,13 @@ Follow TRUST_AND_SAFETY.md.
 
 > **Order change (owner decision, 2026-11-15):** 4h (autopay), 4i (programs), and Phase 5 (real email) are waiting on accounts and on the teacher sponsor, so Phase 6 is built now, split into three sub-phases: **6a** data rights (download, delete, cookie notice, feedback), **6b** admin (reports queue, admin area, metrics), and **6c** legal pages and the data-inventory check. 4h, 4i, 4j, and 5 follow once their accounts and answers exist. Phase 6's done-when still needs the operator's approval of the legal pages.
 
-- [ ] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2).
+- [x] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2). *(Drafts. The operator still has to approve them.)*
 - [x] Download my data. Delete my account (§6).
 - [x] Report and block flows complete. Admin reports queue with the escalation rule (§8).
 - [x] Admin area.
 - [x] Metrics page from the `events` and core tables: tutors, students, parents, active connections, sessions booked and completed, hours, weekly active users, 4-week retention, and funnel completion for signup, open-times setup, first booking, and autopay setup. A "Save weekly snapshot" job writes dated numbers to a table and a downloadable file.
 - [x] "Send feedback" link on every page, stored in `feedback` and shown in admin.
-- [ ] Data inventory (§1) verified against the models.
+- [x] Data inventory (§1) verified against the models.
 
 **Done when:** every applicable checkbox in TRUST_AND_SAFETY.md is ticked and the operator has approved the legal pages.
 

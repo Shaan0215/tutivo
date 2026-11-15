@@ -54,6 +54,7 @@ def create_app(overrides: dict | None = None) -> Flask:
     def inject_globals():
         return {
             "app_name": app.config["APP_NAME"],
+            "operator_name": app.config["OPERATOR_NAME"] or "its operator",
             "nav_items": nav_for_current_user,
             "is_current": is_current,
             "show_test_banner": app.config["SHOW_TEST_BANNER"],
