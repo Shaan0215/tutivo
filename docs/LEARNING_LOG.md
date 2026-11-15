@@ -11,3 +11,29 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Lint, format, test.** `ruff check .` finds likely mistakes. `ruff format .` makes the code layout consistent. `pytest` runs the tests in `tests/`, which check the app starts and its public pages load.
 - **Branch, commit, pull request.** A commit is a saved snapshot with a message. A branch is a separate line of commits, so work can happen without changing `main`. A pull request asks to merge a branch into `main` and is where the changes get reviewed.
 - **Continuous integration (CI).** GitHub Actions reruns lint, tests, and `pip-audit` (a check for packages with known security problems) on every pull request. Dependabot opens pull requests when a pinned package has an update.
+
+## Phase 1: Foundation
+
+- **App factory.** `app/__init__.py` has `create_app()`, a function that builds the app with its settings. Tests call it with test settings; the real server calls it with real ones. Settings come from `app/config.py`, which refuses unsafe combinations (debug on in production, no secret key on a real server).
+- **Blueprints.** Each area of the app (auth, tutor, sessions, messages, payments, and so on) is a folder in `app/blueprints/`, so related pages stay together. Most are empty until their phase.
+- **Models and SQLAlchemy.** Each table is a Python class in `app/models/` (`User`, `TutorProfile`, `Subject`, `TutorSubject`, `Event`, `AuditLog`). SQLAlchemy turns Python into safe SQL, so there is no hand-built SQL to get wrong. This replaces the CS50 `SQL` helper.
+- **Migrations.** A migration (in `migrations/versions/`) is a saved, numbered step that changes the database's shape. `flask db upgrade` applies any new ones. A test checks that running every migration produces exactly what the models describe.
+- **UTC everywhere.** Every moment is stored in UTC (world time) and converted to the viewer's time zone only for display. `app/utils/timeutil.py` handles daylight saving: on the night clocks spring forward, 2:30 AM doesn't exist, and the code says so instead of guessing.
+- **Money in cents.** `4500` means $45.00. Whole numbers avoid floating-point errors (in Python, `0.1 + 0.2` is `0.30000000000000004`). `price_for_minutes()` is the one place a session price is calculated.
+- **Age from month and year.** Only birth month and year are stored. During the birth month we assume the birthday hasn't happened yet, so protections for teens lift a little late rather than early.
+- **Console mailer and track().** `send_email()` prints emails in the terminal for now. `track()` records events like "signup.completed" for the metrics page, with no personal content.
+- **`flask run-jobs`.** One command the server will run every 10 to 15 minutes for scheduled work. Every job must be safe to run twice.
+- **PostgreSQL in CI.** Tests run twice in CI: once on SQLite (what your laptop uses) and once on PostgreSQL (what the real server will use).
+- **The original is saved.** The CS50 version is tagged `cs50-original` in Git, so it can always be viewed with `git checkout cs50-original`.
+
+## Phase 2: Accounts and security
+
+- **Two-step signup.** Step 1 asks the account type and birth month and year (the neutral age screen: blank dropdowns, no hints). Under 13 sees a plain message, nothing is saved, and that browser can't retry. Step 2 asks name, email, password, and the unchecked consent box. Parent accounts need 18 or older.
+- **Not revealing who has an account.** Signup always ends on "Check your email", whether or not the email was already used. If it was, the owner of that email gets a notice instead. "Forgot password" works the same way. Wrong email and wrong password give the same message, and both take the same time to check.
+- **Hashing.** Passwords are never stored. A hash is a one-way scramble: the app can check a password against it but can't turn it back into the password.
+- **Signed tokens.** Links in emails (confirm email, reset password, change email) carry a token signed with `SECRET_KEY`, so they can't be forged or edited. A reset token includes a fingerprint of the current password, so it stops working the moment the password changes. That makes it single-use without storing anything.
+- **Session version.** The sign-in cookie stores the user id plus a version number. "Sign out everywhere", a password change, and an email change raise the number, so every older cookie stops working.
+- **CSRF.** Every form includes a hidden random token. Another website can't make your browser submit a form to Tutivo, because it can't know the token. Sign out is a form (POST) for the same reason.
+- **Rate limits.** Five wrong passwords for one account in 15 minutes locks that account's sign-in for a while (successful sign-ins don't count). There are also limits per device on signup, reset, and email changes.
+- **Security headers.** Instructions sent with every page. The Content Security Policy tells the browser to load only Tutivo's own files and never to run inline scripts. Others block framing and turn off the camera, microphone, and location.
+- **404, not 403.** Asking for someone else's record gives "not found", the same as a record that doesn't exist, so nobody can learn which ids exist.

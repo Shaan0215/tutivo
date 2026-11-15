@@ -30,40 +30,40 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 
 **Explicitly not collected:** street address, phone number, day of birth, gender, card or bank numbers (Stripe holds those), precise location, contacts or address book, any learner's last name or photo, and any data from analytics or advertising tools. Students and parents give no location at all.
 
-- [ ] Registration and settings forms only contain fields listed above.
-- [ ] Removed from the original app: `street_address`, `username`, and all location fields for students and parents.
+- [x] Registration and settings forms only contain fields listed above.
+- [x] Removed from the original app: `street_address`, `username`, and all location fields for students and parents.
 
 ---
 
 ## 2. Security checklist
 
 **Accounts and sessions**
-- [ ] Passwords are hashed with werkzeug's default (scrypt) or argon2. They're never logged and never emailed.
-- [ ] Minimum password length is 10, with no forced complexity rules. Passwords up to 128 characters are allowed, and pasting is allowed.
+- [x] Passwords are hashed with werkzeug's default (scrypt) or argon2. They're never logged and never emailed.
+- [x] Minimum password length is 10, with no forced complexity rules. Passwords up to 128 characters are allowed, and pasting is allowed.
 - [ ] Email verification is required before booking, messaging, or sending invites.
-- [ ] Login rate limit (per IP and per account), with a short lockout after repeated failures and a generic "Email or password is incorrect" message.
-- [ ] Password reset tokens are single-use, expire after 30 minutes, and are invalidated by a password change. The response is the same whether or not the email exists.
-- [ ] Changing the password or email requires the current password, notifies the old email, and signs out other sessions.
-- [ ] The session ID rotates on login. Cookies are `Secure` (in production), `HttpOnly`, and `SameSite=Lax`.
-- [ ] "Remember me" is optional and unchecked by default.
-- [ ] Admin accounts can only be created from the command line, never through the web.
+- [x] Login rate limit (per IP and per account), with a short lockout after repeated failures and a generic "Email or password is incorrect" message.
+- [x] Password reset tokens are single-use, expire after 30 minutes, and are invalidated by a password change. The response is the same whether or not the email exists.
+- [x] Changing the password or email requires the current password, notifies the old email, and signs out other sessions.
+- [x] The session ID rotates on login. Cookies are `Secure` (in production), `HttpOnly`, and `SameSite=Lax`.
+- [x] "Remember me" is optional and unchecked by default.
+- [x] Admin accounts can only be created from the command line, never through the web.
 
 **Requests and data**
-- [ ] CSRF protection on every state-changing request (Flask-WTF).
-- [ ] Every route that loads a record checks ownership or party membership, with tests showing that another user gets a 404 (prefer 404 over 403 so record IDs don't leak).
-- [ ] All database access goes through SQLAlchemy. There is no string-built SQL.
-- [ ] Jinja autoescaping stays on. `|safe` is never used on user content. JS inserts user text with `textContent` only.
-- [ ] Server-side length limits on every text field (for example bio 1,000, message 4,000, summary 4,000).
-- [ ] `MAX_CONTENT_LENGTH` is set on the app.
+- [x] CSRF protection on every state-changing request (Flask-WTF).
+- [x] Every route that loads a record checks ownership or party membership, with tests showing that another user gets a 404 (prefer 404 over 403 so record IDs don't leak).
+- [x] All database access goes through SQLAlchemy. There is no string-built SQL.
+- [x] Jinja autoescaping stays on. `|safe` is never used on user content. JS inserts user text with `textContent` only.
+- [x] Server-side length limits on every text field (for example bio 1,000, message 4,000, summary 4,000).
+- [x] `MAX_CONTENT_LENGTH` is set on the app.
 - [ ] Rate limits on signup, password reset, invites (for example 50 a day per tutor), messages (for example 30 a minute), and reports.
 - [ ] Invite, calendar feed, and unsubscribe tokens are random (`secrets.token_urlsafe(32)`), stored hashed where possible, and revocable.
 
 **Headers and configuration**
-- [ ] Content Security Policy: `default-src 'self'`, no inline scripts (use nonces if unavoidable), `img-src 'self'` plus the image storage host, `frame-ancestors 'none'`, `form-action 'self'`, and `base-uri 'self'`. Send users to Stripe's hosted pages with a normal link or redirect, and add only the Stripe hosts that this needs.
-- [ ] HSTS in production. Also `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` that disables the camera, microphone, and geolocation.
-- [ ] `SECRET_KEY` and all credentials come from environment variables. `.env` is gitignored, and `.env.example` has placeholders only.
-- [ ] Debug mode is impossible in production (config refuses to start with `DEBUG` on when `ENV=production`).
-- [ ] Error pages never show stack traces. Logs never contain passwords, tokens, or message bodies.
+- [x] Content Security Policy: `default-src 'self'`, no inline scripts (use nonces if unavoidable), `img-src 'self'` plus the image storage host, `frame-ancestors 'none'`, `form-action 'self'`, and `base-uri 'self'`. Send users to Stripe's hosted pages with a normal link or redirect, and add only the Stripe hosts that this needs.
+- [x] HSTS in production. Also `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` that disables the camera, microphone, and geolocation.
+- [x] `SECRET_KEY` and all credentials come from environment variables. `.env` is gitignored, and `.env.example` has placeholders only.
+- [x] Debug mode is impossible in production (config refuses to start with `DEBUG` on when `ENV=production`).
+- [x] Error pages never show stack traces. Logs never contain passwords, tokens, or message bodies.
 
 **Supply chain**
 - [x] Every dependency is pinned. Dependabot is on. `pip-audit` runs in CI.
@@ -131,9 +131,9 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 - [ ] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
 
 **Neutral age screen**
-- [ ] Signup asks for birth **month and year** in neutral dropdowns, with no default and no hint about what answer is "allowed". (This follows FTC guidance on age screens.)
-- [ ] Only the birth month and year are stored, never the day. The age group is computed from them each time, so protections lift automatically at 18.
-- [ ] Under 13: a plain message ("Tutivo accounts are for people 13 and older. A parent or guardian can create an account and add you as a learner."). Nothing entered is stored. Retrying immediately with a different age is blocked for that browser session.
+- [x] Signup asks for birth **month and year** in neutral dropdowns, with no default and no hint about what answer is "allowed". (This follows FTC guidance on age screens.)
+- [x] Only the birth month and year are stored, never the day. The age group is computed from them each time, so protections lift automatically at 18.
+- [x] Under 13: a plain message ("Tutivo accounts are for people 13 and older. A parent or guardian can create an account and add you as a learner."). Nothing entered is stored. Retrying immediately with a different age is blocked for that browser session.
 **Learner profiles**
 - [ ] First name and grade level only. Notes are optional, with helper text: "Don't include medical details or last names."
 - [ ] Learners don't have logins, emails, photos, or messaging.
@@ -144,7 +144,7 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 
 ### 5.1 Form consents
 
-- [ ] Signup: "I agree to the [Terms of Service] and [Privacy Policy]". The checkbox is **unchecked by default** and required. The version accepted and the timestamp are stored.
+- [x] Signup: "I agree to the [Terms of Service] and [Privacy Policy]". The checkbox is **unchecked by default** and required. The version accepted and the timestamp are stored.
 - [ ] No marketing emails exist, so there is no marketing opt-in. If marketing emails are ever added, they need a separate, unchecked, optional checkbox.
 - [ ] Tutor email invites: a required checkbox, "These people are my clients and expect to hear from me." Each address gets one invite email, with no automatic follow-ups. Every invite email includes "Don't email me again", which adds the address to a permanent suppression list.
 - [ ] When the Terms or Privacy Policy change materially, existing users are emailed and shown a re-accept screen with a short summary of what changed.

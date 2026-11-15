@@ -1,0 +1,23 @@
+{# A labeled field with helper text and errors linked by aria-describedby. #}
+{% macro field(f, type=None) %}
+  {% set describe = [] %}
+  {% if f.description %}{% set _ = describe.append(f.id ~ '-help') %}{% endif %}
+  {% if f.errors %}{% set _ = describe.append(f.id ~ '-error') %}{% endif %}
+  {% set attrs = {'aria-describedby': describe|join(' ')} if describe else {} %}
+  {% if f.errors %}{% set _ = attrs.update({'aria-invalid': 'true'}) %}{% endif %}
+  <div class="field">
+    {% if f.type == 'BooleanField' %}
+      {{ f(**attrs) }} {{ f.label }}
+    {% elif f.type == 'RadioField' %}
+      <fieldset {% if describe %}aria-describedby="{{ describe|join(' ') }}"{% endif %}>
+        <legend>{{ f.label.text }}</legend>
+        {% for option in f %}<div>{{ option() }} {{ option.label }}</div>{% endfor %}
+      </fieldset>
+    {% else %}
+      {{ f.label }}
+      {{ f(**attrs) }}
+    {% endif %}
+    {% if f.description %}<p id="{{ f.id }}-help">{{ f.description }}</p>{% endif %}
+    {% if f.errors %}<p id="{{ f.id }}-error" class="error">{{ f.errors|join(' ') }}</p>{% endif %}
+  </div>
+{% endmacro %}

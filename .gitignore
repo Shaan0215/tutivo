@@ -2,12 +2,6 @@
 *.db
 *.sqlite3
 
-# Flask session files
-flask_session/
-
-# User-uploaded profile pictures
-static/uploads/
-
 # Python
 __pycache__/
 *.pyc

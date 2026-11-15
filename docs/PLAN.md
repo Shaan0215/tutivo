@@ -385,30 +385,30 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 
 ### Phase 1: Foundation
 
-- [ ] App factory and blueprints (§4). `APP_NAME` setting.
-- [ ] SQLAlchemy models and first migration for: users, tutor_profiles, subjects, tutor_subjects, events, audit_log. Delete `schema.sql`.
-- [ ] Time zone and money utilities, unit tested.
-- [ ] `flask run-jobs` command with an empty job list and a test that running it twice is harmless.
-- [ ] Console mailer (prints emails locally) behind a small `send_email()` function.
-- [ ] `track(event)` helper writing to `events`.
-- [ ] `scripts/seed_demo.py`: clearly fake demo data. Refuses to run in production.
-- [ ] Remove the `cs50` dependency.
+- [x] App factory and blueprints (§4). `APP_NAME` setting.
+- [x] SQLAlchemy models and first migration for: users, tutor_profiles, subjects, tutor_subjects, events, audit_log. Delete `schema.sql`.
+- [x] Time zone and money utilities, unit tested.
+- [x] `flask run-jobs` command with an empty job list and a test that running it twice is harmless.
+- [x] Console mailer (prints emails locally) behind a small `send_email()` function.
+- [x] `track(event)` helper writing to `events`.
+- [x] `scripts/seed_demo.py`: clearly fake demo data. Refuses to run in production.
+- [x] Remove the `cs50` dependency.
 
 **Done when:** tests pass on SQLite and PostgreSQL in CI and `cs50` is gone.
 
 ### Phase 2: Accounts and security
 
-- [ ] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
-- [ ] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
-- [ ] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
-- [ ] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification.
-- [ ] Login, logout, optional "remember me", session rotation.
-- [ ] Forgot password, change password, change email.
-- [ ] `session_version` check so "sign out everywhere" works.
-- [ ] Rate limits on all auth routes.
-- [ ] Security headers (TRUST_AND_SAFETY.md §2).
-- [ ] Authorization helpers used on every route. Another user's record returns **404**.
-- [ ] Basic account settings: name, email, password, time zone.
+- [x] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
+- [x] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
+- [x] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
+- [x] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification. *(Phase 2 built verification and the `verified_required` helper. The invite shortcut is built with invites in 4b, and the held booking request with booking in 4d.)*
+- [x] Login, logout, optional "remember me", session rotation.
+- [x] Forgot password, change password, change email.
+- [x] `session_version` check so "sign out everywhere" works.
+- [x] Rate limits on all auth routes.
+- [x] Security headers (TRUST_AND_SAFETY.md §2).
+- [x] Authorization helpers used on every route. Another user's record returns **404**.
+- [x] Basic account settings: name, email, password, time zone.
 
 **Done when:** TRUST_AND_SAFETY.md §2 (accounts, requests, headers), §4 (age screen), and §5.1 (signup consent) are checked off and tested.
 

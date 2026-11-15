@@ -54,6 +54,9 @@ The owner is open about using AI tools. Never write anything (README, commit his
 ## Commands (fill in during Phase 0)
 
 - Set up and run locally: `scripts/dev.sh`
-- Tests: `pytest`
+- Tests: `pytest` (set `TEST_DATABASE_URL` to a PostgreSQL URL to test against PostgreSQL)
+- Demo data: `.venv/bin/python scripts/seed_demo.py`
+- Scheduled jobs: `flask --app app run-jobs`
+- New migration after changing models: `flask --app app db migrate -m "..."`, then review the file
 - Lint and format: `ruff check . && ruff format .`
 - Build CSS: (Phase 3)
