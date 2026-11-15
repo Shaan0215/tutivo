@@ -118,3 +118,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Why a placeholder row stays.** The other person still needs their record of past sessions and payments. So your row stays, but empty: no email, name, birth date, photo, or working password. It reads as "Former client" or "Former tutor". An audit-log entry records only the internal id.
 - **Jobs must be safe to run twice.** The deletion job skips accounts already erased, and a test runs it twice to prove it.
 - **Feedback and cookies.** Every page has a "Send feedback" link, which records the page path but not the query string. The cookie notice is just a notice, not a consent banner, because Tutivo stores nothing optional. The browser tests now start as visitors who already dismissed it, so it never covers a button mid-test.
+
+## Phase 6b: Admin
+
+- **Admins are made only from the command line** (`flask create-admin`), never through the website, so nobody can sign themselves up as an admin.
+- **The reports queue.** Each report shows just enough to decide: the reported message with a few around it, the session, or the account. There are four actions: dismiss, warn by email, deactivate the account, or remove the message. Opening reported messages, and every action, writes a row to the audit log, so there's a record of who looked at what.
+- **Urgent reports are the operator's job.** Reports about sexual content, threats, self-harm, minor safety, or between an adult and a teen can only be opened by the admin account whose email is `OPERATOR_EMAIL` (your parent). Any other admin sees "Sent to the operator". The code enforces the rule that the owner never reviews that content alone.
+- **Metrics without trackers.** The numbers come from Tutivo's own tables and the `events` it already records: counts, sessions, hours, weekly active people, 4-week retention, and where people stop in each flow. No analytics company is involved. A scheduled job saves one snapshot row per week, and the admin page downloads them all as a CSV file.
+- **A Jinja name clash.** The reports page used `status` both as a variable and as the name of a component, and Jinja quietly used the wrong one. Renaming the variable fixed it.
