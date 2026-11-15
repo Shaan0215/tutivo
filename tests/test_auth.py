@@ -287,6 +287,19 @@ def test_tricky_next_urls_go_home(client, db, target):
     assert response.status_code == 302 and response.location.endswith("/home")
 
 
+def test_sign_out_also_forgets_keep_me_signed_in(client, db):
+    """Signing out must delete the 30-day cookie too. Otherwise the next visit
+    signs the same person straight back in (on a shared family computer, the
+    next person would land in their account)."""
+    make_user(db)
+    sign_in(client, remember="y")
+    assert client.get_cookie("remember_token") is not None
+    client.post("/auth/logout")
+    assert client.get_cookie("remember_token") is None
+    response = client.get("/home")
+    assert response.status_code == 302 and "/auth/login" in response.location
+
+
 def test_logout_needs_post(client, db):
     make_user(db)
     sign_in(client)

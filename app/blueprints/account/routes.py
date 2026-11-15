@@ -295,10 +295,12 @@ def delete_account():
             user = current_user._get_current_object()
             data_rights.request_deletion(user)
             when = data_rights.deletion_date(user)
-            logout_user()
             from flask import session
 
+            # Clear first, so logout_user() can still delete the
+            # "Keep me signed in" cookie (see auth.logout).
             session.clear()
+            logout_user()
             return render_template("account/deletion_scheduled.html", when=when)
     return render_template(
         "account/delete.html",
