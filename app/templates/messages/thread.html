@@ -18,7 +18,7 @@
       {% for m in history %}
         {% set mine = m.sender_id == current_user.id %}
         <li id="m{{ m.id }}" data-id="{{ m.id }}" class="message {{ 'message-mine' if mine else 'message-theirs' }}">
-          <p class="message-body">{{ m.body }}</p>
+          {% if m.body %}<p class="message-body">{{ m.body }}</p>{% else %}<p class="message-body italic text-secondary">Message deleted</p>{% endif %}
           <p class="message-meta">{{ label(m.created_at) }}{% if not mine %} · <a href="{{ url_for('account.report', target_type='message', target_id=m.id) }}">Report</a>{% endif %}</p>
         </li>
       {% else %}

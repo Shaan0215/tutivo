@@ -93,6 +93,14 @@
       {% endcall %}
     {% endif %}
 
+    {% call card("Your data", title_id="data") %}
+      <p class="mb-4 text-callout text-secondary">Download everything {{ app_name }} has about you, or delete your account.</p>
+      <div class="flex flex-wrap gap-3">
+        <a href="{{ url_for('account.download_data') }}" class="btn btn-secondary">Download my data</a>
+        <a href="{{ url_for('account.delete_account') }}" class="btn btn-destructive">Delete account</a>
+      </div>
+    {% endcall %}
+
     <div class="md:hidden">{{ button_form(url_for('auth.logout'), "Sign out", block=True) }}</div>
   </div>
 {% endblock %}

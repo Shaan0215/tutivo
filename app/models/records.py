@@ -32,3 +32,15 @@ class AuditLog(CreatedAtMixin, db.Model):
     # Not a foreign key: the target may be deleted, and the entry must stay.
     target_id: Mapped[int | None] = mapped_column(Integer)
     details: Mapped[dict | None] = mapped_column(JSON)
+
+
+class Feedback(CreatedAtMixin, db.Model):
+    """Text from the "Send feedback" link (PLAN.md §3). Shown in admin (Phase 6b)."""
+
+    __tablename__ = "feedback"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    body: Mapped[str] = mapped_column(String(2000), nullable=False)
+    # The page they were on, so the problem can be found. Path only, no query string.
+    page: Mapped[str | None] = mapped_column(String(200))

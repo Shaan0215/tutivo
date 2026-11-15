@@ -193,27 +193,27 @@ Built in Stripe **test mode** first. Everything about Stripe's behavior and fees
 ### Features by role
 
 **Tutor**
-- [ ] Guided setup that can be skipped and resumed. The dashboard shows a short checklist until it's done.
-- [ ] Profile page at `/t/<slug>`: name, photo or initials, headline, bio, subjects with levels, online or in person, city, rate (hidden in free mode), cancellation policy.
-- [ ] Invite link.
-- [ ] Open times: weekly hours, blocked dates, minimum notice, buffer between sessions.
-- [ ] Requests inbox, optional auto-confirm.
-- [ ] Sessions: upcoming and past, detail, confirm, decline, cancel, complete, no-show, summary.
-- [ ] Clients list with private notes, balance or hours, and next session.
-- [ ] Calendar: week and month.
-- [ ] Earnings (paid modes) or hours (free mode).
-- [ ] Messages.
+- [x] Guided setup that can be skipped and resumed. The dashboard shows a short checklist until it's done.
+- [x] Profile page at `/t/<slug>`: name, photo or initials, headline, bio, subjects with levels, online or in person, city, rate (hidden in free mode), cancellation policy.
+- [x] Invite link.
+- [x] Open times: weekly hours, blocked dates, minimum notice, buffer between sessions.
+- [x] Requests inbox, optional auto-confirm.
+- [x] Sessions: upcoming and past, detail, confirm, decline, cancel, complete, no-show, summary.
+- [x] Clients list with private notes, balance or hours, and next session.
+- [x] Calendar: week and month.
+- [x] Earnings (paid modes) or hours (free mode).
+- [x] Messages.
 
 **Student (13 or older)**
 - [ ] Join through an invite link, a program code, or search.
-- [ ] Book for themselves, see the price and policy first, cancel, ask to reschedule.
-- [ ] Home: next session, recent summaries, balance owed (paid modes).
+- [x] Book for themselves, see the price and policy first, cancel, ask to reschedule.
+- [x] Home: next session, recent summaries, balance owed (paid modes).
 - [ ] "Ask a parent to pay" for autopay.
-- [ ] Messages.
+- [x] Messages.
 
 **Parent (18 or older)**
-- [ ] Everything a student can do, booking on behalf of learners.
-- [ ] Manage learners (first name, grade, optional notes).
+- [x] Everything a student can do, booking on behalf of learners.
+- [x] Manage learners (first name, grade, optional notes).
 - [ ] Be the payer for a linked student aged 13 to 17, and see that student's sessions and charges with the tutors they pay for. A parent does not see the student's messages.
 
 **Sponsor (teacher)**
@@ -223,10 +223,10 @@ Built in Stripe **test mode** first. Everything about Stripe's behavior and fees
 
 **Everyone**
 - [ ] In-app notifications plus email, with per-type email preferences.
-- [ ] Settings: name, email, password, photo, time zone, appearance (System, Light, Dark).
-- [ ] Download my data. Delete my account.
-- [ ] Report and block.
-- [ ] "Send feedback" link on every page.
+- [x] Settings: name, email, password, photo, time zone, appearance (System, Light, Dark).
+- [x] Download my data. Delete my account.
+- [x] Report and block.
+- [x] "Send feedback" link on every page.
 
 **Admin**
 - [ ] Reports queue, user lookup, deactivate or reactivate, deletion log.
@@ -553,8 +553,10 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 
 Follow TRUST_AND_SAFETY.md.
 
+> **Order change (owner decision, 2026-11-15):** 4h (autopay), 4i (programs), and Phase 5 (real email) are waiting on accounts and on the teacher sponsor, so Phase 6 is built now, split into three sub-phases: **6a** data rights (download, delete, cookie notice, feedback), **6b** admin (reports queue, admin area, metrics), and **6c** legal pages and the data-inventory check. 4h, 4i, 4j, and 5 follow once their accounts and answers exist. Phase 6's done-when still needs the operator's approval of the legal pages.
+
 - [ ] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2).
-- [ ] Download my data. Delete my account (§6).
+- [x] Download my data. Delete my account (§6).
 - [ ] Report and block flows complete. Admin reports queue with the escalation rule (§8).
 - [ ] Admin area.
 - [ ] Metrics page from the `events` and core tables: tutors, students, parents, active connections, sessions booked and completed, hours, weekly active users, 4-week retention, and funnel completion for signup, open-times setup, first booking, and autopay setup. A "Save weekly snapshot" job writes dated numbers to a table and a downloadable file.

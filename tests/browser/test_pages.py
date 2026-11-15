@@ -384,3 +384,27 @@ def test_paid_session_flow_in_browser(browser, live_server, live_app):
     tutor.wait_for_load_state("networkidle")
     tutor.goto(f"{live_server}/sessions/{session_id}")
     assert ">Paid<" in tutor.content().replace("\n", "").replace("  ", "")
+
+
+@pytest.mark.parametrize("path", ["/cookies", "/feedback"])
+def test_cookie_and_feedback_pages(page, live_server, path):
+    page.goto(live_server + path)
+    check(page)
+
+
+def test_delete_account_page(page, live_server):
+    sign_in(page, live_server, email="pat@example.com")
+    page.goto(f"{live_server}/account/delete")
+    check(page)
+
+
+def test_cookie_notice_shows_once(browser, live_server):
+    page = browser.new_context(show_cookie_notice=True).new_page()
+    page.goto(live_server + "/")
+    notice = page.locator("#cookie-notice")
+    assert notice.is_visible()
+    assert run_axe(page) == []
+    page.click("[data-dismiss-cookie-notice]")
+    assert not notice.is_visible()
+    page.reload()
+    assert not page.locator("#cookie-notice").is_visible()

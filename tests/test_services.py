@@ -59,7 +59,7 @@ def test_run_jobs_twice_is_harmless(app):
     first = runner.invoke(args=["run-jobs"])
     second = runner.invoke(args=["run-jobs"])
     assert first.exit_code == second.exit_code == 0
-    assert "No jobs to run." in first.output
+    assert "delete_accounts: ok" in first.output and "delete_accounts: ok" in second.output
 
 
 def test_one_failing_job_does_not_stop_the_others(app, monkeypatch):

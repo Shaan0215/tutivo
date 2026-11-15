@@ -1,11 +1,12 @@
-from flask import abort, flash, redirect, render_template, send_file, session, url_for
+from flask import abort, flash, redirect, render_template, request, send_file, session, url_for
 from flask_login import current_user
 
 from app.blueprints.public import bp
-from app.extensions import db
+from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models import TutorProfile, User
 from app.services import connections, photos
+from app.services.events import track
 
 INVITE_SESSION_KEY = "invite_token"
 
@@ -28,7 +29,7 @@ def privacy():
 @bp.get("/t/<slug>")
 def tutor_profile(slug):
     profile = db.session.scalar(db.select(TutorProfile).filter_by(slug=slug.lower()))
-    if profile is None or profile.user.deactivated_at is not None:
+    if profile is None or not profile.user.is_available:
         abort(404)
     tutor = profile.user
     connection = None
@@ -107,3 +108,47 @@ def media(key):
     response = send_file(path, mimetype="image/webp", max_age=86400)
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
+
+
+@bp.get("/cookies")
+def cookies():
+    return render_template("public/cookies.html")
+
+
+@bp.route("/feedback", methods=["GET", "POST"])
+@limiter.limit("10 per hour", methods=["POST"])
+def feedback():
+    from app.models import Feedback
+
+    sent = False
+    error = None
+    page = (request.args.get("from") or request.form.get("from") or "")[:200]
+    if not page.startswith("/"):
+        page = ""
+    if request.method == "POST" and ButtonForm().validate_on_submit():
+        body = (request.form.get("body") or "").strip()
+        if not body:
+            error = "Write something first."
+        elif len(body) > 2000:
+            error = "Keep feedback under 2,000 characters."
+        else:
+            db.session.add(
+                Feedback(
+                    user_id=current_user.id if current_user.is_authenticated else None,
+                    body=body,
+                    page=page.split("?", 1)[0] or None,
+                )
+            )
+            db.session.commit()
+            track(
+                "feedback.sent", user_id=current_user.id if current_user.is_authenticated else None
+            )
+            db.session.commit()
+            sent = True
+    return render_template(
+        "public/feedback.html",
+        sent=sent,
+        error=error,
+        page=page,
+        button_form=ButtonForm(formdata=None),
+    ), (400 if error else 200)

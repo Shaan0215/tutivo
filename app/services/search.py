@@ -21,6 +21,7 @@ def search_tutors(subject: str = "", city: str = "", zip_code: str = "") -> list
         .where(
             TutorProfile.listed_in_search.is_(True),
             User.deactivated_at.is_(None),
+            User.deletion_requested_at.is_(None),
             User.role == "tutor",
         )
     )
