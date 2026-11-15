@@ -5,6 +5,12 @@
 {% block page_title %}Settings{% endblock %}
 {% block content %}
   <div class="flex max-w-[680px] flex-col gap-6">
+    {% if current_user.role in ('tutor', 'parent') %}
+      <nav aria-label="More" class="list-group md:hidden" role="list">
+        {% if current_user.role == 'tutor' %}<a href="{{ url_for('tutor.profile') }}" class="list-row" role="listitem"><span class="list-row-title">Your profile</span></a>{% endif %}
+        {% if current_user.role == 'parent' %}<a href="{{ url_for('client.learners') }}" class="list-row" role="listitem"><span class="list-row-title">Learners</span></a>{% endif %}
+      </nav>
+    {% endif %}
     {% if not current_user.is_verified %}
       {% call card("Confirm your email", title_id="verify") %}
         <p class="mb-4 text-callout text-secondary">We sent a link to {{ current_user.email }}. Confirm it before messaging or turning on autopay.</p>

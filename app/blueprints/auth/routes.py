@@ -30,14 +30,9 @@ _DUMMY_HASH = generate_password_hash("not a real password")
 
 
 def home_url() -> str:
-    """Where people land after signing in. Becomes the dashboard in Phase 4e."""
-    if current_user.is_authenticated and current_user.role in connections.CLIENT_ROLES:
-        return url_for("client.tutors")
-    if current_user.is_authenticated and current_user.role == "tutor":
-        profile = current_user.tutor_profile
-        if profile is None or profile.setup_completed_at is None:
-            return url_for("tutor.setup")
-        return url_for("tutor.profile")
+    """Where people land after signing in: their home screen (Phase 4e)."""
+    if current_user.is_authenticated and current_user.role in ("tutor", "student", "parent"):
+        return url_for("home.index")
     return url_for("account.settings")
 
 
