@@ -1,14 +1,27 @@
 """Form pieces shared by several blueprints."""
 
+import re
+
 from flask_wtf import FlaskForm
 from wtforms import EmailField, PasswordField
 from wtforms.validators import InputRequired, Length, Regexp
 
 from app.services.accounts import PASSWORD_MAX, PASSWORD_MIN
 
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
 
 def strip(value):
-    return value.strip() if isinstance(value, str) else value
+    """For text boxes with several lines: trim, and drop invisible control
+    characters (line breaks and tabs stay)."""
+    return _CONTROL.sub("", value).strip() if isinstance(value, str) else value
+
+
+def one_line(value):
+    """For single-line fields such as names: line breaks, tabs, and runs of
+    spaces become one space, so a name can't spill into an email subject line
+    or a calendar file."""
+    return " ".join(_CONTROL.sub(" ", value).split()) if isinstance(value, str) else value
 
 
 def password_field(label: str, autocomplete: str) -> PasswordField:
@@ -30,7 +43,7 @@ def password_field(label: str, autocomplete: str) -> PasswordField:
 def email_field(label: str = "Email") -> EmailField:
     return EmailField(
         label,
-        filters=[strip],
+        filters=[one_line],
         validators=[
             InputRequired(message="Enter your email address."),
             # A light shape check. The emailed link is the real test of an address.

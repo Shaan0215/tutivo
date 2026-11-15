@@ -11,7 +11,7 @@ from wtforms import (
 )
 from wtforms.validators import InputRequired, Length, ValidationError
 
-from app.forms import email_field, password_field, strip
+from app.forms import email_field, one_line, password_field
 from app.services.accounts import PASSWORD_MAX
 
 SIGNUP_ROLES = [
@@ -65,13 +65,13 @@ class SignupDetailsForm(FlaskForm):
 
     first_name = StringField(
         "First name",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter your first name."), Length(max=50)],
         render_kw={"autocomplete": "given-name"},
     )
     last_name = StringField(
         "Last name",
-        filters=[strip],
+        filters=[one_line],
         validators=[InputRequired(message="Enter your last name."), Length(max=50)],
         render_kw={"autocomplete": "family-name"},
     )

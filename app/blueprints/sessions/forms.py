@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import HiddenField, IntegerField, RadioField, SelectField, StringField, TextAreaField
 from wtforms.validators import InputRequired, Length, Optional, Regexp
 
-from app.forms import strip
+from app.forms import one_line, strip
 
 
 class ReviewForm(FlaskForm):
@@ -17,7 +17,7 @@ class ReviewForm(FlaskForm):
     mode = RadioField("Where", validators=[InputRequired(message="Choose online or in person.")])
     location_note = StringField(
         "Where to meet (optional)",
-        filters=[strip],
+        filters=[one_line],
         validators=[Length(max=200)],
         description="For example a library. Only you and the tutor see this.",
     )
@@ -32,7 +32,7 @@ class ReviewForm(FlaskForm):
 class CancelForm(FlaskForm):
     reason = StringField(
         "Reason (optional)",
-        filters=[strip],
+        filters=[one_line],
         validators=[Length(max=500)],
         description="Shared with the other person.",
     )
@@ -60,7 +60,7 @@ class TopicsForm(FlaskForm):
 class PlaceForm(FlaskForm):
     meeting_link = StringField(
         "Meeting link",
-        filters=[strip],
+        filters=[one_line],
         validators=[
             Optional(),
             Length(max=500),
@@ -71,7 +71,7 @@ class PlaceForm(FlaskForm):
             ),
         ],
     )
-    location_note = StringField("Where to meet", filters=[strip], validators=[Length(max=200)])
+    location_note = StringField("Where to meet", filters=[one_line], validators=[Length(max=200)])
 
 
 class ProposeForm(FlaskForm):

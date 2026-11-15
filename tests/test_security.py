@@ -103,3 +103,22 @@ def test_secure_cookies_on_real_servers(monkeypatch):
     assert config["SESSION_COOKIE_SECURE"] and config["REMEMBER_COOKIE_SECURE"]
     assert config["SESSION_COOKIE_HTTPONLY"] and config["SESSION_COOKIE_SAMESITE"] == "Lax"
     assert not load_config({})["SESSION_COOKIE_SECURE"]
+
+
+def test_single_line_fields_cant_hold_line_breaks():
+    """Phase 7 security pass: names end up in email subjects and calendar files."""
+    from app.forms import one_line, strip
+
+    assert one_line("Ann\r\nBcc: x@example.com\t\x00 ") == "Ann Bcc: x@example.com"
+    assert strip(" Line one\nLine two\x07 ") == "Line one\nLine two"
+
+
+def test_signup_collapses_line_breaks_in_names(client, db):
+    from app.blueprints.auth.forms import SignupDetailsForm
+
+    with client.application.test_request_context(
+        method="POST", data={"first_name": "Ann\nLee", "last_name": " Ng "}
+    ):
+        form = SignupDetailsForm(meta={"csrf": False})
+        form.validate()
+        assert (form.first_name.data, form.last_name.data) == ("Ann Lee", "Ng")
