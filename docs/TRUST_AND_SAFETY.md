@@ -180,7 +180,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 - [x] **Cookie Policy** (§5.2).
 - [x] **Community Guidelines:** respectful conduct, no harassment or discrimination, no sharing other people's personal information, no soliciting for anything other than tutoring, **academic integrity** (tutors help students learn; they don't complete graded work for them), special care with anyone under 18 (keep conversations about tutoring and on Tutivo, and never ask for personal social media or phone numbers), and how to report.
 - [x] **Accessibility Statement:** the target (WCAG 2.2 AA), known issues if any, and how to report a barrier.
-- [x] **About and Contact** (§5.4). *(Phase 6c: all drafts, marked "draft" on the page until the operator approves them. Names, state, and support address come from `OPERATOR_NAME`, `OPERATOR_STATE`, and `SUPPORT_EMAIL`, which production requires.)*
+- [x] **About and Contact** (§5.4). *(Phase 6c. Approved by the operator on 2026-11-15, as relayed by the owner, including the $100 liability cap, the 5 business day accessibility reply, keeping anonymized reports after deletion, and "a high school student developer" on the About page. A lawyer review is still recommended before Stripe goes live. Names, state, and support address come from `OPERATOR_NAME`, `OPERATOR_STATE`, and `SUPPORT_EMAIL`, which production requires.)*
 
 ### 5.4 Business details
 

@@ -2,7 +2,7 @@
 title: Terms of Service
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 These terms are the agreement between you and {operator_name}, who runs {app_name}. By making an account, you agree to them. They're written in plain English, but they're still a real agreement, so please read them.

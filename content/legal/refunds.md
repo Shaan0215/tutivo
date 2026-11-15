@@ -2,7 +2,7 @@
 title: Refund and Cancellation Policy
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 {app_name} is free and takes no cut of what you pay a tutor. Money goes between you and the tutor, so most of this page is about how each tutor's own policy works.

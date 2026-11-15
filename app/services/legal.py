@@ -42,6 +42,13 @@ _markdown = MarkdownIt("commonmark", {"html": False}).enable("table")
 _TOKEN = re.compile(r"(?:\{|%7B)([a-z_]+)(?:\}|%7D)")
 
 
+def _status(slug: str, status: str) -> str:
+    """ "draft" shows a note on the page. Only the operator moves a page to "approved"."""
+    if status not in ("draft", "approved"):
+        raise ValueError(f"{slug}: status must be draft or approved, not {status!r}.")
+    return status
+
+
 @dataclass(frozen=True)
 class LegalPage:
     slug: str
@@ -66,7 +73,7 @@ def _parse(slug: str, text: str) -> LegalPage:
         title=header["title"],
         version=header["version"],
         effective=header["effective"],
-        is_draft=header.get("status", "draft") == "draft",
+        is_draft=_status(slug, header.get("status", "draft")) == "draft",
         body=match.group(2),
     )
 

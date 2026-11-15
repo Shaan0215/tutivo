@@ -2,7 +2,7 @@
 title: About
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 {app_name} is a free tool for independent tutors and the students and families they work with. It handles booking sessions, messages, and keeping track of payments, so tutors can spend their time teaching.
