@@ -26,7 +26,7 @@ class MessageError(ValueError):
 
 def can_message(sender: User, recipient: User) -> str | None:
     """None if allowed, otherwise the reason. Blocks read as "unavailable"."""
-    if recipient.deactivated_at is not None or safety.is_blocked(sender.id, recipient.id):
+    if not recipient.is_available or safety.is_blocked(sender.id, recipient.id):
         return "This conversation is unavailable."
     if not connections.are_connected(sender.id, recipient.id):
         return "This conversation is unavailable."

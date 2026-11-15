@@ -139,7 +139,7 @@ def can_request(client: User, tutor: User) -> str | None:
 
     if (
         tutor.role != "tutor"
-        or tutor.deactivated_at is not None
+        or not tutor.is_available
         or tutor.tutor_profile is None
         or is_blocked(client.id, tutor.id)
     ):

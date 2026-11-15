@@ -139,7 +139,7 @@ def request_session(
     expected_price_cents: int | None = None,
 ) -> TutoringSession:
     connection = connections.get_connection(tutor.id, client.id)
-    if connection is None or connection.status != "accepted":
+    if connection is None or connection.status != "accepted" or not tutor.is_available:
         raise BookingError(f"You need to be connected with {tutor.first_name} to book.")
     if minutes not in DURATIONS:
         raise BookingError("Choose a session length.")

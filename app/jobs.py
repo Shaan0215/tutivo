@@ -13,8 +13,17 @@ from flask.cli import with_appcontext
 
 from app.extensions import db
 
+
+def _delete_accounts() -> None:
+    from app.services.data_rights import process_deletions
+
+    process_deletions()
+
+
 # (name, function) pairs, run in order.
-JOBS: list[tuple[str, Callable[[], None]]] = []
+JOBS: list[tuple[str, Callable[[], None]]] = [
+    ("delete_accounts", _delete_accounts),
+]
 
 
 def run_all() -> dict[str, str]:
