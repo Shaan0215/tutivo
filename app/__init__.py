@@ -2,12 +2,12 @@
 
 import os
 
-from flask import Flask
+from flask import Flask, render_template
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 from app.config import ConfigError, load_config
-from app.extensions import db, migrate
+from app.extensions import csrf, db, limiter, login_manager, migrate
 
 
 def create_app(overrides: dict | None = None) -> Flask:
@@ -21,8 +21,23 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     os.makedirs(app.instance_path, exist_ok=True)
 
+    if app.config["ENV"] in ("staging", "production"):
+        # Render's proxy sits in front of the app. Trust its one hop for the
+        # visitor's real IP address (rate limits) and for https links.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     db.init_app(app)
     migrate.init_app(app, db)
+    login_manager.init_app(app)
+    csrf.init_app(app)
+    limiter.init_app(app)
+
+    from app.security import init_security
+
+    init_security(app)
+    _register_error_pages(app)
 
     from app import models  # noqa: F401  (registers the tables with SQLAlchemy)
 
@@ -44,9 +59,27 @@ def _register_blueprints(app: Flask) -> None:
 
 
 def _register_commands(app: Flask) -> None:
+    from app.cli import create_admin_command
     from app.jobs import run_jobs_command
 
     app.cli.add_command(run_jobs_command)
+    app.cli.add_command(create_admin_command)
+
+
+def _register_error_pages(app: Flask) -> None:
+    """Plain error pages with a way back. Designed versions arrive in Phase 3."""
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return render_template("errors/404.html"), 404
+
+    @app.errorhandler(429)
+    def too_many_requests(error):
+        return render_template("errors/429.html"), 429
+
+    @app.errorhandler(500)
+    def server_error(error):
+        return render_template("errors/500.html"), 500
 
 
 @event.listens_for(Engine, "connect")
