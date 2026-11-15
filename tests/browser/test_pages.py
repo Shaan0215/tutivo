@@ -155,3 +155,30 @@ def test_invite_pages(page, live_server, live_app):
     check(page)
     page.goto(f"{live_server}/i/not-a-real-token")
     check(page)
+
+
+def test_open_times_page(page, live_server):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/open-times")
+    check(page)
+
+
+def test_custom_week_is_quick(browser, live_server):
+    """Target: a normal week in under 2 minutes. Scripted: 4 day taps, 2 times, 1 tap."""
+    import time
+
+    page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(page, live_server)
+    start = time.monotonic()
+    page.goto(f"{live_server}/tutor/open-times")
+    for day in ("Mon", "Tue", "Wed", "Thu"):
+        page.click(f".day-toggle:has-text('{day}')")
+    page.fill("#start", "4pm")
+    page.fill("#end", "7pm")
+    page.click("button:has-text('Add hours')")
+    page.wait_for_load_state("networkidle")
+    assert time.monotonic() - start < 10
+    assert page.locator("text=4:00 PM to 7:00 PM").count() == 4
+    check_page = page  # the page with hours listed also passes the checks
+    check_page.problems = []
+    assert run_axe(check_page) == []
