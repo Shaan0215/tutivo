@@ -127,9 +127,9 @@ Each tutor chooses one mode. It can be changed at any time.
 ### 2.1 Rules for all paid modes
 
 - [ ] The tutor sets an hourly rate, stored in cents. Optional fixed prices for 30, 45, and 60 minutes.
-- [ ] **The full price shows before a client requests a session**, on the confirmation, and on the session page. It is rate × duration with no other charges. A test asserts the price shown equals the price recorded and charged.
-- [ ] The price is snapshotted onto the session at booking.
-- [ ] The tutor's cancellation policy (free text plus a late-cancellation window in hours) shows on the profile and before booking.
+- [x] **The full price shows before a client requests a session**, on the confirmation, and on the session page. It is rate × duration with no other charges. A test asserts the price shown equals the price recorded and charged.
+- [x] The price is snapshotted onto the session at booking.
+- [x] The tutor's cancellation policy (free text plus a late-cancellation window in hours) shows on the profile and before booking.
 
 ### 2.2 Manual mode
 
@@ -474,14 +474,14 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** a tutor sets a normal week in under 2 minutes. *Hallway test.*
 
 **4d: Booking and sessions**
-- [ ] Models: sessions, reschedule_proposals.
-- [ ] Booking flow: tutor, then an open slot, then review (subject, length, learner, price, and policy prefilled from last time and editable), then request. Four taps or fewer from home.
-- [ ] The three original checks plus buffer and notice, enforced on the server.
-- [ ] Auto-confirm when enabled.
-- [ ] Session page and lifecycle: confirm, decline, cancel (with late-cancel), complete, no-show, summary, topics requested, meeting link or location.
-- [ ] Reschedule proposals.
-- [ ] "Add to Calendar" file per session.
-- [ ] Emails: requested, confirmed, declined, cancelled, rescheduled.
+- [x] Models: sessions, reschedule_proposals.
+- [x] Booking flow: tutor, then an open slot, then review (subject, length, learner, price, and policy prefilled from last time and editable), then request. Four taps or fewer from home.
+- [x] The three original checks plus buffer and notice, enforced on the server.
+- [x] Auto-confirm when enabled.
+- [x] Session page and lifecycle: confirm, decline, cancel (with late-cancel), complete, no-show, summary, topics requested, meeting link or location.
+- [x] Reschedule proposals.
+- [x] "Add to Calendar" file per session.
+- [x] Emails: requested, confirmed, declined, cancelled, rescheduled.
 
 **Done when:** the booking flow passes a Playwright test and a *hallway test*.
 

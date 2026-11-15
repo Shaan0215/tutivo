@@ -207,7 +207,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 
 ## 7. Fair practices (no dark patterns)
 
-- [ ] **No hidden fees.** The price shown before booking equals the amount recorded, every time. A test asserts it.
+- [x] **No hidden fees.** The price shown before booking equals the amount recorded, every time. A test asserts it.
 - [ ] No pre-checked boxes anywhere. *(Owner decision, 2026-11-14: consent, payment, and marketing choices are never pre-selected. A harmless setting can start with a sensible default, such as "Online" in tutor setup, per DESIGN.md §11.1 rule 3.)*
 - [ ] Cancelling a session, ending a connection, unsubscribing, and deleting an account are each one clear path, with no trick wording.
 - [ ] No fake urgency or scarcity ("Only 2 spots left!", countdown timers). Showing real open times is fine. Turning them into pressure isn't.
@@ -226,7 +226,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 - [ ] Admin reports queue: shows the reported item and enough context to decide. Admin access to message contents is limited to reported conversations and is logged in `audit_log`.
 - [ ] Admin actions: dismiss, warn (by email), deactivate the account, or delete the content.
 - [ ] **Escalation:** the owner is a minor. Any report involving an adult and a user under 18, anything sexual, threats, or self-harm goes straight to the operator (the owner's parent), who handles it. The report form sends these categories to the operator's email, and the owner doesn't review that content alone. `docs/OPERATIONS.md` says when to contact the police or the NCMEC CyberTipline, and the report confirmation tells users to call 911 in an emergency.
-- [ ] Location safety: tutors share city and region only. In-person session locations are entered per session and are visible only to the two parties.
+- [x] Location safety: tutors share city and region only. In-person session locations are entered per session and are visible only to the two parties.
 - [ ] A "Safety tips" section in the Community Guidelines covers meeting in public places for in-person sessions with new clients, keeping communication on Tutivo, and a parent knowing about in-person sessions with anyone under 18.
 
 ---

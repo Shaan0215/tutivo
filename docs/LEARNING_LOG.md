@@ -73,3 +73,14 @@ The key ideas from each phase, written so the owner can explain the project with
 - **One function decides what's bookable.** `open_slots()` checks weekly hours, minimum notice, days off, and busy times plus the tutor's break. Booking (4d) will call it again on the server before saving, so the screen and the server can never disagree.
 - **Overlapping hours merge.** Adding 4 to 5 PM and then 4:30 to 6 PM on the same day leaves one 4 to 6 PM block.
 - **A bug the browser test caught.** WTForms draws a multi-choice field as a dropdown list by default, so the day buttons didn't work in a real browser, even though the unit test (which sends form data directly) passed. A custom checkbox field fixed it. That's why both kinds of tests matter.
+
+## Phase 4d: Booking and sessions
+
+- **Three taps to book.** Your tutors, then **Book**, then a time, then **Request session**. The review screen is prefilled from last time (subject, length, learner, online or in person), and the full price and cancellation policy are shown before anything is requested.
+- **The server re-checks everything.** The screen only offers open times, but the server checks again when you press the button: connected, in the future, inside open times with enough notice, no overlap including the tutor's break. Someone who edits the page or books a time that was just taken gets "That time was just booked. Pick another time."
+- **The price you see is the price saved.** The review page carries the price it showed. If the tutor changed their rate in between, the request stops and shows the new price. A test checks that the price shown equals the price recorded. The rate is also copied onto the session, so a later change never affects it (this was in the original CS50 app too).
+- **A status machine.** A session moves through fixed statuses: requested, then confirmed or declined, then completed, no-show, or cancelled. Each move is one function in `app/services/booking.py` that checks who is allowed (only the tutor confirms, completes, and writes the summary; only the client writes topics; either can cancel before the start).
+- **Late cancels and reschedules.** Cancelling inside the tutor's window is recorded as a late cancellation, and both sides see it. Moving a session is a proposal the other person accepts or declines, and accepting runs the overlap check again.
+- **Held requests.** Someone who hasn't confirmed their email can still request a session, but the tutor doesn't see it until the email is confirmed. Then it's sent automatically.
+- **Links that can't run code.** Meeting links must start with `https://`. A link like `javascript:...` could run code when clicked, so it's refused.
+- **Emails from scheduled jobs.** `external_url()` builds full links even outside a web request, which the Phase 5 reminders will need.
