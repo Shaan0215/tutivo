@@ -239,3 +239,40 @@ Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the own
 4. An honest pricing line: "Free for tutors and families. TutorHub doesn't process payments or take a cut."
 5. A short "Who builds this" paragraph (business details, see TRUST_AND_SAFETY.md §5).
 6. Footer: About, Contact, Privacy, Terms, Refunds and cancellations, Cookies, Accessibility, and Community guidelines. Every link works.
+
+---
+
+## 11. User experience standards
+
+The interface looking good is half the job. The other half is that nobody ever has to stop and think. This section is binding, and it is checked with real people, not opinions.
+
+### 11.1 Rules
+
+1. **One obvious next step.** Every screen has a single primary action, and it is clear what it does before it is pressed.
+2. **Fewest steps wins.** Count the taps for every core task and remove any that can go. Targets:
+   - Sign up through a tutor's invite link and reach the booking screen: under 60 seconds.
+   - Book a session with a connected tutor: 4 taps or fewer from the home screen.
+   - Tutor sets weekly availability for the first time: under 2 minutes.
+   - Tutor confirms a request: 1 tap from the dashboard.
+   - Tutor marks a session completed: 1 tap.
+   - Client turns on autopay: one screen plus Stripe's card page.
+3. **Good defaults, few questions.** Never ask for something the app can work out or that can wait. Detect the time zone. Prefill the last-used subject, length, and learner. Ask for profile details when they are first needed, not at signup.
+4. **Show, don't make people guess.** Open times are shown as tappable slots, never typed. Prices appear before commitment. Statuses use words.
+5. **Prevent mistakes instead of reporting them.** Times that are taken or too soon can't be selected. Buttons are disabled with a visible reason, never silently.
+6. **Undo beats "Are you sure?"** Reversible actions happen instantly with an Undo toast. Confirmation dialogs are only for things that can't be undone (delete account, refund, cancel a confirmed session).
+7. **Instant response.** Every tap shows a visible reaction within 100 milliseconds. Pages feel loaded within 1 second on a phone connection. Use htmx partial updates so the page doesn't reload for small actions.
+8. **No dead ends.** Empty states say what belongs there and offer the action that fills them. Error pages offer a way back. A new tutor's dashboard is a short checklist that disappears when done.
+9. **Phone first.** Design each screen at 390px wide first, then widen. Most clients will open links on a phone.
+10. **Forgiving inputs.** Accept "4pm", "4:00 PM", and "16:00". Trim spaces. Never clear a form because one field was wrong.
+11. **Plain words.** Use the words tutors and families use ("session", "open times", "payment"), not system words ("connection", "status", "record").
+12. **Consistency.** The same action looks and sits in the same place everywhere.
+13. **No instructions needed.** If a screen needs a paragraph to explain it, redesign the screen. No tutorials, tooltips tours, or onboarding carousels.
+
+### 11.2 Process (how these rules are enforced)
+
+- **Flow first.** Before building any screen group in Phase 4, write the flow as a numbered list of steps and screens, count the taps against 11.1, and show it to the owner.
+- **Hallway tests.** For each core flow, the owner watches 2 or 3 real people (a tutor, a student, a parent) try it on their own phone with no help. The owner says only "try to book a session" and writes down every pause, wrong tap, and question. Results go in `docs/UX_TESTS.md`. Any step where 2 people hesitated gets redesigned.
+- **Five-second test.** Show someone a screen for five seconds, hide it, and ask what it was for and what they would tap. If they can't say, fix it.
+- **Friction log.** Every confusion reported by a pilot user is logged with a date and what was changed in response. This log is also evidence of iteration for the owner's applications.
+- **Measured in the app.** The admin metrics page tracks completion rates for signup, availability setup, first booking, and autopay setup, so drop-off points are visible.
+- **Phase gate.** A Phase 4 screen group is not done until its flow meets the 11.1 targets and has passed a hallway test.

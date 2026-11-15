@@ -73,10 +73,9 @@ TutorHub handles information about families, children, schedules, and money. Peo
 
 ### 3.1 Images
 
-v1 has **no uploads**. Avatars are initials.
+Profile pictures are kept from the original app (owner's rule: no original feature is removed). Initials are the default avatar until a user uploads a photo. This overrides the "no photos" and "no ZIP code" lines in §1: tutors give a ZIP code for search, and any account holder may upload a profile picture.
 
-When tutor photos are added later (PLAN.md §8):
-- [ ] Tutors only (no learner photos, ever).
+- [ ] Account holders only (no photos on under-13 learner profiles, ever).
 - [ ] Re-encode every upload with Pillow to JPEG or WebP. This strips EXIF data (including GPS location) and neutralizes disguised files.
 - [ ] Maximum 5 MB in, resized to a maximum of 800px.
 - [ ] Random filenames, stored in object storage (for example Cloudflare R2), never in `static/`.

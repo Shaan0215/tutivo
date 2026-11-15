@@ -33,23 +33,35 @@ Companion documents:
 
 ### Milestones
 
-**Milestone A: pilot version (target: 4 to 6 weeks).** Only these tasks from §6:
+**Owner's rule: nothing from the original CS50 app is removed.** Every feature below exists in the original and must exist, improved, in the launch version:
 
-- Phase 0 (setup) and Phase 1 (foundation), with only the models Milestone A needs.
-- Phase 2 (accounts and security), all of it.
-- Phase 3 (design system and app shell), all of it.
-- From Phase 4: tutor setup, tutor profile page, invite link and QR code, **availability editor**, **booking flow from open times**, session detail and lifecycle (confirm, decline, cancel, complete), tutor dashboard, client home, and payment tracking (manual: the "Stage 1" list in §2).
-- From Phase 5: verification, password reset, and the session emails (requested, confirmed, cancelled, 24-hour reminder), plus the "Add to Calendar" file.
-- From Phase 6: Privacy Policy, Terms, cookie notice, About and Contact, delete account, report and block, and the admin metrics page.
-- Phase 8 (deployment).
+| Original feature | In the rebuild |
+|---|---|
+| Student and tutor accounts, chosen at signup | Kept (email login replaces usernames) |
+| Find tutors by subject, city, or ZIP code | Kept. Tutors give city and ZIP (never a street address). |
+| Connection requests, accept or decline, can't accept your own | Kept, plus invite links that connect instantly |
+| My tutors / My students lists, private tutor notes | Kept |
+| Book a session with the three checks (connected, valid time, no overlap) | Kept, now booked from the tutor's open times |
+| Session page: topics to cover, topics covered, confirm, decline, cancel, complete | Kept (topics covered becomes the tutor's summary) |
+| Rate snapshot at booking | Kept |
+| Tutor dashboard: pending requests, revenue by week, month, and total | Kept |
+| Paid / unpaid tracking | Kept, plus autopay |
+| Calendar of confirmed and completed sessions | Kept, with week and month views |
+| Messaging between connected users, live updates, read tracking | Kept (id-based polling fixes the skipped-message bug) |
+| Account settings: profile, password, bio, rate, subjects | Kept |
+| Profile picture upload | Kept, with safe handling (TRUST_AND_SAFETY.md §3.1) |
 
-**Milestone B: pilot (8 weeks of real use).** Onboard the TJ Latin tutors with the teacher sponsor. Fix what breaks. Record weekly numbers from the metrics page. Collect feedback every week.
+**Milestone A: launch version.** All of Phases 0 to 8 in §6, in order, with these notes:
 
-**Checkpoint (3 months after the pilot starts).** If at least 5 tutors use it in a typical week with real students, continue to Milestone C. If not, find out why before building anything else.
+- Phase 4 includes **availability** and **autopay** (§2 Stage 2), the two problems tutors named. Autopay is built and tested in Stripe's test mode. It switches to live mode once the parent's Stripe account is set up.
+- These Phase 4 and 5 items are the only ones that may wait until after launch if time runs short, and only with the owner's agreement: recurring series, email invites to a list, QR codes, monthly statements, CSV export, the ICS calendar feed, and PWA install.
+- **Show tutors early.** From the end of Phase 4's first screens onward, the owner shows the work to two or three tutors and writes down where they hesitate (DESIGN.md §11). Their feedback changes the build before launch.
 
-**Milestone C: autopay** (§2 Stage 2). Requires a parent as the account owner.
+**Milestone B: pilot (8 weeks of real use).** Onboard the TJ Latin tutors with the teacher sponsor, then friends who tutor. Fix what breaks. Record weekly numbers from the metrics page. Collect feedback every week.
 
-**Backlog (build only when users ask):** messaging, recurring series, session summaries, directory and search, email invites, statements and CSV export, calendar views and feeds, data export, PWA, and everything in §8.
+**Checkpoint (3 months after launch).** If at least 5 tutors use it in a typical week with real students, keep investing. If not, find out why before building anything new.
+
+**Backlog (build when users ask):** everything in §8.
 
 ---
 
@@ -62,8 +74,8 @@ These need the owner's input. Each has a recommended default so work can continu
 | D1 | **Product name.** | **Decided: Tutivo.** The name lives in one config value (`APP_NAME`). The repo and folder keep the name `tutorhub` for now. `tutivo.com` is taken, so check `tutivo.app` and similar, and run a USPTO trademark search before buying. | Phase 8 |
 | D2 | **Operator of record.** Legal pages, the domain, hosting billing, and the Stripe account need a responsible adult. | **Decided: the owner is 15, so a parent or guardian is the operator** and owns the billing accounts. The owner is credited as the builder. The parent must agree before Phase 8. | Phase 8 |
 | D3 | **Who logs in.** | **Decided: anyone 13 or older can create an account and use the app on their own, as a tutor or a student.** For children under 13, a parent creates the account and adds the child as a learner. See TRUST_AND_SAFETY.md §4. | Phase 1 |
-| D4 | **Public tutor directory at launch.** | Invite-first. The directory is in the backlog. | Backlog |
-| D5 | **Payments.** | **Decided: manual tracking for the pilot, then autopay through Stripe** (see §2). | Milestone C |
+| D4 | **Tutor search at launch.** | **Decided: kept, as in the original app** (search by subject, city, or ZIP). Adult tutors are listed by default and can turn it off. Tutors aged 13 to 17 are not listed and connect by invite link. | Phase 4 |
+| D5 | **Payments.** | **Decided: autopay through Stripe is in the launch version**, alongside manual tracking for tutors who don't want it (see §2). The owner's parents have agreed to own the accounts. | Phase 4 |
 | D6 | **Domain.** | Buy one once D1's checks pass (roughly $10 to $20 a year). | Phase 8 |
 | D7 | **Hosting budget.** | **Decided: the owner is willing to pay once it's complete.** Still present current prices and wait for approval before any sign-up. | Phase 8 |
 | D8 | **Code license.** | "All rights reserved" for now. Going open source later is easy, but it can't be undone. | Phase 9 |
@@ -74,11 +86,11 @@ These need the owner's input. Each has a recommended default so work can continu
 
 ## 2. Payments strategy
 
-Tutors told the owner they dislike asking clients for money and want automatic payment after each session. That is the goal. It ships in two stages, because autopay needs an adult-owned Stripe account, a legal review, and a product people already use.
+Tutors told the owner they dislike asking clients for money and want automatic payment after each session. Both of the following ship in the launch version. Each tutor chooses: manual tracking (Stage 1), autopay (Stage 2), or no payments at all (many school peer tutors are unpaid).
 
-### Stage 1 (Milestone A, the pilot): track payments, don't process them
+### Stage 1: manual payment tracking
 
-Money does **not** move through the app in the pilot. Many school peer tutors are unpaid, so the pilot doesn't depend on payments at all. Tutors keep getting paid the way they already are (Venmo, Zelle, PayPal, Cash App, cash, check). TutorHub makes the amount owed clear and the record keeping effortless.
+For tutors who don't turn on autopay, money does **not** move through the app. Tutors keep getting paid the way they already are (Venmo, Zelle, PayPal, Cash App, cash, check). TutorHub makes the amount owed clear and the record keeping effortless.
 
 Why:
 
@@ -104,9 +116,9 @@ v1 payment features:
 
 Data model: keep a separate `payments` table (amount in cents, method, status, timestamps, nullable `external_id`), even though v1 only records manual payments. Phase 2 can then plug in without a migration headache.
 
-### Stage 2 (Milestone C): autopay with Stripe Connect
+### Stage 2: autopay with Stripe Connect
 
-**Before starting:** the parent (D2) creates and owns the Stripe platform account, the parent reads the Terms and Refund Policy updates, and the checkpoint in §0 has passed. Before building, check Stripe's current age rules for connected accounts: tutors under 18 will probably need a parent to own their payout account.
+**Before going live:** the parent (D2) creates and owns the Stripe platform account and reads the Terms and Refund Policy. Development uses Stripe's test mode, which needs no real money. Before building, check Stripe's current age rules for connected accounts: tutors under 18 will probably need a parent to own their payout account.
 
 How it works:
 
