@@ -2,7 +2,7 @@
 title: Contact
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 **Email:** {support_email}

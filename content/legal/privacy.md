@@ -2,7 +2,7 @@
 title: Privacy Policy
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 This policy explains what {app_name} collects, why, who can see it, how long it's kept, and what you can do about it. It's written in plain English on purpose. If anything is unclear, email {support_email}.

@@ -2,7 +2,7 @@
 title: Community Guidelines
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 {app_name} works when tutors, students, and parents can trust each other. These guidelines apply to everyone, in every message, profile, and session.

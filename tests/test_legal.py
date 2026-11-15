@@ -70,7 +70,17 @@ def test_missing_settings_show_a_visible_gap(client):
     assert "[operator name]" in client.get("/about").get_data(as_text=True)
 
 
-def test_drafts_say_so(client):
+def test_approved_pages_have_no_draft_note(client):
+    assert all(not legal.load(slug).is_draft for slug in legal.PAGES)
+    assert "This is a draft." not in client.get("/privacy").get_data(as_text=True)
+
+
+def test_a_new_draft_says_so(client, monkeypatch):
+    draft = legal._parse(
+        "privacy",
+        "---\ntitle: Privacy Policy\nversion: 2\neffective: 2027-01-01\nstatus: draft\n---\nNew\n",
+    )
+    monkeypatch.setattr(legal, "load", lambda slug: draft)
     assert "This is a draft." in client.get("/privacy").get_data(as_text=True)
 
 

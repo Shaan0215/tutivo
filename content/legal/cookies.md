@@ -2,7 +2,7 @@
 title: Cookie Policy
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 {app_name} only uses storage that's needed to make the site work. There are no tracking cookies, analytics, or ads, so there's nothing to accept or reject.

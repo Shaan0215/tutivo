@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- The operator approved the legal pages (version 1). The draft notes are gone, and new signups record Terms version 1.
 - Phase 6c: draft legal and info pages (Privacy, Terms, Refunds, Community Guidelines with safety tips, Accessibility, Cookies, About, Contact) written as Markdown files, links to all of them in every footer, a contact line on every email, and a test that checks every stored column against the Privacy Policy.
 - Phase 6b: the admin area (reports queue with operator-only urgent reports, user lookup, deactivate and reactivate, deletions log, feedback) and a metrics page with weekly snapshots and a CSV download.
 - Phase 6a: Download my data, Delete my account (with a 14-day grace period), a Send feedback link on every page, the cookie notice, and the Cookie Policy.

@@ -2,7 +2,7 @@
 title: Accessibility Statement
 version: 1
 effective: 2026-11-15
-status: draft
+status: approved
 ---
 
 {app_name} should work for everyone, including people who use a screen reader, a keyboard instead of a mouse, larger text, or high contrast.

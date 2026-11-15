@@ -106,7 +106,7 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "RATELIMIT_STORAGE_URI": env.get("RATELIMIT_STORAGE_URI", "memory://"),
         "RATELIMIT_ENABLED": _bool(env.get("RATELIMIT_ENABLED"), default=True),
         # The version of the Terms and Privacy Policy people agree to at signup.
-        "TERMS_VERSION": env.get("TERMS_VERSION", "draft-1"),
+        "TERMS_VERSION": env.get("TERMS_VERSION", "1"),
         # Extra image host allowed by the Content Security Policy (R2, Phase 4a).
         "IMAGE_HOST": env.get("R2_PUBLIC_URL", ""),
         # D11: may students aged 13 to 17 send requests to adult tutors found in
