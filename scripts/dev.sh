@@ -47,8 +47,9 @@ fi
 #    time). The old tutorhub.db is never touched.
 flask --app app db upgrade
 
-# 5. CSS build: added in Phase 3.
+# 5. Build the stylesheet (downloads the pinned Tailwind the first time).
+scripts/build_css.sh
 
-# 6. Run.
+# 6. Run. For live CSS changes, also run scripts/build_css.sh --watch in another window.
 echo "Starting Tutivo at http://localhost:8000 (press Ctrl+C to stop)"
 exec flask --app app run --debug --port 8000
