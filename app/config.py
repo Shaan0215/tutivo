@@ -6,6 +6,7 @@ that would be unsafe in production.
 
 import os
 import secrets
+from datetime import timedelta
 
 ENVIRONMENTS = ("development", "test", "staging", "production")
 MAIL_BACKENDS = ("console", "memory")
@@ -60,6 +61,8 @@ def load_config(env: dict[str, str] | None = None) -> dict:
     if environment == "production" and mail_backend == "memory":
         raise ConfigError("MAIL_BACKEND=memory is for tests only.")
 
+    secure_cookies = environment in ("staging", "production")
+
     return {
         "ENV": environment,
         "SECRET_KEY": secret_key,
@@ -75,4 +78,19 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "DEFAULT_TIMEZONE": env.get("DEFAULT_TIMEZONE", "America/New_York"),
         # Largest request body accepted, in bytes (TRUST_AND_SAFETY.md §2).
         "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
+        # Cookies (TRUST_AND_SAFETY.md §2 and §5.2).
+        "SESSION_COOKIE_SECURE": secure_cookies,
+        "SESSION_COOKIE_HTTPONLY": True,
+        "SESSION_COOKIE_SAMESITE": "Lax",
+        "REMEMBER_COOKIE_SECURE": secure_cookies,
+        "REMEMBER_COOKIE_HTTPONLY": True,
+        "REMEMBER_COOKIE_SAMESITE": "Lax",
+        "REMEMBER_COOKIE_DURATION": timedelta(days=30),
+        "PREFERRED_URL_SCHEME": "https" if secure_cookies else "http",
+        "RATELIMIT_STORAGE_URI": env.get("RATELIMIT_STORAGE_URI", "memory://"),
+        "RATELIMIT_ENABLED": _bool(env.get("RATELIMIT_ENABLED"), default=True),
+        # The version of the Terms and Privacy Policy people agree to at signup.
+        "TERMS_VERSION": env.get("TERMS_VERSION", "draft-1"),
+        # Extra image host allowed by the Content Security Policy (R2, Phase 4a).
+        "IMAGE_HOST": env.get("R2_PUBLIC_URL", ""),
     }

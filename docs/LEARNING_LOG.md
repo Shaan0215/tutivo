@@ -25,3 +25,15 @@ The key ideas from each phase, written so the owner can explain the project with
 - **`flask run-jobs`.** One command the server will run every 10 to 15 minutes for scheduled work. Every job must be safe to run twice.
 - **PostgreSQL in CI.** Tests run twice in CI: once on SQLite (what your laptop uses) and once on PostgreSQL (what the real server will use).
 - **The original is saved.** The CS50 version is tagged `cs50-original` in Git, so it can always be viewed with `git checkout cs50-original`.
+
+## Phase 2: Accounts and security
+
+- **Two-step signup.** Step 1 asks the account type and birth month and year (the neutral age screen: blank dropdowns, no hints). Under 13 sees a plain message, nothing is saved, and that browser can't retry. Step 2 asks name, email, password, and the unchecked consent box. Parent accounts need 18 or older.
+- **Not revealing who has an account.** Signup always ends on "Check your email", whether or not the email was already used. If it was, the owner of that email gets a notice instead. "Forgot password" works the same way. Wrong email and wrong password give the same message, and both take the same time to check.
+- **Hashing.** Passwords are never stored. A hash is a one-way scramble: the app can check a password against it but can't turn it back into the password.
+- **Signed tokens.** Links in emails (confirm email, reset password, change email) carry a token signed with `SECRET_KEY`, so they can't be forged or edited. A reset token includes a fingerprint of the current password, so it stops working the moment the password changes. That makes it single-use without storing anything.
+- **Session version.** The sign-in cookie stores the user id plus a version number. "Sign out everywhere", a password change, and an email change raise the number, so every older cookie stops working.
+- **CSRF.** Every form includes a hidden random token. Another website can't make your browser submit a form to Tutivo, because it can't know the token. Sign out is a form (POST) for the same reason.
+- **Rate limits.** Five wrong passwords for one account in 15 minutes locks that account's sign-in for a while (successful sign-ins don't count). There are also limits per device on signup, reset, and email changes.
+- **Security headers.** Instructions sent with every page. The Content Security Policy tells the browser to load only Tutivo's own files and never to run inline scripts. Others block framing and turn off the camera, microphone, and location.
+- **404, not 403.** Asking for someone else's record gives "not found", the same as a record that doesn't exist, so nobody can learn which ids exist.

@@ -1,0 +1,7 @@
+{% extends "layouts/base.html" %}
+{% block title %}Sign up · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1>Ask a parent or guardian</h1>
+  <p>{{ app_name }} accounts are for people 13 and older. A parent or guardian can create an account and add you as a learner.</p>
+  <p><a href="{{ url_for('public.index') }}">Go to the home page</a></p>
+{% endblock %}

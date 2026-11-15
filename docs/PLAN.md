@@ -398,17 +398,17 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 
 ### Phase 2: Accounts and security
 
-- [ ] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
-- [ ] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
-- [ ] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
-- [ ] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification.
-- [ ] Login, logout, optional "remember me", session rotation.
-- [ ] Forgot password, change password, change email.
-- [ ] `session_version` check so "sign out everywhere" works.
-- [ ] Rate limits on all auth routes.
-- [ ] Security headers (TRUST_AND_SAFETY.md §2).
-- [ ] Authorization helpers used on every route. Another user's record returns **404**.
-- [ ] Basic account settings: name, email, password, time zone.
+- [x] Signup: choose a role (Tutor, Student, Parent; Sponsor accounts are created by invitation from the admin), then email, password (10 characters minimum), first and last name.
+- [x] Neutral age screen (TRUST_AND_SAFETY.md §4). Parent and sponsor roles require 18 or older.
+- [x] Terms and Privacy consent checkbox (TRUST_AND_SAFETY.md §5.1).
+- [x] Email verification. Signing up through an emailed invite counts as verified. Unverified users can look around and start a booking request, which is held and sent to the tutor once the email is verified. Messaging and autopay require verification. *(Phase 2 built verification and the `verified_required` helper. The invite shortcut is built with invites in 4b, and the held booking request with booking in 4d.)*
+- [x] Login, logout, optional "remember me", session rotation.
+- [x] Forgot password, change password, change email.
+- [x] `session_version` check so "sign out everywhere" works.
+- [x] Rate limits on all auth routes.
+- [x] Security headers (TRUST_AND_SAFETY.md §2).
+- [x] Authorization helpers used on every route. Another user's record returns **404**.
+- [x] Basic account settings: name, email, password, time zone.
 
 **Done when:** TRUST_AND_SAFETY.md §2 (accounts, requests, headers), §4 (age screen), and §5.1 (signup consent) are checked off and tested.
 
