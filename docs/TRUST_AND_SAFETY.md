@@ -31,7 +31,7 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 **Explicitly not collected:** street address, phone number, day of birth, gender, card or bank numbers (Stripe holds those), precise location, contacts or address book, any learner's last name or photo, and any data from analytics or advertising tools. Students and parents give no location at all.
 
 - [ ] Registration and settings forms only contain fields listed above.
-- [ ] Removed from the original app: `street_address`, `username`, and all location fields for students and parents.
+- [x] Removed from the original app: `street_address`, `username`, and all location fields for students and parents.
 
 ---
 
@@ -51,10 +51,10 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 **Requests and data**
 - [ ] CSRF protection on every state-changing request (Flask-WTF).
 - [ ] Every route that loads a record checks ownership or party membership, with tests showing that another user gets a 404 (prefer 404 over 403 so record IDs don't leak).
-- [ ] All database access goes through SQLAlchemy. There is no string-built SQL.
+- [x] All database access goes through SQLAlchemy. There is no string-built SQL.
 - [ ] Jinja autoescaping stays on. `|safe` is never used on user content. JS inserts user text with `textContent` only.
 - [ ] Server-side length limits on every text field (for example bio 1,000, message 4,000, summary 4,000).
-- [ ] `MAX_CONTENT_LENGTH` is set on the app.
+- [x] `MAX_CONTENT_LENGTH` is set on the app.
 - [ ] Rate limits on signup, password reset, invites (for example 50 a day per tutor), messages (for example 30 a minute), and reports.
 - [ ] Invite, calendar feed, and unsubscribe tokens are random (`secrets.token_urlsafe(32)`), stored hashed where possible, and revocable.
 
@@ -62,7 +62,7 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 - [ ] Content Security Policy: `default-src 'self'`, no inline scripts (use nonces if unavoidable), `img-src 'self'` plus the image storage host, `frame-ancestors 'none'`, `form-action 'self'`, and `base-uri 'self'`. Send users to Stripe's hosted pages with a normal link or redirect, and add only the Stripe hosts that this needs.
 - [ ] HSTS in production. Also `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and a `Permissions-Policy` that disables the camera, microphone, and geolocation.
 - [ ] `SECRET_KEY` and all credentials come from environment variables. `.env` is gitignored, and `.env.example` has placeholders only.
-- [ ] Debug mode is impossible in production (config refuses to start with `DEBUG` on when `ENV=production`).
+- [x] Debug mode is impossible in production (config refuses to start with `DEBUG` on when `ENV=production`).
 - [ ] Error pages never show stack traces. Logs never contain passwords, tokens, or message bodies.
 
 **Supply chain**
