@@ -109,6 +109,9 @@ def start_server():
         db.session.commit()
         booking.complete(past, user)
         app.config["SCREENSHOT_SESSION_ID"] = past.id
+        # Follow the browser's light or dark setting, so both get pictures.
+        db.session.execute(db.update(User).values(theme_preference="system"))
+        db.session.commit()
     server = make_server("127.0.0.1", 0, app, threaded=True)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}", app
@@ -141,6 +144,9 @@ def main() -> int:
             for size_name, viewport in SIZES.items():
                 context = browser.new_context(
                     color_scheme=theme, viewport=viewport, device_scale_factor=2
+                )
+                context.add_init_script(
+                    "try { localStorage.setItem('theme', 'system') } catch (e) {}"
                 )
                 page = context.new_page()
                 page.goto(f"{base}/auth/login")

@@ -159,6 +159,10 @@ def live_app(tmp_path_factory):
         app.config["BROWSER_RESET_PATH"] = (
             f"/auth/reset/{tokens.make_token(tokens.RESET_PASSWORD, student)}"
         )
+        # Light is the default theme. The seeded people follow the browser, so
+        # the "dark" runs below really check dark mode.
+        db.session.execute(db.update(User).values(theme_preference="system"))
+        db.session.commit()
     return app
 
 
@@ -178,6 +182,8 @@ def page(request, browser):
     context = browser.new_context(
         color_scheme=request.param, viewport={"width": 390, "height": 844}
     )
+    # Signed-out pages: follow the browser too (the default is light).
+    context.add_init_script("try { localStorage.setItem('theme', 'system') } catch (e) {}")
     tab = context.new_page()
     tab.problems = []
     # Pages like the 404 page are meant to return an error status; the browser
