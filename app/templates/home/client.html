@@ -1,0 +1,85 @@
+{% extends "layouts/app.html" %}
+{% from "components/ui.html" import avatar, card, empty_state, link_button %}
+{% from "components/icons.html" import icon %}
+{% from "home/macros.html" import one_tap, session_row with context %}
+{% block title %}Home · {{ app_name }}{% endblock %}
+{% block page_title %}Hi, {{ current_user.first_name }}{% endblock %}
+{% block content %}
+  <div class="flex max-w-[680px] flex-col gap-6">
+    {% if home.held_requests %}
+      <p class="rounded-xl border border-border bg-surface px-4 py-3 text-callout" role="alert">Confirm your email to send your session request. <a href="{{ url_for('account.settings') }}">Resend the link</a></p>
+    {% endif %}
+
+    {% if home.proposals %}
+      <section aria-labelledby="needs-title">
+        <h2 id="needs-title" class="list-caption">Needs you</h2>
+        <div class="list-group" role="list">
+          {% for p in home.proposals %}
+            <div class="list-row flex-wrap" role="listitem">
+              {{ session_row(p.session, "Asked to move to " ~ (p.new_starts_at|day_label_local) ~ " · " ~ (p.new_starts_at|clock_local)) }}
+              <span class="ml-auto flex gap-2">
+                {{ one_tap(url_for('sessions.answer_proposal', proposal_id=p.id, answer='decline'), "Keep original") }}
+                {{ one_tap(url_for('sessions.answer_proposal', proposal_id=p.id, answer='accept'), "Accept", kind="primary" if loop.first else "secondary") }}
+              </span>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% call card("Next session", title_id="next") %}
+      {% if home.next_session %}
+        {% set s = home.next_session %}
+        <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="flex items-center gap-3 text-text no-underline">
+          {{ avatar(s.tutor.first_name, s.tutor.last_name, photo_url(s.tutor)) }}
+          <span class="flex min-w-0 flex-col">
+            <span class="text-headline">{{ s.subject }} with {{ s.tutor.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
+            <span class="text-callout text-secondary tabular-nums">{{ s|when }}</span>
+          </span>
+          <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+        </a>
+        {% if home.upcoming_count > 1 %}<p class="mt-4 text-callout"><a href="{{ url_for('sessions.index') }}">See all {{ home.upcoming_count }} upcoming</a></p>{% endif %}
+      {% elif home.upcoming_count %}
+        <p class="text-callout text-secondary">Your request is waiting for your tutor to confirm.</p>
+        <p class="mt-3 text-callout"><a href="{{ url_for('sessions.index') }}">See your sessions</a></p>
+      {% else %}
+        <p class="text-callout text-secondary">Nothing booked yet.</p>
+      {% endif %}
+    {% endcall %}
+
+    <section aria-labelledby="tutors-title">
+      <h2 id="tutors-title" class="list-caption">Your tutors</h2>
+      {% if tutors %}
+        <div class="list-group" role="list">
+          {% for c in tutors %}
+            <div class="list-row list-row-inset" role="listitem">
+              {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+              <span class="list-row-title min-w-0 truncate">{{ c.tutor.display_name }}</span>
+              <a href="{{ url_for('sessions.book', tutor_id=c.tutor_id) }}" class="btn {{ 'btn-primary' if loop.first and not home.proposals else 'btn-secondary' }} ml-auto shrink-0" aria-label="Book a session with {{ c.tutor.first_name }}">Book</a>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        {% call card() %}{{ empty_state("Connect with a tutor using their invite link, or find one.", "Find a tutor", url_for('client.find')) }}{% endcall %}
+      {% endif %}
+    </section>
+
+    {% if home.recent_summaries %}
+      <section aria-labelledby="summaries-title">
+        <h2 id="summaries-title" class="list-caption">Recent summaries</h2>
+        <div class="flex flex-col gap-3">
+          {% for s in home.recent_summaries %}
+            <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="card block text-text no-underline">
+              <p class="text-footnote text-secondary tabular-nums">{{ s.subject }} · {{ s.starts_at|day_label_local }}{% if s.learner %} · {{ s.learner.first_name }}{% endif %}</p>
+              <p class="mt-2 line-clamp-3 whitespace-pre-line text-callout">{{ s.summary }}</p>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    {% if current_user.role == 'parent' %}
+      <p class="text-callout"><a href="{{ url_for('client.learners') }}">Manage learners</a></p>
+    {% endif %}
+  </div>
+{% endblock %}

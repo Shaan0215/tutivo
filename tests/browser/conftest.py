@@ -150,5 +150,5 @@ def sign_in(page, base, email="avery@example.com"):
     page.fill("#email", email)
     page.fill("#password", PASSWORD)
     page.click("button:has-text('Sign in')")
-    page.wait_for_url(f"{base}/{'tutor' if email.startswith('avery') else 'my'}/**")
+    page.wait_for_load_state("networkidle")
     page.goto(f"{base}/account")

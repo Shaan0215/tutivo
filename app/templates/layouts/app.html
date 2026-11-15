@@ -41,7 +41,7 @@
 
     {# Phone: frosted bottom tab bar. #}
     <nav aria-label="Tabs" class="glass fixed inset-x-0 bottom-0 z-40 flex border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden">
-      {% for item in items %}
+      {% for item in items if item.in_tab_bar %}
         <a href="{{ url_for(item.endpoint) }}" class="tab-item py-2"{% if is_current(item) %} aria-current="page"{% endif %}>
           {{ icon(item.icon, size=24) }}<span>{{ item.label }}</span>
         </a>

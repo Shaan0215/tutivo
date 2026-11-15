@@ -486,10 +486,10 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 **Done when:** the booking flow passes a Playwright test and a *hallway test*.
 
 **4e: Dashboards and calendar**
-- [ ] Tutor dashboard: next session, items needing action (one-tap confirm), setup checklist.
-- [ ] Student and parent home.
-- [ ] Calendar week and month views.
-- [ ] Sessions list, upcoming and past.
+- [x] Tutor dashboard: next session, items needing action (one-tap confirm), setup checklist.
+- [x] Student and parent home.
+- [x] Calendar week and month views.
+- [x] Sessions list, upcoming and past.
 
 **Done when:** a tutor can confirm a request in one tap from the dashboard.
 

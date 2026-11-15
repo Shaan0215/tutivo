@@ -1,0 +1,207 @@
+/*
+ * Calendar grid placement (DESIGN.md §7). Generated once and committed.
+ * The Content Security Policy blocks inline style attributes, so sessions are
+ * placed on the week grid with these classes: one grid row per 15 minutes.
+ */
+
+.cal-row-1 { grid-row-start: 1; }
+.cal-row-2 { grid-row-start: 2; }
+.cal-row-3 { grid-row-start: 3; }
+.cal-row-4 { grid-row-start: 4; }
+.cal-row-5 { grid-row-start: 5; }
+.cal-row-6 { grid-row-start: 6; }
+.cal-row-7 { grid-row-start: 7; }
+.cal-row-8 { grid-row-start: 8; }
+.cal-row-9 { grid-row-start: 9; }
+.cal-row-10 { grid-row-start: 10; }
+.cal-row-11 { grid-row-start: 11; }
+.cal-row-12 { grid-row-start: 12; }
+.cal-row-13 { grid-row-start: 13; }
+.cal-row-14 { grid-row-start: 14; }
+.cal-row-15 { grid-row-start: 15; }
+.cal-row-16 { grid-row-start: 16; }
+.cal-row-17 { grid-row-start: 17; }
+.cal-row-18 { grid-row-start: 18; }
+.cal-row-19 { grid-row-start: 19; }
+.cal-row-20 { grid-row-start: 20; }
+.cal-row-21 { grid-row-start: 21; }
+.cal-row-22 { grid-row-start: 22; }
+.cal-row-23 { grid-row-start: 23; }
+.cal-row-24 { grid-row-start: 24; }
+.cal-row-25 { grid-row-start: 25; }
+.cal-row-26 { grid-row-start: 26; }
+.cal-row-27 { grid-row-start: 27; }
+.cal-row-28 { grid-row-start: 28; }
+.cal-row-29 { grid-row-start: 29; }
+.cal-row-30 { grid-row-start: 30; }
+.cal-row-31 { grid-row-start: 31; }
+.cal-row-32 { grid-row-start: 32; }
+.cal-row-33 { grid-row-start: 33; }
+.cal-row-34 { grid-row-start: 34; }
+.cal-row-35 { grid-row-start: 35; }
+.cal-row-36 { grid-row-start: 36; }
+.cal-row-37 { grid-row-start: 37; }
+.cal-row-38 { grid-row-start: 38; }
+.cal-row-39 { grid-row-start: 39; }
+.cal-row-40 { grid-row-start: 40; }
+.cal-row-41 { grid-row-start: 41; }
+.cal-row-42 { grid-row-start: 42; }
+.cal-row-43 { grid-row-start: 43; }
+.cal-row-44 { grid-row-start: 44; }
+.cal-row-45 { grid-row-start: 45; }
+.cal-row-46 { grid-row-start: 46; }
+.cal-row-47 { grid-row-start: 47; }
+.cal-row-48 { grid-row-start: 48; }
+.cal-row-49 { grid-row-start: 49; }
+.cal-row-50 { grid-row-start: 50; }
+.cal-row-51 { grid-row-start: 51; }
+.cal-row-52 { grid-row-start: 52; }
+.cal-row-53 { grid-row-start: 53; }
+.cal-row-54 { grid-row-start: 54; }
+.cal-row-55 { grid-row-start: 55; }
+.cal-row-56 { grid-row-start: 56; }
+.cal-row-57 { grid-row-start: 57; }
+.cal-row-58 { grid-row-start: 58; }
+.cal-row-59 { grid-row-start: 59; }
+.cal-row-60 { grid-row-start: 60; }
+.cal-row-61 { grid-row-start: 61; }
+.cal-row-62 { grid-row-start: 62; }
+.cal-row-63 { grid-row-start: 63; }
+.cal-row-64 { grid-row-start: 64; }
+.cal-row-65 { grid-row-start: 65; }
+.cal-row-66 { grid-row-start: 66; }
+.cal-row-67 { grid-row-start: 67; }
+.cal-row-68 { grid-row-start: 68; }
+.cal-row-69 { grid-row-start: 69; }
+.cal-row-70 { grid-row-start: 70; }
+.cal-row-71 { grid-row-start: 71; }
+.cal-row-72 { grid-row-start: 72; }
+.cal-row-73 { grid-row-start: 73; }
+.cal-row-74 { grid-row-start: 74; }
+.cal-row-75 { grid-row-start: 75; }
+.cal-row-76 { grid-row-start: 76; }
+.cal-row-77 { grid-row-start: 77; }
+.cal-row-78 { grid-row-start: 78; }
+.cal-row-79 { grid-row-start: 79; }
+.cal-row-80 { grid-row-start: 80; }
+.cal-row-81 { grid-row-start: 81; }
+.cal-row-82 { grid-row-start: 82; }
+.cal-row-83 { grid-row-start: 83; }
+.cal-row-84 { grid-row-start: 84; }
+.cal-row-85 { grid-row-start: 85; }
+.cal-row-86 { grid-row-start: 86; }
+.cal-row-87 { grid-row-start: 87; }
+.cal-row-88 { grid-row-start: 88; }
+.cal-row-89 { grid-row-start: 89; }
+.cal-row-90 { grid-row-start: 90; }
+.cal-row-91 { grid-row-start: 91; }
+.cal-row-92 { grid-row-start: 92; }
+.cal-row-93 { grid-row-start: 93; }
+.cal-row-94 { grid-row-start: 94; }
+.cal-row-95 { grid-row-start: 95; }
+.cal-row-96 { grid-row-start: 96; }
+.cal-row-97 { grid-row-start: 97; }
+.cal-span-1 { grid-row-end: span 1; }
+.cal-span-2 { grid-row-end: span 2; }
+.cal-span-3 { grid-row-end: span 3; }
+.cal-span-4 { grid-row-end: span 4; }
+.cal-span-5 { grid-row-end: span 5; }
+.cal-span-6 { grid-row-end: span 6; }
+.cal-span-7 { grid-row-end: span 7; }
+.cal-span-8 { grid-row-end: span 8; }
+.cal-span-9 { grid-row-end: span 9; }
+.cal-span-10 { grid-row-end: span 10; }
+.cal-span-11 { grid-row-end: span 11; }
+.cal-span-12 { grid-row-end: span 12; }
+.cal-span-13 { grid-row-end: span 13; }
+.cal-span-14 { grid-row-end: span 14; }
+.cal-span-15 { grid-row-end: span 15; }
+.cal-span-16 { grid-row-end: span 16; }
+.cal-span-17 { grid-row-end: span 17; }
+.cal-span-18 { grid-row-end: span 18; }
+.cal-span-19 { grid-row-end: span 19; }
+.cal-span-20 { grid-row-end: span 20; }
+.cal-span-21 { grid-row-end: span 21; }
+.cal-span-22 { grid-row-end: span 22; }
+.cal-span-23 { grid-row-end: span 23; }
+.cal-span-24 { grid-row-end: span 24; }
+.cal-span-25 { grid-row-end: span 25; }
+.cal-span-26 { grid-row-end: span 26; }
+.cal-span-27 { grid-row-end: span 27; }
+.cal-span-28 { grid-row-end: span 28; }
+.cal-span-29 { grid-row-end: span 29; }
+.cal-span-30 { grid-row-end: span 30; }
+.cal-span-31 { grid-row-end: span 31; }
+.cal-span-32 { grid-row-end: span 32; }
+.cal-span-33 { grid-row-end: span 33; }
+.cal-span-34 { grid-row-end: span 34; }
+.cal-span-35 { grid-row-end: span 35; }
+.cal-span-36 { grid-row-end: span 36; }
+.cal-span-37 { grid-row-end: span 37; }
+.cal-span-38 { grid-row-end: span 38; }
+.cal-span-39 { grid-row-end: span 39; }
+.cal-span-40 { grid-row-end: span 40; }
+.cal-span-41 { grid-row-end: span 41; }
+.cal-span-42 { grid-row-end: span 42; }
+.cal-span-43 { grid-row-end: span 43; }
+.cal-span-44 { grid-row-end: span 44; }
+.cal-span-45 { grid-row-end: span 45; }
+.cal-span-46 { grid-row-end: span 46; }
+.cal-span-47 { grid-row-end: span 47; }
+.cal-span-48 { grid-row-end: span 48; }
+.cal-span-49 { grid-row-end: span 49; }
+.cal-span-50 { grid-row-end: span 50; }
+.cal-span-51 { grid-row-end: span 51; }
+.cal-span-52 { grid-row-end: span 52; }
+.cal-span-53 { grid-row-end: span 53; }
+.cal-span-54 { grid-row-end: span 54; }
+.cal-span-55 { grid-row-end: span 55; }
+.cal-span-56 { grid-row-end: span 56; }
+.cal-span-57 { grid-row-end: span 57; }
+.cal-span-58 { grid-row-end: span 58; }
+.cal-span-59 { grid-row-end: span 59; }
+.cal-span-60 { grid-row-end: span 60; }
+.cal-span-61 { grid-row-end: span 61; }
+.cal-span-62 { grid-row-end: span 62; }
+.cal-span-63 { grid-row-end: span 63; }
+.cal-span-64 { grid-row-end: span 64; }
+.cal-span-65 { grid-row-end: span 65; }
+.cal-span-66 { grid-row-end: span 66; }
+.cal-span-67 { grid-row-end: span 67; }
+.cal-span-68 { grid-row-end: span 68; }
+.cal-span-69 { grid-row-end: span 69; }
+.cal-span-70 { grid-row-end: span 70; }
+.cal-span-71 { grid-row-end: span 71; }
+.cal-span-72 { grid-row-end: span 72; }
+.cal-span-73 { grid-row-end: span 73; }
+.cal-span-74 { grid-row-end: span 74; }
+.cal-span-75 { grid-row-end: span 75; }
+.cal-span-76 { grid-row-end: span 76; }
+.cal-span-77 { grid-row-end: span 77; }
+.cal-span-78 { grid-row-end: span 78; }
+.cal-span-79 { grid-row-end: span 79; }
+.cal-span-80 { grid-row-end: span 80; }
+.cal-span-81 { grid-row-end: span 81; }
+.cal-span-82 { grid-row-end: span 82; }
+.cal-span-83 { grid-row-end: span 83; }
+.cal-span-84 { grid-row-end: span 84; }
+.cal-span-85 { grid-row-end: span 85; }
+.cal-span-86 { grid-row-end: span 86; }
+.cal-span-87 { grid-row-end: span 87; }
+.cal-span-88 { grid-row-end: span 88; }
+.cal-span-89 { grid-row-end: span 89; }
+.cal-span-90 { grid-row-end: span 90; }
+.cal-span-91 { grid-row-end: span 91; }
+.cal-span-92 { grid-row-end: span 92; }
+.cal-span-93 { grid-row-end: span 93; }
+.cal-span-94 { grid-row-end: span 94; }
+.cal-span-95 { grid-row-end: span 95; }
+.cal-span-96 { grid-row-end: span 96; }
+.cal-col-1 { grid-column-start: 1; }
+.cal-col-2 { grid-column-start: 2; }
+.cal-col-3 { grid-column-start: 3; }
+.cal-col-4 { grid-column-start: 4; }
+.cal-col-5 { grid-column-start: 5; }
+.cal-col-6 { grid-column-start: 6; }
+.cal-col-7 { grid-column-start: 7; }
+.cal-col-8 { grid-column-start: 8; }

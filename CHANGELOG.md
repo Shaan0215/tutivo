@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Phase 4e: home screens (a tutor dashboard with one-tap confirm and complete, and a student and parent home with the next session and recent summaries) and week and month calendar views.
 - Phase 4d: booking from open times in three taps, the session page (confirm, decline, cancel with late-cancel, complete, no-show, summary, topics, meeting link or place), reschedule proposals, Add to Calendar, session emails, and a Sessions list.
 - Phase 4c: open times for tutors (weekly hours with one-tap quick starts, days off, minimum notice, and a break between sessions) with a preview of what clients will see.
 - Phase 4b: invite links that connect instantly, tutor search by subject, city, or ZIP, connection requests with accept and decline, client and tutor lists, private notes, ending a connection, and learners for parents.

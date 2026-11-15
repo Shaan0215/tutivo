@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from flask import request
 from flask_login import current_user
 
+PEOPLE = ("tutor", "student", "parent")
+
 
 @dataclass(frozen=True)
 class NavItem:
@@ -16,16 +18,20 @@ class NavItem:
     icon: str
     endpoint: str
     roles: tuple[str, ...] = ("tutor", "student", "parent", "sponsor", "admin")
+    # The phone tab bar has room for 5 items (DESIGN.md §5). Items with
+    # in_tab_bar=False are in the desktop sidebar and linked from other pages.
+    in_tab_bar: bool = True
 
 
 NAV_ITEMS = [
-    NavItem("Sessions", "calendar", "sessions.index", roles=("tutor", "student", "parent")),
+    NavItem("Home", "home", "home.index", roles=PEOPLE),
+    NavItem("Sessions", "calendar", "sessions.index", roles=PEOPLE),
     NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
     NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",)),
-    NavItem("Profile", "person", "tutor.profile", roles=("tutor",)),
+    NavItem("Profile", "person", "tutor.profile", roles=("tutor",), in_tab_bar=False),
     NavItem("Tutors", "people", "client.tutors", roles=("student", "parent")),
     NavItem("Find", "search", "client.find", roles=("student", "parent")),
-    NavItem("Learners", "person", "client.learners", roles=("parent",)),
+    NavItem("Learners", "person", "client.learners", roles=("parent",), in_tab_bar=False),
     NavItem("Settings", "settings", "account.settings"),
 ]
 

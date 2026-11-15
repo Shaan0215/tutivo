@@ -6,6 +6,7 @@
 {% block page_title %}Sessions{% endblock %}
 {% block content %}
   <div class="flex max-w-[680px] flex-col gap-6">
+    {% include "sessions/_views.html" %}
     <nav aria-label="Which sessions" class="segmented segmented-links self-start" data-count="2">
       <span class="segmented-thumb seg-{{ 1 if view == 'past' else 0 }}" aria-hidden="true"></span>
       <a href="{{ url_for('sessions.index') }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if view == 'upcoming' %} aria-current="page"{% endif %}>Upcoming</a>

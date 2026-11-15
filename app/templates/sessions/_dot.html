@@ -1,0 +1,7 @@
+{% macro dot(s, now) -%}
+{%- if s.status == "requested" -%}<span class="status-dot bg-orange" aria-hidden="true"></span><span class="sr-only">Pending: </span>
+{%- elif s.status == "confirmed" and s.starts_at <= now < s.ends_at -%}<span class="status-dot bg-red" aria-hidden="true"></span><span class="sr-only">Live now: </span>
+{%- elif s.status == "confirmed" -%}<span class="status-dot bg-green" aria-hidden="true"></span><span class="sr-only">Confirmed: </span>
+{%- else -%}<span class="status-dot border border-border" aria-hidden="true"></span><span class="sr-only">{{ "No-show" if s.status == "no_show" else "Completed" }}: </span>
+{%- endif -%}
+{%- endmacro %}

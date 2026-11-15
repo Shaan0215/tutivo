@@ -1,0 +1,65 @@
+{% extends "layouts/app.html" %}
+{% from "sessions/_dot.html" import dot %}
+{% from "components/icons.html" import icon %}
+{% block title %}Week · Sessions · {{ app_name }}{% endblock %}
+{% block page_title %}Sessions{% endblock %}
+{% block content %}
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center gap-4">
+      {% include "sessions/_views.html" %}
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('sessions.calendar_view', view='week', date=cal.previous.isoformat()) }}" class="btn btn-secondary" aria-label="Previous week">{{ icon("chevron-left", size=18) }}</a>
+        <a href="{{ url_for('sessions.calendar_view', view='week') }}" class="btn btn-secondary">Today</a>
+        <a href="{{ url_for('sessions.calendar_view', view='week', date=cal.next.isoformat()) }}" class="btn btn-secondary" aria-label="Next week">{{ icon("chevron-right", size=18) }}</a>
+      </div>
+      <p class="text-headline">{{ cal.days[0]|day_label }} to {{ cal.days[-1]|day_label }}</p>
+    </div>
+
+    {# Wider screens: a time grid. #}
+    <div class="card hidden overflow-x-auto p-4 md:block">
+      <div class="cal-week">
+        <div class="cal-row-1 cal-col-1"></div>
+        {% for day in cal.days %}
+          <div class="cal-row-1 cal-col-{{ loop.index + 1 }} pb-2 text-center text-footnote font-medium {{ 'text-accent-text' if day == cal.today else 'text-secondary' }}">{{ day.strftime('%a') }} {{ day.day }}</div>
+        {% endfor %}
+        {% for hour in cal.hours %}
+          {% set row = cal.hour_row(hour) %}
+          <div class="cal-row-{{ row }} cal-span-4 cal-col-1 -mt-2 pr-2 text-right text-caption text-secondary tabular-nums">{{ ((hour % 12) or 12) }} {{ 'AM' if hour < 12 else 'PM' }}</div>
+          {% for i in range(7) %}<div class="cal-row-{{ row }} cal-span-4 cal-col-{{ i + 2 }} cal-hour" aria-hidden="true"></div>{% endfor %}
+        {% endfor %}
+        {% for p in cal.placed %}
+          <a href="{{ url_for('sessions.detail', session_id=p.session.id) }}" class="cal-block cal-row-{{ p.row }} cal-span-{{ p.span }} cal-col-{{ p.column }}">
+            <span class="flex items-center gap-1 font-semibold">{{ dot(p.session, now) }}<span class="truncate">{{ p.session.subject }}</span></span>
+            <span class="truncate text-secondary tabular-nums">{{ p.local_start|clock }} · {{ p.session.other_party(current_user.id).first_name }}</span>
+          </a>
+        {% endfor %}
+        {% if cal.now_row %}<div class="cal-now cal-row-{{ cal.now_row }} cal-col-{{ cal.now_column }}" aria-hidden="true"></div>{% endif %}
+      </div>
+    </div>
+
+    {# Phones: the same week as a list by day. #}
+    <div class="flex flex-col gap-4 md:hidden">
+      {% for day in cal.days %}
+        {% set items = cal.placed|selectattr('column', 'equalto', loop.index + 1)|list %}
+        <section aria-labelledby="wd-{{ loop.index }}">
+          <h2 id="wd-{{ loop.index }}" class="list-caption {{ 'text-accent-text' if day == cal.today }}">{{ day|day_label }}{% if day == cal.today %} · Today{% endif %}</h2>
+          {% if items %}
+            <div class="list-group" role="list">
+              {% for p in items %}
+                <a href="{{ url_for('sessions.detail', session_id=p.session.id) }}" class="list-row" role="listitem">
+                  {{ dot(p.session, now) }}
+                  <span class="flex min-w-0 flex-col">
+                    <span class="list-row-title truncate">{{ p.session.subject }} with {{ p.session.other_party(current_user.id).display_name }}</span>
+                    <span class="list-row-subtitle tabular-nums">{{ p.local_start|clock }} to {{ p.local_end|clock }}</span>
+                  </span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="px-4 text-footnote text-secondary">Nothing booked</p>
+          {% endif %}
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

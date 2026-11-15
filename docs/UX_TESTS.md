@@ -74,3 +74,21 @@ Taps: **3** (Book, a time, Request). Changing the length or subject adds one tap
 **Reschedule:** on the session page, tap **Propose a new time**, then a time. The other person taps **Accept** or **Decline**.
 
 Hallway test: *not yet run.* (Owner task: a student books a session on their phone with no help.)
+
+### 4e: Home and calendar
+
+**Tutor home** (where tutors land after signing in, once setup is done):
+
+1. **Needs you** at the top, each with its button right there. Session requests have **Confirm** (1 tap) and Decline. Connection requests have **Accept**. Sessions that have ended have **Mark completed** (1 tap). New times proposed by clients have a button to answer.
+2. **Next session:** who, when, and a link to it.
+3. **Finish your profile** checklist, shown only until everything is done.
+4. Your invite link with **Copy link**.
+
+**Student and parent home:** next session, anything waiting on them (a proposed new time), recent summaries from tutors, and their tutors with **Book**.
+
+**Calendar** (Sessions tab, then List, Week, or Month):
+- Week: a time grid on wider screens, with sessions as blocks and a red line at the current time. On phones, the same week as a list by day, because 7 columns don't fit at 390px.
+- Month: a grid with up to 3 sessions a day, then "+N more". Tapping a day opens that week.
+- Previous, Next, and Today buttons.
+
+Taps: tutor confirms a request in **1 tap** from home (target: 1). Marks a session completed in **1 tap** (target: 1).

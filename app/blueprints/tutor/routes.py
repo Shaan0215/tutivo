@@ -371,6 +371,8 @@ def answer_request(connection_id, answer):
                 else f"Declined {name}'s request.",
                 "success",
             )
+    if request.form.get("next") == "home":
+        return redirect(url_for("home.index"))
     return redirect(url_for("tutor.clients"))
 
 

@@ -8,6 +8,7 @@
  */
 
 @import "tailwindcss";
+@import "./calendar.css";
 
 @source "../../templates";
 
@@ -681,6 +682,42 @@
   label.btn:has(input:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+
+  /* Calendar (DESIGN.md §7). */
+  .cal-week {
+    @apply grid gap-x-px;
+    grid-template-columns: 56px repeat(7, minmax(0, 1fr));
+    grid-auto-rows: 14px;
+  }
+
+  .cal-block {
+    @apply relative z-10 m-px flex min-h-0 flex-col overflow-hidden rounded-lg border border-border
+      bg-surface px-2 py-1 text-caption text-text no-underline;
+  }
+
+  .cal-block:hover {
+    @apply bg-surface-2;
+  }
+
+  .cal-hour {
+    @apply border-t border-border;
+  }
+
+  .cal-now {
+    @apply relative z-20 h-0.5 self-start bg-red;
+  }
+
+  .cal-month {
+    @apply grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-border bg-border;
+  }
+
+  .cal-day {
+    @apply flex min-h-24 flex-col gap-1 bg-surface p-2 text-text no-underline;
+  }
+
+  .cal-day:hover {
+    @apply bg-surface-2;
   }
 
   /* Reading text (legal pages). */

@@ -222,3 +222,40 @@ def test_sessions_list_page(page, live_server, who):
     sign_in(page, live_server, email=who)
     page.goto(f"{live_server}/sessions")
     check(page)
+
+
+@pytest.mark.parametrize("who", ["avery@example.com", "sam@example.com", "pat@example.com"])
+def test_home_pages(page, live_server, who):
+    sign_in(page, live_server, email=who)
+    page.goto(f"{live_server}/home")
+    check(page)
+
+
+@pytest.mark.parametrize("view", ["week", "month"])
+@pytest.mark.parametrize("width", [390, 1440])
+def test_calendar_pages(page, live_server, view, width):
+    page.set_viewport_size({"width": width, "height": 900})
+    sign_in(page, live_server, email="sam@example.com")
+    page.goto(f"{live_server}/sessions/calendar?view={view}")
+    check(page)
+
+
+def test_one_tap_confirm_from_home(browser, live_server):
+    """PLAN.md 4e done-when: a tutor confirms a request in one tap from the dashboard."""
+    student = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(student, live_server, email="sam@example.com")
+    student.goto(f"{live_server}/home")
+    student.click("a[aria-label^='Book a session']")
+    student.locator("section a.btn").nth(3).click()
+    student.click("button:has-text('Request session'), button:has-text('Book session')")
+    student.wait_for_url("**/sessions/*")
+
+    tutor = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(tutor, live_server)
+    tutor.goto(f"{live_server}/home")
+    confirms = tutor.locator("button:has-text('Confirm')")
+    before = confirms.count()
+    assert before >= 1
+    confirms.first.click()  # the one tap
+    tutor.wait_for_url(f"{live_server}/home")
+    assert tutor.locator("button:has-text('Confirm')").count() == before - 1

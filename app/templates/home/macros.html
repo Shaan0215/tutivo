@@ -1,0 +1,16 @@
+{% from "components/ui.html" import button %}
+{% macro one_tap(action, label, kind="secondary") -%}
+<form method="post" action="{{ action }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="home">
+  {{ button(label, kind=kind) }}
+</form>
+{%- endmacro %}
+
+{% macro session_row(s, label=None) -%}
+{% set other = s.other_party(current_user.id) %}
+<span class="flex min-w-0 flex-col">
+  <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="list-row-title truncate text-text no-underline">{{ s.subject }} with {{ other.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</a>
+  <span class="list-row-subtitle tabular-nums">{{ label or s|when }}</span>
+</span>
+{%- endmacro %}

@@ -1,0 +1,38 @@
+{% extends "layouts/app.html" %}
+{% from "sessions/_dot.html" import dot %}
+{% from "components/icons.html" import icon %}
+{% block title %}Month · Sessions · {{ app_name }}{% endblock %}
+{% block page_title %}Sessions{% endblock %}
+{% block content %}
+  <div class="flex flex-col gap-6">
+    <div class="flex flex-wrap items-center gap-4">
+      {% include "sessions/_views.html" %}
+      <div class="flex items-center gap-2">
+        <a href="{{ url_for('sessions.calendar_view', view='month', date=cal.previous.isoformat()) }}" class="btn btn-secondary" aria-label="Previous month">{{ icon("chevron-left", size=18) }}</a>
+        <a href="{{ url_for('sessions.calendar_view', view='month') }}" class="btn btn-secondary">Today</a>
+        <a href="{{ url_for('sessions.calendar_view', view='month', date=cal.next.isoformat()) }}" class="btn btn-secondary" aria-label="Next month">{{ icon("chevron-right", size=18) }}</a>
+      </div>
+      <p class="text-headline">{{ cal.first.strftime('%B %Y') }}</p>
+    </div>
+    <div>
+      <div class="mb-2 grid grid-cols-7 text-center text-caption font-medium text-secondary" aria-hidden="true">
+        {% for name in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] %}<span>{{ name }}</span>{% endfor %}
+      </div>
+      <div class="cal-month">
+        {% for week in cal.weeks %}
+          {% for day in week %}
+            {% set items = cal.by_day.get(day, []) %}
+            <a href="{{ url_for('sessions.calendar_view', view='week', date=day.isoformat()) }}" class="cal-day {{ 'text-secondary' if day.month != cal.first.month }}">
+              <span class="sr-only">{{ day|day_label }}{% if not items %}, nothing booked{% endif %}</span>
+              <span class="text-footnote tabular-nums {{ 'font-semibold text-accent-text' if day == cal.today }}" aria-hidden="true">{{ day.day }}</span>
+              {% for p in items[:3] %}
+                <span class="flex items-center gap-1 text-caption">{{ dot(p.session, now) }}<span class="sr-only truncate tabular-nums sm:not-sr-only">{{ p.local_start|clock }} {{ p.session.subject }}</span></span>
+              {% endfor %}
+              {% if items|length > 3 %}<span class="text-caption text-secondary">+{{ items|length - 3 }} more</span>{% endif %}
+            </a>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

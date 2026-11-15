@@ -223,7 +223,14 @@ def _act(session_id, action, *, form_class=ButtonForm, success=None):
     else:
         for errors in form.errors.values():
             flash(" ".join(errors), "error")
-    return redirect(url_for("sessions.detail", session_id=session.id))
+    return _back(session.id)
+
+
+def _back(session_id: int):
+    """Back to home after a one-tap action there, otherwise to the session."""
+    if request.form.get("next") == "home":
+        return redirect(url_for("home.index"))
+    return redirect(url_for("sessions.detail", session_id=session_id))
 
 
 @bp.post("/<int:session_id>/confirm")
@@ -360,7 +367,7 @@ def answer_proposal(proposal_id, answer):
                 }[answer],
                 "success",
             )
-    return redirect(url_for("sessions.detail", session_id=proposal.session_id))
+    return _back(proposal.session_id)
 
 
 @bp.get("/<int:session_id>/calendar.ics")
@@ -374,3 +381,22 @@ def calendar(session_id):
         mimetype="text/calendar",
         headers={"Content-Disposition": f'attachment; filename="session-{session.id}.ics"'},
     )
+
+
+@bp.get("/calendar")
+@login_required
+def calendar_view():
+    from app.services import calendar as calendar_service
+
+    view = "month" if request.args.get("view") == "month" else "week"
+    today = utc_to_local(utcnow(), current_user.timezone).date()
+    try:
+        anchor = datetime.strptime(request.args.get("date", ""), "%Y-%m-%d").date()
+    except ValueError:
+        anchor = today
+    data = (
+        calendar_service.month(current_user, anchor)
+        if view == "month"
+        else calendar_service.week(current_user, anchor)
+    )
+    return render_template(f"sessions/calendar_{view}.html", view=view, cal=data, now=utcnow())
