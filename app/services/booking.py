@@ -399,6 +399,9 @@ def calendar_file(session: TutoringSession, viewer: User) -> str:
     title = f"{session.subject} with {other.display_name}"
 
     def escape(text: str) -> str:
+        # Every kind of line break becomes "\n", so typed text can't start a
+        # new line in the file and add fields of its own.
+        text = text.replace("\r\n", "\n").replace("\r", "\n")
         return (
             text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
         )
