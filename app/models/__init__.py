@@ -4,7 +4,7 @@ from app.models.availability import AvailabilityBlock, AvailabilityRule
 from app.models.messaging import Block, Conversation, Message, Report
 from app.models.payments import Payment
 from app.models.people import Connection, Invite, Learner
-from app.models.records import AuditLog, Event, Feedback
+from app.models.records import AuditLog, Event, Feedback, MetricSnapshot
 from app.models.sessions import RescheduleProposal, TutoringSession
 from app.models.tutor import Subject, TutorProfile, TutorSubject
 from app.models.user import User
@@ -21,6 +21,7 @@ __all__ = [
     "Invite",
     "Learner",
     "Message",
+    "MetricSnapshot",
     "Payment",
     "Report",
     "RescheduleProposal",

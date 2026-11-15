@@ -44,3 +44,14 @@ class Feedback(CreatedAtMixin, db.Model):
     body: Mapped[str] = mapped_column(String(2000), nullable=False)
     # The page they were on, so the problem can be found. Path only, no query string.
     page: Mapped[str | None] = mapped_column(String(200))
+
+
+class MetricSnapshot(CreatedAtMixin, db.Model):
+    """The weekly numbers, saved by the scheduled job (PLAN.md Phase 6)."""
+
+    __tablename__ = "metric_snapshots"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # The Monday the week starts on, as YYYY-MM-DD.
+    week_start: Mapped[str] = mapped_column(String(10), unique=True, nullable=False)
+    data: Mapped[dict] = mapped_column(JSON, nullable=False)
