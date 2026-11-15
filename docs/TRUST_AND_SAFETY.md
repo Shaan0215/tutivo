@@ -159,9 +159,9 @@ Tutivo uses **only strictly necessary storage**:
 | `theme` | Local storage | Remembers Light / Dark / System | Until cleared |
 | `cookie_notice_seen` | Local storage | Hides the cookie notice after you dismiss it | Until cleared |
 
-- [ ] A small, dismissible notice at the bottom of the screen on first visit: "Tutivo only uses cookies needed to keep you signed in. No tracking or ads. [Cookie policy]". It has one "OK" button. It doesn't block the page or use a fake "Accept all / Reject" choice, because there is nothing optional to accept.
+- [x] A small, dismissible notice at the bottom of the screen on first visit: "Tutivo only uses cookies needed to keep you signed in. No tracking or ads. [Cookie policy]". It has one "OK" button. It doesn't block the page or use a fake "Accept all / Reject" choice, because there is nothing optional to accept.
 - [ ] If any non-essential cookie or tracker is ever added, this becomes a real consent banner: nothing loads before consent, "Accept" and "Reject" are equally prominent, and the choice can be changed later from a "Cookie settings" link in the footer.
-- [ ] The Cookie Policy page lists exactly the table above.
+- [x] The Cookie Policy page lists exactly the table above.
 
 ### 5.3 Legal and info pages
 
@@ -187,17 +187,17 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 ## 6. Data rights: export and deletion
 
 **Export**
-- [ ] Settings → "Download my data" produces a JSON file with the profile, learners, connections, sessions, payment records, messages in their own conversations, and notification preferences.
+- [x] Settings → "Download my data" produces a JSON file with the profile, learners, connections, sessions, payment records, messages in their own conversations, and notification preferences.
 
 **Deletion**
-- [ ] Settings → "Delete account" is as easy to find as signup was. One screen explains exactly what happens, then a password confirmation. No retention offers and no confirmshaming.
-- [ ] A 14-day grace period follows. Signing in shows "Your account is scheduled for deletion on {date}" with a "Keep my account" button.
-- [ ] After 14 days, the scheduled job permanently:
+- [x] Settings → "Delete account" is as easy to find as signup was. One screen explains exactly what happens, then a password confirmation. No retention offers and no confirmshaming.
+- [x] A 14-day grace period follows. Signing in shows "Your account is scheduled for deletion on {date}" with a "Keep my account" button.
+- [x] After 14 days, the scheduled job permanently: *(Built in 6a. The account row itself stays as an empty placeholder with no email, name, birth date, photo, or password, because the other person's sessions and payments point at it. It reads as "Former client" or "Former tutor".)*
   - deletes the user, tutor profile, learners, availability, invites, notifications, preferences, feed tokens, and blocks;
   - replaces the body of every message the user sent with nothing, shown as "Message deleted";
   - **anonymizes** sessions and payment records the other party still needs for their bookkeeping (the name becomes "Former client" or "Former tutor", and the learner name and notes are removed);
   - writes an audit log entry with the internal id only, no personal data.
-- [ ] An account with a scheduled or flagged charge, or an open dispute, can't be deleted until it is settled or cancelled. The screen says exactly what is pending.
+- [x] An account with a scheduled or flagged charge, or an open dispute, can't be deleted until it is settled or cancelled. The screen says exactly what is pending.
 - [ ] Payment records needed for tax or dispute purposes are kept in anonymized form, and Stripe keeps its own records under its own policy. The Privacy Policy says so.
 - [ ] A parent can ask support to delete the account of their child aged 13 to 17. The process is in `docs/OPERATIONS.md`.
 - [ ] Deletion requests by email to support (for people who can't sign in) follow a documented process in `docs/OPERATIONS.md`: verify ownership, complete within 30 days, and reply when done.

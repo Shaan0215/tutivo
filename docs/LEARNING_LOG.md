@@ -109,3 +109,12 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Pay links.** Venmo, PayPal.me, and Cash App links are built with the amount already filled in, so the client doesn't retype it. Zelle accepts an email only, because Tutivo never collects phone numbers. Payment details are shown only to connected clients, never on the public profile.
 - **Earnings and hours.** Collected and still-due totals for this week, month, year, and all time, counted by the date of each session in the tutor's time zone. Volunteer tutors see hours instead, and a test checks that their pages show no `$` anywhere.
 - **A CSS gotcha.** Adding the class `flex` to the rate box made it always visible, because a layout rule set its display back on, overriding the rule that hides it. The browser test caught it.
+
+## Phase 6a: Download my data, delete my account, feedback
+
+- **Phases out of order, on purpose.** Autopay, programs, and real email each wait on an account or a conversation, so Phase 6 was moved up and split into 6a, 6b, and 6c. The plan says so explicitly, so nothing changes silently.
+- **Download my data.** One tap downloads a JSON file with everything stored about you: account, profile, learners, connections, sessions, payments, and messages. It never includes your password hash, or a tutor's private notes about you.
+- **Delete my account, safely.** You enter your password, and you're signed out everywhere and hidden from everyone. For 14 days, signing in shows only "Keep my account". After that, the scheduled job (`flask run-jobs`) erases your data: profile, photo, learners, open times, and invites. Messages you sent become "Message deleted", and upcoming sessions are cancelled with an email to the other person.
+- **Why a placeholder row stays.** The other person still needs their record of past sessions and payments. So your row stays, but empty: no email, name, birth date, photo, or working password. It reads as "Former client" or "Former tutor". An audit-log entry records only the internal id.
+- **Jobs must be safe to run twice.** The deletion job skips accounts already erased, and a test runs it twice to prove it.
+- **Feedback and cookies.** Every page has a "Send feedback" link, which records the page path but not the query string. The cookie notice is just a notice, not a consent banner, because Tutivo stores nothing optional. The browser tests now start as visitors who already dismissed it, so it never covers a button mid-test.
