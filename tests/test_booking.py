@@ -24,6 +24,7 @@ def tutor(db):
     profile.payment_mode, profile.rate_cents = "manual", 4500
     profile.min_notice_hours, profile.buffer_minutes = 0, 0
     profile.cancellation_policy_text = "Please cancel a day ahead."
+    profile.setup_completed_at = utcnow()
     for day in range(7):
         availability.add_rule(user.id, day, 0, 1440)
     db.session.commit()

@@ -318,3 +318,69 @@ def test_messages_list_and_report_pages(page, live_server, live_app, who):
     page.goto(f"{live_server}/account/report/user/{live_app.config['BROWSER_TUTOR_ID']}")
     if who == "sam@example.com":
         check(page)
+
+
+def test_earnings_and_payments_pages(page, live_server):
+    sign_in(page, live_server)
+    page.goto(f"{live_server}/tutor/earnings")
+    check(page)
+
+
+def test_client_payments_page(page, live_server):
+    sign_in(page, live_server, email="sam@example.com")
+    page.goto(f"{live_server}/my/payments")
+    check(page)
+
+
+def test_paid_session_flow_in_browser(browser, live_server, live_app):
+    """Complete a session as the tutor, then the student sees Payment due and pays."""
+    from datetime import timedelta
+
+    from app.extensions import db
+    from app.models import TutoringSession, User
+    from app.utils.timeutil import utcnow
+
+    with live_app.app_context():
+        tutor_user = db.session.get(User, live_app.config["BROWSER_TUTOR_ID"])
+        tutor_user.tutor_profile.payment_mode = "manual"
+        tutor_user.tutor_profile.rate_cents = 4500
+        tutor_user.tutor_profile.payment_methods = [{"method": "venmo", "handle": "avery-demo"}]
+        start = utcnow() - timedelta(minutes=30)
+        session = TutoringSession(
+            tutor_id=tutor_user.id,
+            client_id=live_app.config["BROWSER_STUDENT_ID"],
+            subject="Latin",
+            starts_at=start,
+            ends_at=start + timedelta(hours=1),
+            status="confirmed",
+            requested_by=live_app.config["BROWSER_STUDENT_ID"],
+            mode="online",
+            price_cents=4500,
+            rate_cents_snapshot=4500,
+        )
+        db.session.add(session)
+        db.session.commit()
+        session_id = session.id
+
+    tutor = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(tutor, live_server)
+    tutor.goto(f"{live_server}/sessions/{session_id}")
+    tutor.click("button:has-text('Mark completed')")
+    tutor.wait_for_load_state("networkidle")
+    assert "Payment due" in tutor.content()
+    assert run_axe(tutor) == []
+
+    student = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+    sign_in(student, live_server, email="sam@example.com")
+    student.goto(f"{live_server}/sessions/{session_id}")
+    assert student.locator("a:has-text('Pay $45 with Venmo')").count() == 1
+    assert run_axe(student) == []
+    student.click("button:has-text('I’ve paid'), button:has-text(\"I've paid\")")
+    student.wait_for_load_state("networkidle")
+    assert "Waiting for Avery to confirm" in student.content()
+
+    tutor.goto(f"{live_server}/home")
+    tutor.click("button:has-text('Received')")
+    tutor.wait_for_load_state("networkidle")
+    tutor.goto(f"{live_server}/sessions/{session_id}")
+    assert ">Paid<" in tutor.content().replace("\n", "").replace("  ", "")
