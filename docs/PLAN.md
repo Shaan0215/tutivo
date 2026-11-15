@@ -17,19 +17,55 @@ Companion documents:
 
 ---
 
+## 0. Strategy (read this first; it overrides the phase order in §6)
+
+**Why this project exists.** The owner is a 15-year-old student at TJHSST who wants this to be a meaningful part of a selective college application. A five-advisor review reached one conclusion: the code and the polish count for almost nothing with admissions readers. Two things count: real people depending on the product over time, vouched for by an adult, and the owner's own understanding of how it works.
+
+**What that means for the build:**
+
+1. **Users before features.** Ship the smallest version that solves the top problem, put it in front of real tutors, then build what they ask for.
+2. **The problems are already known.** The owner interviewed tutors. Their top two problems:
+   - **Availability.** Clients keep asking for times the tutor isn't free, and finding a time takes too many messages.
+   - **Getting paid.** Tutors dislike asking for money. They want clients to set up automatic payment that pays out after a session is completed.
+3. **Pilot group.** Latin tutors at TJHSST, with the Latin teacher as adult sponsor. Then the owner's friends who tutor.
+4. **The owner must learn it.** Every phase ends with a short lesson and a few questions the owner answers in their own words (see CLAUDE.md). The owner is open about using AI tools and never hides it when asked.
+5. **School comes first.** The owner has a few hours a week. Phases must be small enough to finish in one or two sittings.
+
+### Milestones
+
+**Milestone A: pilot version (target: 4 to 6 weeks).** Only these tasks from §6:
+
+- Phase 0 (setup) and Phase 1 (foundation), with only the models Milestone A needs.
+- Phase 2 (accounts and security), all of it.
+- Phase 3 (design system and app shell), all of it.
+- From Phase 4: tutor setup, tutor profile page, invite link and QR code, **availability editor**, **booking flow from open times**, session detail and lifecycle (confirm, decline, cancel, complete), tutor dashboard, client home, and payment tracking (manual: the "Stage 1" list in §2).
+- From Phase 5: verification, password reset, and the session emails (requested, confirmed, cancelled, 24-hour reminder), plus the "Add to Calendar" file.
+- From Phase 6: Privacy Policy, Terms, cookie notice, About and Contact, delete account, report and block, and the admin metrics page.
+- Phase 8 (deployment).
+
+**Milestone B: pilot (8 weeks of real use).** Onboard the TJ Latin tutors with the teacher sponsor. Fix what breaks. Record weekly numbers from the metrics page. Collect feedback every week.
+
+**Checkpoint (3 months after the pilot starts).** If at least 5 tutors use it in a typical week with real students, continue to Milestone C. If not, find out why before building anything else.
+
+**Milestone C: autopay** (§2 Stage 2). Requires a parent as the account owner.
+
+**Backlog (build only when users ask):** messaging, recurring series, session summaries, directory and search, email invites, statements and CSV export, calendar views and feeds, data export, PWA, and everything in §8.
+
+---
+
 ## 1. Owner decisions
 
 These need the owner's input. Each has a recommended default so work can continue; the default applies until the owner says otherwise.
 
 | # | Decision | Recommended default | Needed by |
 |---|----------|--------------------|-----------|
-| D1 | **Product name.** Several existing businesses use "TutorHub". A conflict could force a rename after launch. | Keep "TutorHub" during the build. The name lives in one config value (`APP_NAME`) so a rename is a one-line change. Check the name against the USPTO trademark search and domain availability before buying a domain. | Phase 8 |
-| D2 | **Operator of record.** Legal pages, the domain, hosting billing, and any future Stripe account need a responsible adult. | If the owner is under 18, a parent or guardian is listed as the operator and owns the billing accounts. The owner is credited as the builder. | Phase 6 |
-| D3 | **Who logs in for v1.** | Tutors (13+; under 18 needs guardian confirmation), and clients who are parents/guardians or adult learners (18+). Students under 18 are **learner profiles inside a parent's account** and do not log in. See TRUST_AND_SAFETY.md §4. | Phase 1 |
-| D4 | **Public tutor directory at launch.** | Invite-first. The directory exists but is **opt-in and off by default** for every tutor. | Phase 4 |
-| D5 | **Payments.** | Track payments, don't process them (see §2). | Phase 4 |
-| D6 | **Domain.** | Buy one `.com` (roughly $10 to $15 a year) once D1 is settled. | Phase 8 |
-| D7 | **Hosting budget.** | Before signing up for anything paid, present the current prices and wait for approval. | Phase 8 |
+| D1 | **Product name.** | **Decided: Tutivo.** The name lives in one config value (`APP_NAME`). The repo and folder keep the name `tutorhub` for now. `tutivo.com` is taken, so check `tutivo.app` and similar, and run a USPTO trademark search before buying. | Phase 8 |
+| D2 | **Operator of record.** Legal pages, the domain, hosting billing, and the Stripe account need a responsible adult. | **Decided: the owner is 15, so a parent or guardian is the operator** and owns the billing accounts. The owner is credited as the builder. The parent must agree before Phase 8. | Phase 8 |
+| D3 | **Who logs in.** | **Decided: anyone 13 or older can create an account and use the app on their own, as a tutor or a student.** For children under 13, a parent creates the account and adds the child as a learner. See TRUST_AND_SAFETY.md §4. | Phase 1 |
+| D4 | **Public tutor directory at launch.** | Invite-first. The directory is in the backlog. | Backlog |
+| D5 | **Payments.** | **Decided: manual tracking for the pilot, then autopay through Stripe** (see §2). | Milestone C |
+| D6 | **Domain.** | Buy one once D1's checks pass (roughly $10 to $20 a year). | Phase 8 |
+| D7 | **Hosting budget.** | **Decided: the owner is willing to pay once it's complete.** Still present current prices and wait for approval before any sign-up. | Phase 8 |
 | D8 | **Code license.** | "All rights reserved" for now. Going open source later is easy, but it can't be undone. | Phase 9 |
 | D9 | **Repo visibility.** | Private until Phase 9, then public. | Phase 9 |
 | D10 | **Support email.** | `support@<domain>` forwarded to the owner's inbox (Cloudflare Email Routing is free). The owner's personal email never appears in the app. | Phase 8 |
@@ -38,9 +74,11 @@ These need the owner's input. Each has a recommended default so work can continu
 
 ## 2. Payments strategy
 
-### Recommendation: track payments, don't process them (v1)
+Tutors told the owner they dislike asking clients for money and want automatic payment after each session. That is the goal. It ships in two stages, because autopay needs an adult-owned Stripe account, a legal review, and a product people already use.
 
-Money does **not** move through TutorHub in v1. Tutors keep getting paid the way they already are (Venmo, Zelle, PayPal, Cash App, cash, check). TutorHub makes the amount owed clear and the record keeping effortless.
+### Stage 1 (Milestone A, the pilot): track payments, don't process them
+
+Money does **not** move through the app in the pilot. Many school peer tutors are unpaid, so the pilot doesn't depend on payments at all. Tutors keep getting paid the way they already are (Venmo, Zelle, PayPal, Cash App, cash, check). TutorHub makes the amount owed clear and the record keeping effortless.
 
 Why:
 
@@ -66,15 +104,23 @@ v1 payment features:
 
 Data model: keep a separate `payments` table (amount in cents, method, status, timestamps, nullable `external_id`), even though v1 only records manual payments. Phase 2 can then plug in without a migration headache.
 
-### Later: process payments with Stripe Connect (post-launch, only if tutors ask for it)
+### Stage 2 (Milestone C): autopay with Stripe Connect
 
-Only when all three are true: tutors actually request it, an adult owns the platform account, and an adult has reviewed the legal terms.
+**Before starting:** the parent (D2) creates and owns the Stripe platform account, the parent reads the Terms and Refund Policy updates, and the checkpoint in §0 has passed. Before building, check Stripe's current age rules for connected accounts: tutors under 18 will probably need a parent to own their payout account.
 
-- Stripe Connect **Express** accounts. Stripe hosts tutor onboarding and identity verification, and pays tutors out directly.
-- Stripe **Checkout** (hosted payment page), so card numbers never touch TutorHub's servers.
-- Charge when the tutor confirms, or after the session is completed (tutor's choice).
-- Any platform fee is 0% at first. If one is ever added, it's shown as its own line before payment, and who pays the Stripe processing fee is stated up front.
-- Webhooks with signature verification and idempotency keys. Refunds follow the tutor's cancellation policy.
+How it works:
+
+- [ ] Tutors turn on payouts through Stripe Connect **Express**. Stripe hosts the onboarding, verifies identity, and pays the tutor's bank account directly. Money never sits in an account the owner controls.
+- [ ] A client saves a card once on a **Stripe-hosted page**. Card numbers never touch the app's servers. The payer must be 18 or older, so students under 18 have a parent add the card.
+- [ ] Autopay is a clear opt-in per tutor: "Pay {tutor} automatically after each completed session." It can be turned off in one click at any time.
+- [ ] When the tutor marks a session completed, the client gets an email with the amount. The card is charged **24 hours later** unless the client flags a problem. Flagging pauses the charge and notifies the tutor.
+- [ ] The amount charged is always the price shown at booking. A test asserts it.
+- [ ] Stripe's processing fee (roughly 2.9% plus 30 cents per charge in the U.S.; confirm the current rate) is shown to the tutor before they turn payouts on. The platform takes 0%.
+- [ ] Failed charges: notify both sides, retry once, then fall back to manual "Payment due".
+- [ ] Refunds: the tutor can refund a charge in full or in part from the session page. The Refund Policy page is updated before launch.
+- [ ] Webhooks with signature verification and idempotency keys. Every charge and payout is recorded in the `payments` table.
+- [ ] Receipts by email for every charge.
+- [ ] A separate security review of all payment code before it goes live.
 
 **Never:** store card numbers, build a custom card form, or collect money into a personal account and pay tutors manually.
 

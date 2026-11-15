@@ -207,6 +207,8 @@ TutorHub sounds like a calm, competent assistant.
 
 Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the owner explicitly asked for it.
 
+**Apple's design language wins.** If something on this list is also what Apple's Human Interface Guidelines call for (frosted glass on navigation chrome, for example), keep the Apple pattern. The list targets lazy defaults, not Apple conventions.
+
 - [ ] Purple-to-blue (or any) gradient backgrounds
 - [ ] Gradient text in a hero or heading
 - [ ] Emojis in headings, buttons, or emails

@@ -8,7 +8,20 @@ TutorHub started as a CS50 final project (Flask + SQLite) and is being rebuilt i
 - `docs/DESIGN.md`: the design system and copy rules. Binding for all UI.
 - `docs/TRUST_AND_SAFETY.md`: security, privacy, minors, legal pages, accessibility. Binding.
 
-Find the first phase in `docs/PLAN.md` with unchecked boxes and work on that phase only.
+**`docs/PLAN.md` §0 (Strategy) decides what gets built and in what order.** Work only on Milestone A tasks until the owner says the pilot has passed its checkpoint. Find the first phase with unchecked Milestone A tasks and work on that phase only.
+
+The product name is **Tutivo** (`APP_NAME`). The repo and folder are still called `tutorhub`.
+
+## Teaching the owner (as important as the code)
+
+The owner needs to understand this project well enough to explain and defend it without help. At the end of every phase:
+
+- Walk through what was built, file by file, in plain language (10 minutes of reading at most).
+- Ask the owner 3 to 5 questions about how it works and wait for their answers in their own words. Correct gently.
+- Give one small hands-on task the owner does themselves (run a command, read a function and say what it does, make a one-line change and commit it).
+- Add the phase's key ideas to `docs/LEARNING_LOG.md`.
+
+The owner is open about using AI tools. Never write anything (README, commit history, About page) that claims or implies the owner wrote code they didn't. Keep the co-author lines on commits.
 
 ## How to work with the owner
 

@@ -112,18 +112,25 @@ The only services that touch user data are listed here and in the Privacy Policy
 
 TutorHub will have children in its data (learners) and possibly teenagers as tutors. The v1 design keeps children from ever interacting with the site directly.
 
-**Account rules (PLAN.md decision D3)**
-- **Under 13:** cannot create an account. A parent or guardian creates a client account and adds the child as a learner (first name and grade only). This means TutorHub never collects personal information directly from a child under 13, which is the situation the U.S. COPPA law regulates.
-- **13 to 17:** can create a **tutor** account only with guardian confirmation. Clients must be 18 or older (a parent, guardian, or adult learner).
-- **18 and older:** tutor or client.
+**Account rules (PLAN.md decision D3, decided by the owner)**
+- **Under 13:** cannot create an account. A parent or guardian creates a client account and adds the child as a learner (first name and grade only). This means the app never collects personal information directly from a child under 13, which is the situation the U.S. COPPA law regulates.
+- **13 and older:** can create a tutor or student account and use the app fully on their own. No guardian confirmation is required.
+- The owner's decision replaces the guardian confirmation flow below. **Skip the "Guardian confirmation" checklist and the `guardian_email` fields.** Keep the age bracket, because the protections for 13 to 17 year olds depend on it.
+
+**Protections for users aged 13 to 17 (no parent involvement needed)**
+- [ ] Shown to others as first name plus last initial.
+- [ ] In-person sessions are off by default. Turning them on shows the safety tips (§8).
+- [ ] Never listed in a public directory.
+- [ ] Report and block are one tap away in every conversation and on every session.
+- [ ] Contact between an adult and a 13 to 17 year old only exists after an invite link or accepted request, and stays inside the app.
+- [ ] Saving a card for autopay requires a payer aged 18 or older (PLAN.md §2).
+- [ ] The Privacy Policy has a plain section for teens and parents, including how a parent can ask for a teen's account to be deleted.
 
 **Neutral age screen**
 - [ ] Signup asks for birth **month and year** in neutral dropdowns, with no default and no hint about what answer is "allowed". (This follows FTC guidance on age screens.)
 - [ ] Only the computed age bracket is stored. The month and year are discarded.
 - [ ] Under 13: a plain message ("TutorHub accounts are for people 13 and older. A parent or guardian can create an account and add you as a learner."). Nothing entered is stored. Retrying immediately with a different age is blocked for that browser session.
-- [ ] 13 to 17 choosing "client": a message that client accounts are for adults, with an option to sign up as a tutor instead.
-
-**Guardian confirmation for tutors aged 13 to 17**
+**Guardian confirmation for tutors aged 13 to 17 (NOT USED: superseded by the owner's decision above)**
 - [ ] The teen enters a guardian's email. The guardian receives an email explaining what TutorHub is, what data is collected, and what the teen will be able to do, with "Confirm" and "This isn't right" links.
 - [ ] Until confirmed, the account can set up its profile but can't send invites, accept connections, or be listed.
 - [ ] Teen tutor defaults: never listed in the public directory (invite links only), shown publicly as first name plus last initial, and in-person sessions off by default.
