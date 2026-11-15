@@ -1,7 +1,9 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/auth.html" %}
 {% block title %}Check your email · {{ app_name }}{% endblock %}
+{% block heading %}Check your email{% endblock %}
 {% block content %}
-  <h1>Check your email</h1>
-  <p>If {{ email }} has an account, we sent it a link to reset the password. The link works for 30 minutes.</p>
-  <p><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
+  <p class="text-callout">If <strong class="font-semibold">{{ email }}</strong> has an account, we sent it a link to reset the password. The link works for 30 minutes.</p>
+{% endblock %}
+{% block below_card %}
+  <p class="mt-6 text-center text-callout"><a href="{{ url_for('auth.login') }}">Back to sign in</a></p>
 {% endblock %}

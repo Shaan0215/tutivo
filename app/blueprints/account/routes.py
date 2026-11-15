@@ -1,4 +1,4 @@
-from flask import flash, redirect, render_template, url_for
+from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user
 
 from app.blueprints.account import bp
@@ -9,6 +9,7 @@ from app.blueprints.account.forms import (
 )
 from app.extensions import db, limiter
 from app.forms import ButtonForm
+from app.models.user import THEMES
 from app.services import accounts, tokens
 
 
@@ -116,4 +117,15 @@ def resend_verification():
     if ButtonForm().validate_on_submit() and not current_user.is_verified:
         accounts.send_verification_email(current_user)
         flash(f"We sent a new link to {current_user.email}.", "success")
+    return redirect(url_for("account.settings"))
+
+
+@bp.post("/appearance")
+@login_required
+def update_appearance():
+    form = ButtonForm()
+    theme = request.form.get("theme")
+    if form.validate_on_submit() and theme in THEMES:
+        current_user.theme_preference = theme
+        db.session.commit()
     return redirect(url_for("account.settings"))

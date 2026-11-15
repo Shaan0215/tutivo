@@ -1,11 +1,12 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/auth.html" %}
 {% from "components/forms.html" import field %}
+{% from "components/ui.html" import button %}
 {% block title %}Choose a new password · {{ app_name }}{% endblock %}
+{% block heading %}Choose a new password{% endblock %}
 {% block content %}
-  <h1>Choose a new password</h1>
-  <form method="post" novalidate>
+  <form method="post" novalidate class="flex flex-col gap-6">
     {{ form.csrf_token }}
     {{ field(form.password) }}
-    <button type="submit">Save password</button>
+    {{ button("Save password", kind="primary", block=True) }}
   </form>
 {% endblock %}

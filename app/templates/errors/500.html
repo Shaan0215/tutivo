@@ -1,7 +1,10 @@
-{% extends "layouts/base.html" %}
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import link_button %}
 {% block title %}Something broke on our side · {{ app_name }}{% endblock %}
 {% block content %}
-  <h1>Something broke on our side</h1>
-  <p>It isn't anything you did. Try again in a minute.</p>
-  <p><a href="{{ url_for('public.index') }}">Go to the home page</a></p>
+  <section class="max-w-[680px] py-12">
+    <h1 class="text-title-1">Something broke on our side</h1>
+    <p class="mt-4 text-callout text-secondary">It isn't anything you did. Try again in a minute.</p>
+    <div class="mt-8">{{ link_button("Go to the home page", url_for('public.index'), kind="primary") }}</div>
+  </section>
 {% endblock %}

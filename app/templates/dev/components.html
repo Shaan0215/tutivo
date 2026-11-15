@@ -1,0 +1,129 @@
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import button, link_button, card, status, avatar, stat, empty_state, list_group, list_row, segmented, toggle, dialog %}
+{% from "components/icons.html" import icon, ICON_PATHS %}
+{% block title %}Components · {{ app_name }}{% endblock %}
+{% block content %}
+  <h1 class="text-title-1">Components</h1>
+  <p class="mt-2 text-callout text-secondary">Every building block in DESIGN.md §7. Local only. Data on this page is made up.</p>
+
+  <div class="mt-12 flex flex-col gap-12">
+    <section aria-labelledby="type-title">
+      <h2 id="type-title" class="mb-6 text-title-2">Type</h2>
+      <div class="card flex flex-col gap-3">
+        <p class="text-display font-semibold">Display</p>
+        <p class="text-title-1 font-semibold">Title 1</p>
+        <p class="text-title-2 font-semibold">Title 2</p>
+        <p class="text-title-3 font-semibold">Title 3</p>
+        <p class="text-headline font-semibold">Headline</p>
+        <p class="text-body">Body text for paragraphs and default content.</p>
+        <p class="text-callout">Callout for secondary blocks.</p>
+        <p class="text-footnote text-secondary">Footnote for metadata and helper text.</p>
+        <p class="text-caption font-medium uppercase text-secondary">Caption</p>
+        <p class="text-body tabular-nums">Tabular numbers: 4:00 to 5:00 PM · $1,234.50</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="buttons-title">
+      <h2 id="buttons-title" class="mb-6 text-title-2">Buttons</h2>
+      <div class="card flex flex-wrap items-start gap-4">
+        {{ button("Request session", kind="primary", type="button", icon_name="calendar") }}
+        {{ button("Secondary", type="button") }}
+        {{ button("Plain", kind="plain", type="button") }}
+        {{ button("Cancel session", kind="destructive", type="button") }}
+        {{ button("Loading", kind="secondary", type="button", attrs={"aria-busy": "true"}) }}
+        <div>{{ button("Confirm", type="button", disabled=True, disabled_reason="Pick a time first.", attrs={"id": "confirm-demo"}) }}</div>
+      </div>
+    </section>
+
+    <section aria-labelledby="fields-title">
+      <h2 id="fields-title" class="mb-6 text-title-2">Fields</h2>
+      <div class="card grid gap-6 md:grid-cols-2">
+        <div class="field">
+          <label class="field-label" for="demo-name">First name</label>
+          <input id="demo-name" class="input" value="Avery" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field-label" for="demo-email">Email</label>
+          <input id="demo-email" class="input" type="email" value="not-an-email" aria-invalid="true" aria-describedby="demo-email-error" autocomplete="off">
+          <p id="demo-email-error" class="field-error">Enter an email address like name@example.com.</p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="demo-zone">Time zone</label>
+          <select id="demo-zone" class="input"><option>America/New_York</option><option>America/Chicago</option></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="demo-disabled">Disabled</label>
+          <input id="demo-disabled" class="input" value="Can't change this" disabled aria-describedby="demo-disabled-help">
+          <p id="demo-disabled-help" class="field-help">Helper text explains why.</p>
+        </div>
+        <label class="flex cursor-pointer items-start gap-3 text-callout"><input type="checkbox" class="check mt-0.5">Keep me signed in for 30 days</label>
+      </div>
+    </section>
+
+    <section aria-labelledby="controls-title">
+      <h2 id="controls-title" class="mb-6 text-title-2">Segmented control and toggle</h2>
+      <div class="card flex flex-col gap-6">
+        {{ segmented("demo-range", [("upcoming", "Upcoming"), ("past", "Past")], "upcoming", "Sessions to show") }}
+        {{ segmented("demo-view", [("week", "Week"), ("month", "Month")], "month", "Calendar view") }}
+        {{ toggle("demo-autoconfirm", "Auto-confirm requests", checked=True, description="New requests are confirmed right away.") }}
+        {{ toggle("demo-email", "Email me about new messages") }}
+      </div>
+    </section>
+
+    <section aria-labelledby="lists-title">
+      <h2 id="lists-title" class="mb-6 text-title-2">Lists, status, and avatars</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        {% call list_group("Upcoming") %}
+          {{ list_row("Avery Demo", "Latin · Tue, Nov 18", "4:00 PM", href="#lists-title", leading=avatar("Avery", "Demo")) }}
+          {{ list_row("Morgan Demo", "Algebra · Wed, Nov 19", "5:30 PM", href="#lists-title", leading=avatar("Morgan", "Demo")) }}
+          {{ list_row("Jordan D.", "Chemistry · Thu, Nov 20", "$45.00", leading=avatar("Jordan", "D")) }}
+        {% endcall %}
+        <div class="card flex flex-col gap-3">
+          {{ status("Pending", "orange") }}
+          {{ status("Confirmed", "green") }}
+          {{ status("Live now", "red") }}
+          {{ status("Completed") }}
+          {{ status("Payment due", "orange") }}
+          <div class="mt-2 flex items-center gap-3">
+            {{ avatar("Avery", "Demo", size=32) }}{{ avatar("Avery", "Demo", size=40) }}{{ avatar("Avery", "Demo", size=48) }}{{ avatar("Avery", "Demo", size=64) }}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="cards-title">
+      <h2 id="cards-title" class="mb-6 text-title-2">Cards, stats, and empty states</h2>
+      <div class="grid gap-6 md:grid-cols-3">
+        {{ stat("This week", "$180.00", "4 sessions") }}
+        {{ stat("Hours", "12.5") }}
+        {% call card("Clients") %}
+          {{ empty_state("Your clients will appear here.", "Send invite", "#cards-title") }}
+        {% endcall %}
+      </div>
+    </section>
+
+    <section aria-labelledby="dialog-title-section">
+      <h2 id="dialog-title-section" class="mb-6 text-title-2">Dialog and toast</h2>
+      <div class="card flex flex-wrap items-center gap-4">
+        <button type="button" class="btn btn-destructive" data-dialog-open="demo-dialog">Cancel session</button>
+        <div class="toast">Session confirmed. <button type="button" class="btn btn-plain">Undo</button></div>
+      </div>
+      {% call dialog("demo-dialog", "Cancel Tue, Nov 18 with Avery?") %}
+        <p class="text-callout text-secondary">This can't be undone. Avery will get an email.</p>
+        <div class="mt-6 flex justify-end gap-3">
+          <button type="button" class="btn btn-secondary" data-dialog-close>Keep session</button>
+          <button type="button" class="btn btn-destructive" data-dialog-close>Cancel session</button>
+        </div>
+      {% endcall %}
+    </section>
+
+    <section aria-labelledby="icons-title">
+      <h2 id="icons-title" class="mb-6 text-title-2">Icons</h2>
+      <div class="card grid grid-cols-4 gap-6 sm:grid-cols-8">
+        {% for name in ICON_PATHS %}
+          <div class="flex flex-col items-center gap-2 text-caption text-secondary">{{ icon(name) }}<span>{{ name }}</span></div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}
