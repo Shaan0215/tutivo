@@ -1,0 +1,31 @@
+{#
+  Email layout (HTML part). Every email also has a plain-text part.
+  Emails can't load the site's CSS, so styles are inline here. Readable in light
+  and dark, no images needed, no tracking (TRUST_AND_SAFETY.md §10). Phase 5
+  sends real emails with it.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="supported-color-schemes" content="light dark">
+  <title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f7;">
+    <tr><td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
+        <tr><td style="padding:0 0 16px;font-size:20px;font-weight:600;">{{ app_name }}</td></tr>
+        <tr><td style="background:#ffffff;border:1px solid #d2d2d7;border-radius:16px;padding:24px;font-size:16px;line-height:24px;">
+          {% block content %}{% endblock %}
+        </td></tr>
+        <tr><td style="padding:16px 0;font-size:13px;line-height:18px;color:#6e6e73;">
+          {% block footer %}{% endblock %}
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>
