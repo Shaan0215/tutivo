@@ -93,6 +93,9 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "TERMS_VERSION": env.get("TERMS_VERSION", "draft-1"),
         # Extra image host allowed by the Content Security Policy (R2, Phase 4a).
         "IMAGE_HOST": env.get("R2_PUBLIC_URL", ""),
+        # D11: may students aged 13 to 17 send requests to adult tutors found in
+        # search? The owner chose yes. Set to false for invite and roster only.
+        "TEEN_SEARCH_ENABLED": _bool(env.get("TEEN_SEARCH_ENABLED"), default=True),
         # The "Test site" banner on staging (Phase 3.5).
         "SHOW_TEST_BANNER": _bool(env.get("SHOW_TEST_BANNER")),
     }
