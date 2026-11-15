@@ -41,7 +41,8 @@ Define these as CSS variables in `static/src/app.css` and expose them to Tailwin
 | `--on-accent` | `#FFFFFF` | `#FFFFFF` | Text on the accent fill |
 | `--green` | `#34C759` | `#30D158` | Status dot: confirmed / online |
 | `--orange` | `#FF9F0A` | `#FF9F0A` | Status dot: pending / upcoming / payment due |
-| `--red` | `#FF3B30` | `#FF453A` | Status dot: live now / alert. Destructive button text. |
+| `--red` | `#FF3B30` | `#FF453A` | Status dot: live now / alert. Error borders. |
+| `--red-text` | `#B8000F` | `#FF8A80` | Destructive button text and error messages (**see §2.3**) |
 | `--glass` | `rgb(255 255 255 / 0.75)` | `rgb(28 28 30 / 0.75)` | Sticky header, sidebar, and tab bar only |
 
 ### 2.2 How color is used
@@ -61,7 +62,8 @@ Define these as CSS variables in `static/src/app.css` and expose them to Tailwin
   | payment client_reported | orange | Marked paid by client |
   | payment paid | none | Paid |
 
-- Red is for "live" and real alerts. Destructive actions use red **text** on a secondary button, plus a confirmation dialog. There are no red filled buttons.
+- Red is for "live" and real alerts. Destructive actions use `--red-text` on a secondary button, plus a confirmation dialog. There are no red filled buttons.
+- Links inside sentences are underlined, so color isn't the only clue (WCAG 1.4.1). Navigation links and buttons aren't.
 - No gradients anywhere, including buttons, backgrounds, text, and borders.
 
 ### 2.3 Contrast decisions (deviations from the original spec, and why)
@@ -77,6 +79,14 @@ The original palette was checked against WCAG 2.2 AA, which requires 4.5:1 for n
 Pairs that pass and are used as specified: `#1D1D1F` on light surfaces, `#F5F5F7` on dark surfaces, `#8E8E93` on black (about 6.4:1) and on `#1C1C1E` (about 5.2:1).
 
 The status dots (orange about 2.1:1 and green about 2.2:1 on white) don't reach 3:1. That's why status is never conveyed by color alone.
+
+Found by the automated accessibility check in Phase 3 and fixed (approved by the owner):
+
+| Pair | Ratio | Decision |
+|---|---|---|
+| `#FF3B30` text on `--fill` | about 3.0:1 | Destructive text uses `--red-text`: `#B8000F` in light (about 5.1:1 on `--fill-hover`), `#FF8A80` in dark (about 5.0:1 on `#3A3A3C`). |
+| `--text-secondary` initials on `--fill` | 4.15:1 light, 4.27:1 dark | Avatar initials use `--text`. |
+| `#0A84FF` text on `#2C2C2E` | 3.82:1 | The current nav item keeps `--text` for its label; only its icon is accent. |
 
 Phase 7 re-verifies every pair with an automated contrast check.
 
@@ -128,7 +138,7 @@ Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card.
 
 - **Spacing scale (px):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Nothing else.
   - Inside cards: `p-6` (24px). Between cards: `gap-6`. Between page sections: 48px. Landing page sections: 96px.
-  - Form fields: label to input 8px, field to field 20px. Group related fields in a card.
+  - Form fields: label to input 8px, field to field 24px. Group related fields in a card.
 - **Radii:** cards and sheets `rounded-2xl` (16px). List groups `rounded-xl` (12px). Buttons, inputs, and segmented controls `rounded-lg` (8px). Avatars and status dots fully round. Pills: none (no "pill badge" components).
 - **Layout widths:** the app content area is max 1120px, reading text max 680px, and auth cards 400px.
 - **App shell:**
@@ -164,7 +174,7 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 - **Card:** `--surface`, a 1px `--border`, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action.
 - **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
 - **Status label:** an 8px dot and a 13px label (§2.2).
-- **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text-secondary` initials. No random colors per user.
+- **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text` initials (§2.3). No random colors per user.
 - **Stat:** a caption label, a large `tabular-nums` number, and an optional footnote comparison ("+2 vs last week"). Never a fake trend.
 - **Empty state:** one short sentence saying what will appear here, and one action. No illustrations, mascots, or emojis.
 - **Dialog:** native `<dialog>` with focus trapping, Escape to close, and focus returned to the trigger. Destructive confirmations name the exact thing being deleted.

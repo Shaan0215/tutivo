@@ -208,7 +208,7 @@ Each page lives as a versioned Markdown file (`content/legal/*.md`) with an effe
 ## 7. Fair practices (no dark patterns)
 
 - [ ] **No hidden fees.** The price shown before booking equals the amount recorded, every time. A test asserts it.
-- [ ] No pre-checked boxes anywhere.
+- [ ] No pre-checked boxes anywhere. *(Owner decision, 2026-11-14: consent, payment, and marketing choices are never pre-selected. A harmless setting can start with a sensible default, such as "Online" in tutor setup, per DESIGN.md §11.1 rule 3.)*
 - [ ] Cancelling a session, ending a connection, unsubscribing, and deleting an account are each one clear path, with no trick wording.
 - [ ] No fake urgency or scarcity ("Only 2 spots left!", countdown timers). Showing real open times is fine. Turning them into pressure isn't.
 - [ ] No nagging. Prompts like "turn on notifications" or "finish your profile" appear at most once per session and can be dismissed.
