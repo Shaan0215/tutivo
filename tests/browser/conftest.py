@@ -92,6 +92,7 @@ def live_app(tmp_path_factory):
         profile = tutor_service.get_or_create_profile(user)
         tutor_service.add_subject(profile, "Latin", "AP")
         profile.payment_mode, profile.rate_cents = "manual", 4500
+        profile.setup_completed_at = utcnow()  # so /home is the dashboard
         for weekday in (4, 5, 6):  # Fri to Sun, all day, so there are always open times
             availability.add_rule(user.id, weekday, 0, 1440)
         db.session.commit()
@@ -126,6 +127,38 @@ def live_app(tmp_path_factory):
         app.config["BROWSER_REPORT_ID"] = report.id
         app.config["BROWSER_INVITE_PATH"] = f"/i/{connections.link_invite(user).token}"
         app.config["BROWSER_TUTOR_ID"] = user.id
+
+        # Phase 7: ids for the pages that need one, so every page gets checked.
+        from app.models import Learner
+        from app.services import booking, tokens
+
+        parent = db.session.scalar(db.select(User).filter_by(email="pat@example.com"))
+        learner = Learner(parent_id=parent.id, first_name="Riley", grade_level="5th grade")
+        db.session.add(learner)
+        leaving = User(
+            email="leaving@example.com",
+            role="student",
+            first_name="Lee",
+            last_name="Demo",
+            timezone="America/New_York",
+            birth_month=1,
+            birth_year=date.today().year - 20,
+            email_verified_at=utcnow(),
+            deletion_requested_at=utcnow(),
+        )
+        leaving.set_password(PASSWORD)
+        db.session.add(leaving)
+        db.session.commit()
+        slot = booking.bookable_slots(user, 60)[5].starts_at
+        session = booking.request_session(
+            student, user, start=slot, minutes=60, subject="Latin", mode="online"
+        )
+        app.config["BROWSER_SESSION_ID"] = session.id
+        app.config["BROWSER_LEARNER_ID"] = learner.id
+        app.config["BROWSER_CONNECTION_ID"] = connections.get_connection(user.id, student.id).id
+        app.config["BROWSER_RESET_PATH"] = (
+            f"/auth/reset/{tokens.make_token(tokens.RESET_PASSWORD, student)}"
+        )
     return app
 
 
