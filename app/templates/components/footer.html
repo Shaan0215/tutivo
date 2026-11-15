@@ -1,8 +1,15 @@
-<footer class="mx-auto w-full max-w-[1120px] px-4 py-8 text-footnote text-secondary md:px-8">
+{# Every page: who runs Tutivo, the legal pages, and Contact (TRUST_AND_SAFETY.md §5.4). #}
+<footer class="{{ 'mt-12 border-t border-border pt-6' if footer_inline else 'mx-auto w-full max-w-[1120px] px-4 py-8 md:px-8' }} text-footnote text-secondary">
   <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
+    <a href="{{ url_for('public.about') }}" class="text-secondary">About</a>
+    <a href="{{ url_for('public.contact') }}" class="text-secondary">Contact</a>
     <a href="{{ url_for('public.terms') }}" class="text-secondary">Terms</a>
     <a href="{{ url_for('public.privacy') }}" class="text-secondary">Privacy</a>
+    <a href="{{ url_for('public.refunds') }}" class="text-secondary">Refunds</a>
+    <a href="{{ url_for('public.guidelines') }}" class="text-secondary">Community Guidelines</a>
+    <a href="{{ url_for('public.accessibility') }}" class="text-secondary">Accessibility</a>
     <a href="{{ url_for('public.cookies') }}" class="text-secondary">Cookies</a>
     <a href="{{ url_for('public.feedback', **({'from': request.path} if request.path != url_for('public.feedback') else {})) }}" class="text-secondary">Send feedback</a>
   </nav>
+  <p class="mt-4">{{ app_name }} is run by {{ operator_name }}.</p>
 </footer>

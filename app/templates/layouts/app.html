@@ -38,7 +38,7 @@
       <h1 class="mb-8 text-title-1">{% block page_title %}{% endblock %}</h1>
       {% include "components/messages.html" %}
       {% block content %}{% endblock %}
-      <p class="mt-12 text-footnote md:hidden"><a href="{{ url_for('public.feedback', **{'from': request.path}) }}" class="text-secondary">Send feedback</a></p>
+      {% with footer_inline = true %}{% include "components/footer.html" %}{% endwith %}
     </main>
 
     {# Phone: frosted bottom tab bar. #}

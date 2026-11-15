@@ -29,7 +29,15 @@ def outbox() -> list[Email]:
     return current_app.extensions.setdefault("tutivo_outbox", [])
 
 
+def footer_text() -> str:
+    """The last lines of every email: who runs Tutivo and how to reach them (§5.4)."""
+    config = current_app.config
+    operator = config["OPERATOR_NAME"] or "its operator"
+    return f"{config['APP_NAME']} is run by {operator}. Contact: {external_url('public.contact')}"
+
+
 def send_email(to: str, subject: str, text: str, html: str | None = None) -> Email:
+    text = f"{text.rstrip()}\n\n--\n{footer_text()}\n"
     message = Email(
         to=to, subject=subject, text=text, html=html, sender=current_app.config["MAIL_FROM"]
     )
