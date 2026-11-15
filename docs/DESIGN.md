@@ -1,0 +1,239 @@
+# TutorHub Design System
+
+The goal is for opening TutorHub to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, monochrome, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
+
+This document is binding for all UI work. If something here seems wrong for a specific screen, raise it rather than deviating silently.
+
+---
+
+## 1. Principles
+
+1. **Content first.** About 95% of the UI is monochrome. Color is reserved for the primary action, the active tab, focus rings, and status.
+2. **Quiet depth.** Surfaces are separated by 1px hairline borders and a slight change in surface color, never by heavy shadows.
+3. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
+4. **Precise type.** System fonts, tight tracking on headings, and tabular numbers for anything that lines up (times, prices, totals).
+5. **Tactile, not flashy.** Motion confirms an action (a press, a toggle). It never decorates.
+6. **Accessible by default.** Every color pair meets WCAG 2.2 AA (§2.3). Every interaction works by keyboard. Motion respects reduced-motion settings.
+
+---
+
+## 2. Color
+
+### 2.1 Tokens
+
+Define these as CSS variables in `static/src/app.css` and expose them to Tailwind through `@theme`. Components use the tokens, never raw hex values.
+
+| Token | Light | Dark ("Space Black") | Use |
+|---|---|---|---|
+| `--canvas` | `#F5F5F7` | `#000000` | Page background |
+| `--surface` | `#FFFFFF` | `#1C1C1E` | Cards, sheets, dialogs, list groups |
+| `--surface-2` | `#FAFAFC` | `#2C2C2E` | Nested surfaces, table header, hover row |
+| `--fill` | `#E8E8ED` | `#2C2C2E` | Secondary button, segmented control track, inputs on canvas |
+| `--fill-hover` | `#DCDCE1` | `#3A3A3C` | Hover state for `--fill` |
+| `--text` | `#1D1D1F` | `#F5F5F7` | Primary text |
+| `--text-secondary` | `#6E6E73` | `#8E8E93` | Secondary and muted text (**see §2.3** for why light mode isn't `#86868B`) |
+| `--text-tertiary` | `#86868B` | `#636366` | **Large text (18px and up) and disabled states only** |
+| `--border` | `#D2D2D7` | `#38383A` | Hairline borders (1px) |
+| `--accent` | `#0071E3` | `#0A84FF` | Active tab indicator, focus ring, selected state |
+| `--accent-fill` | `#0071E3` | `#0071E3` | Primary button background (**see §2.3**) |
+| `--accent-fill-hover` | `#0077ED` | `#0077ED` | Primary button hover |
+| `--accent-text` | `#0066CC` | `#0A84FF` | Text links |
+| `--on-accent` | `#FFFFFF` | `#FFFFFF` | Text on the accent fill |
+| `--green` | `#34C759` | `#30D158` | Status dot: confirmed / online |
+| `--orange` | `#FF9F0A` | `#FF9F0A` | Status dot: pending / upcoming / payment due |
+| `--red` | `#FF3B30` | `#FF453A` | Status dot: live now / alert. Destructive button text. |
+| `--glass` | `rgb(255 255 255 / 0.75)` | `rgb(28 28 30 / 0.75)` | Sticky header, sidebar, and tab bar only |
+
+### 2.2 How color is used
+
+- One primary (accent) button per view, at most. Everything else is a secondary (gray fill) or plain (text) button.
+- Status always uses a **dot plus a text label**, never color alone. The label text stays in `--text` or `--text-secondary`. Only the dot is colored.
+- Session status mapping:
+
+  | Status | Dot | Label |
+  |---|---|---|
+  | requested | orange | Pending |
+  | confirmed (future) | green | Confirmed |
+  | in progress (now is between start and end) | red | Live now |
+  | completed | none | Completed |
+  | cancelled / declined / no-show | none | Cancelled / Declined / No-show |
+  | payment unpaid (past session) | orange | Payment due |
+  | payment client_reported | orange | Marked paid by client |
+  | payment paid | none | Paid |
+
+- Red is for "live" and real alerts. Destructive actions use red **text** on a secondary button, plus a confirmation dialog. There are no red filled buttons.
+- No gradients anywhere, including buttons, backgrounds, text, and borders.
+
+### 2.3 Contrast decisions (deviations from the original spec, and why)
+
+The original palette was checked against WCAG 2.2 AA, which requires 4.5:1 for normal text and 3:1 for large text and UI elements. Three pairs failed, so they were adjusted:
+
+| Pair | Ratio | Result | Decision |
+|---|---|---|---|
+| `#86868B` text on `#F5F5F7` | about 3.3:1 | Fails | Secondary text in light mode is `#6E6E73` instead (about 4.7:1 on canvas, about 5.1:1 on white). This is the gray Apple itself uses for secondary text on apple.com. `#86868B` is kept only for large text and disabled states. |
+| `#0071E3` link text on `#F5F5F7` | about 4.3:1 | Fails (just under) | Text links use `#0066CC` (about 5.1:1 on canvas). `#0071E3` is still used for button fills, where white-on-blue is about 4.7:1. |
+| White text on `#0A84FF` | about 3.6:1 | Fails | In dark mode, primary buttons use the `#0071E3` fill (white text about 4.7:1). `#0A84FF` stays for links, focus rings, and active indicators, where it is about 5.8:1 on black and about 4.7:1 on `#1C1C1E`. |
+
+Pairs that pass and are used as specified: `#1D1D1F` on light surfaces, `#F5F5F7` on dark surfaces, `#8E8E93` on black (about 6.4:1) and on `#1C1C1E` (about 5.2:1).
+
+The status dots (orange about 2.1:1 and green about 2.2:1 on white) don't reach 3:1. That's why status is never conveyed by color alone.
+
+Phase 7 re-verifies every pair with an automated contrast check.
+
+---
+
+## 3. Materials and depth
+
+- **Frosted glass is for chrome only:** the sticky top header, the desktop sidebar, and the mobile tab bar. Use `background: var(--glass)` with `backdrop-filter: saturate(180%) blur(20px)`, plus a 1px `--border` hairline on the edge that touches content.
+- **Cards are never glass.** Cards are solid `--surface` with a 1px `--border`. Translucent cards are one of the AI-generated tells (§10).
+- Fallbacks: when `backdrop-filter` isn't supported, or the user has `prefers-reduced-transparency: reduce`, chrome uses a solid `--surface`.
+- Shadows: none on cards. Dialogs, popovers, and menus get exactly one soft shadow (`0 8px 30px rgb(0 0 0 / 0.12)` in light mode, none in dark, where the border does the work).
+- Elevation in dark mode comes from surface color (`#000` to `#1C1C1E` to `#2C2C2E`), not shadows.
+
+---
+
+## 4. Typography
+
+### 4.1 Font stack
+
+```css
+font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+             system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+```
+
+- On Apple devices this renders San Francisco, the real macOS and iOS font.
+- **SF Pro is referenced, never bundled.** Apple's license doesn't allow serving SF font files from a website. Never download SF Pro and put it in `static/`.
+- On Windows and Android it falls back to each system's own UI font (Segoe UI, Roboto). This was chosen deliberately over Inter. Inter everywhere is a common AI-generated tell, and system fonts need no downloads and no third-party font requests. If Inter is ever added, it must be **self-hosted** (its SIL Open Font License allows that), with the license file kept in the repo.
+- Numbers: use `font-variant-numeric: tabular-nums` (Tailwind's `tabular-nums`) for times, dates in lists, prices, totals, counts in tables, and timers.
+
+### 4.2 Type scale
+
+| Name | Size / line height | Weight | Tracking | Use |
+|---|---|---|---|---|
+| Display | 56 / 60 (40 / 44 on mobile) | 600 | -0.025em | Landing page headline only |
+| Title 1 | 32 / 38 | 600 | -0.02em | Page titles |
+| Title 2 | 24 / 30 | 600 | -0.015em | Section titles |
+| Title 3 | 20 / 26 | 600 | -0.01em | Card titles |
+| Headline | 17 / 24 | 600 | -0.01em | List row titles, emphasized body |
+| Body | 16 / 24 | 400 | 0 | Default text |
+| Callout | 15 / 22 | 400 | 0 | Secondary blocks |
+| Footnote | 13 / 18 | 400 | 0 | Metadata, helper text |
+| Caption | 12 / 16 | 500 | 0.01em | Labels, tab bar labels. Nothing smaller than 12px. |
+
+Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card. Body text is never set in all caps. Captions can be uppercase sparingly, as section headers in grouped lists (like iOS Settings).
+
+---
+
+## 5. Spacing, radii, and layout
+
+- **Spacing scale (px):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Nothing else.
+  - Inside cards: `p-6` (24px). Between cards: `gap-6`. Between page sections: 48px. Landing page sections: 96px.
+  - Form fields: label to input 8px, field to field 20px. Group related fields in a card.
+- **Radii:** cards and sheets `rounded-2xl` (16px). List groups `rounded-xl` (12px). Buttons, inputs, and segmented controls `rounded-lg` (8px). Avatars and status dots fully round. Pills: none (no "pill badge" components).
+- **Layout widths:** the app content area is max 1120px, reading text max 680px, and auth cards 400px.
+- **App shell:**
+  - Desktop (1024px and up): a 240px frosted sidebar on the left (app name, nav items, a "New session" primary button, and the account menu at the bottom), with the content on the canvas.
+  - Tablet (768 to 1023px): a 72px icon rail, which expands on hover or focus.
+  - Mobile (under 768px): a frosted top bar with the page title, and a frosted bottom tab bar with 4 or 5 items (icon plus caption) that respects `env(safe-area-inset-bottom)`.
+- **Touch targets:** at least 44 × 44px for anything tappable (Apple HIG).
+- **Grouped lists** (iOS Settings style) are the main pattern for settings, client lists, and session lists: rows inside a rounded `--surface` container, with hairline separators inset to the text start.
+
+---
+
+## 6. Motion
+
+- Default transition: `transition-[background-color,border-color,color,transform] duration-200 ease-out`. Transition specific properties instead of `transition-all`, for smoothness.
+- Press feedback: `active:scale-[0.98]` on buttons and tappable rows.
+- **Hover changes the fill color (for example `--fill` to `--fill-hover`), never opacity.** Buttons that fade on hover are an AI-generated tell (§10).
+- Dialogs and sheets: a 200ms ease-out scale from 0.98 to 1 with a fade, using a spring-like curve, `cubic-bezier(0.2, 0.8, 0.2, 1)`.
+- Toggles and segmented controls: the thumb or selection indicator slides (200ms).
+- **No** fade-in on scroll, parallax, cursor-following effects, animated gradients, or confetti.
+- `prefers-reduced-motion: reduce` turns off scale and slide effects and keeps only instant color changes.
+
+---
+
+## 7. Components
+
+Each component is a Jinja macro in `app/templates/components/`. Every component has visible default, hover, active, focus-visible, disabled, and (where relevant) error and loading states.
+
+- **Button:** `primary` (accent fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 16px, 15px text at weight 500. Loading replaces the label with a small spinner and keeps the same width.
+- **Focus ring:** `outline: 2px solid var(--accent); outline-offset: 2px` on `:focus-visible`, the same on every focusable element.
+- **Text field:** 1px `--border`, `--surface` background, `rounded-lg`, 40px tall, and a label above it (never placeholder-only). Helper or error text below it, linked with `aria-describedby`. Errors show a red text message and a red border, with an explanation of how to fix it.
+- **Segmented control:** a `--fill` track with a `--surface` sliding selection. Used for Upcoming / Past, Week / Month, and Light / Dark / System.
+- **Toggle:** iOS-style switch with a green on-state (`--green`) and an accessible `role="switch"`.
+- **Card:** `--surface`, a 1px `--border`, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action.
+- **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
+- **Status label:** an 8px dot and a 13px label (§2.2).
+- **Avatar:** a circle with initials (the first letter of the first and last name), using `--fill` with `--text-secondary` initials. No random colors per user.
+- **Stat:** a caption label, a large `tabular-nums` number, and an optional footnote comparison ("+2 vs last week"). Never a fake trend.
+- **Empty state:** one short sentence saying what will appear here, and one action. No illustrations, mascots, or emojis.
+- **Dialog:** native `<dialog>` with focus trapping, Escape to close, and focus returned to the trigger. Destructive confirmations name the exact thing being deleted.
+- **Toast:** bottom center, auto-dismisses after 4 seconds, uses `role="status"`, and includes an undo when possible.
+- **Calendar:** the week view is a time grid with sessions as `--surface` blocks with a left status dot, plus a "now" line in `--red`. The month view is a grid with up to 3 sessions per day, then "+N more".
+
+---
+
+## 8. Icons and imagery
+
+- **Few icons.** Labels do most of the work. Icons appear in navigation (sidebar and tab bar), on a few inline actions (calendar, message, add), and in status. Target a total set of about 15 icons.
+- **SF Symbols can't be used.** Apple's license limits them to apps on Apple platforms. Draw a small custom set as inline SVG (24px grid, 1.5px stroke, rounded caps and joins) so the icons look consistent and owned, not like a default icon library. If an existing set is used as a starting point, it must have a permissive license (for example MIT), and the license must be kept in `static/icons/LICENSE`.
+- Icons are `aria-hidden="true"` when next to a text label. Icon-only buttons have an `aria-label`.
+- **No stock photos** (especially no smiling-student-with-laptop photos) and no AI-generated illustrations. The landing page shows **real screenshots of the product** taken from demo data, in a device-free frame (rounded corners plus a hairline border).
+- Every `<img>` has meaningful `alt` text, or `alt=""` if it's decorative.
+- Logo: a simple wordmark in the system font at weight 600. Don't invent a mascot or a gradient mark.
+
+---
+
+## 9. Copy rules
+
+TutorHub sounds like a calm, competent assistant.
+
+- **Sentence case** everywhere ("Book a session", not "Book A Session").
+- **No em dashes.** Use a period, comma, colon, or parentheses. Time ranges use "to" or an en dash: "4:00 to 5:00 PM".
+- **No emojis** in the UI, emails, headings, or README.
+- **Be concrete.** "Sessions, scheduling, and payment tracking for independent tutors" works. "Empower your learning journey" doesn't.
+- **Banned words:** seamless, seamlessly, empower, unlock, elevate, supercharge, revolutionize, game-changer, next-level, cutting-edge, effortless, magic, journey (for anything but travel), leverage, robust, delightful, world-class, all-in-one.
+- **No unsupported claims:** no "trusted by thousands", "loved by tutors", "#1", "verified tutors", or "safe and secure" unless it's true and specifically backed up. TutorHub doesn't verify tutors or run background checks, and the copy never implies it does.
+- **No fake social proof:** no placeholder testimonials, invented ratings, made-up usage numbers, or logos of schools that don't use it.
+- **Buttons say what happens:** "Request session", "Confirm", "Send invite". Not "Submit" or "Continue" when something specific happens.
+- **Errors say what went wrong and how to fix it:** "That time was just booked. Pick another time." Not "Something went wrong."
+- **No confirmshaming:** declining or cancelling is never phrased to make the user feel bad ("No thanks, I don't care about my students").
+- **Dates and times:** "Tue, Nov 18 · 4:00 to 5:00 PM", always in the viewer's time zone, with the zone shown when the two people are in different zones.
+- **Money:** "$45.00" in lists and totals, "$45" in prose.
+
+---
+
+## 10. "AI-generated look" audit
+
+Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the owner explicitly asked for it.
+
+- [ ] Purple-to-blue (or any) gradient backgrounds
+- [ ] Gradient text in a hero or heading
+- [ ] Emojis in headings, buttons, or emails
+- [ ] Inter (or any single trendy font) everywhere
+- [ ] Cards with colored borders or a colored left stripe
+- [ ] Glassmorphism on cards (glass is for chrome only)
+- [ ] Low-contrast dark mode (gray text on dark gray failing 4.5:1)
+- [ ] Three icon boxes in a row ("Fast · Secure · Simple" feature grid)
+- [ ] Small pill badge above the headline ("New", "Now in beta")
+- [ ] Lucide or another default icon library sprinkled everywhere
+- [ ] Unmodified component-library look (default shadcn or Bootstrap styling)
+- [ ] Fade-in or slide-up on scroll
+- [ ] Cursor-following glow, beam, or spotlight
+- [ ] Buttons that fade (opacity) on hover
+- [ ] Inconsistent spacing (any value off the §5 scale)
+- [ ] Em dashes in copy
+- [ ] Generic buzzword copy (§9 banned words)
+- [ ] Serif italic accent words in headlines
+- [ ] Space Grotesk, Instrument Serif, or similar trend pairings
+- [ ] Grain or noise texture over a gradient
+- [ ] Also check: centered everything, oversized hero with no product shown, testimonial carousel, "Get started for free" plus "Book a demo" double CTAs, footer with dead links, lorem ipsum, and placeholder images
+
+### Landing page structure (to avoid the template look)
+
+1. Frosted top nav: wordmark, "For tutors", "Sign in", and the primary button "Get started".
+2. Hero, left-aligned on desktop: a plain headline (Display size), one sentence of explanation, one primary button, and a real product screenshot below or beside it.
+3. Three or four **alternating text-and-screenshot sections**, one per real workflow (invite clients, booking from your availability, session summaries, payment tracking). Each has a short title and two sentences. No icon grid.
+4. An honest pricing line: "Free for tutors and families. TutorHub doesn't process payments or take a cut."
+5. A short "Who builds this" paragraph (business details, see TRUST_AND_SAFETY.md §5).
+6. Footer: About, Contact, Privacy, Terms, Refunds and cancellations, Cookies, Accessibility, and Community guidelines. Every link works.
