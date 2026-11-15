@@ -1,14 +1,15 @@
-import os
-from datetime import datetime, date, timedelta
 import calendar as pycalendar
+import os
+from datetime import date, datetime, timedelta
 
-from flask import Flask, flash, redirect, render_template, request, session, jsonify
-from flask_session import Session
 from cs50 import SQL
+from flask import Flask, flash, jsonify, redirect, render_template, request, session
+from flask_session import Session
 from werkzeug.security import check_password_hash, generate_password_hash
 from werkzeug.utils import secure_filename
 
 from helpers import apology, login_required, role_required
+
 app = Flask(__name__)
 
 app.config["TEMPLATES_AUTO_RELOAD"] = True
@@ -16,16 +17,21 @@ app.config["SESSION_PERMANENT"] = False
 app.config["SESSION_TYPE"] = "filesystem"
 Session(app)
 
-db = SQL("sqlite:///tutorhub.db")
+# Use a fresh local database, never the old tutorhub.db (see docs/PLAN.md §4).
+db = SQL(os.environ.get("DATABASE_URL", "sqlite:///instance/dev.db"))
 
 UPLOAD_FOLDER = os.path.join("static", "uploads")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
+
+
 @app.after_request
 def after_request(response):
     response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
     response.headers["Expires"] = 0
     response.headers["Pragma"] = "no-cache"
     return response
+
+
 @app.context_processor
 def inject_user():
     if session.get("user_id"):
@@ -33,18 +39,26 @@ def inject_user():
         if rows:
             return dict(current_user=rows[0])
     return dict(current_user=None)
+
+
 def compute_hours(start_time, end_time):
     fmt = "%H:%M"
     start = datetime.strptime(start_time, fmt)
     end = datetime.strptime(end_time, fmt)
     return (end - start).total_seconds() / 3600
+
+
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
 @app.route("/")
 def welcome():
     if session.get("user_id"):
         return redirect("/home")
     return render_template("welcome.html")
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -67,7 +81,9 @@ def register():
             return apology("passwords must match", 400)
         if role not in ("student", "tutor"):
             return apology("must choose student or tutor", 400)
-        if not (first_name and last_name and email and street_address and city and state and zip_code):
+        if not (
+            first_name and last_name and email and street_address and city and state and zip_code
+        ):
             return apology("all fields are required", 400)
 
         if len(db.execute("SELECT id FROM users WHERE username = ?", username)) > 0:
@@ -82,8 +98,16 @@ def register():
                  street_address, city, state, zip_code)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            username, hash_, first_name, last_name, email, role,
-            street_address, city, state, zip_code,
+            username,
+            hash_,
+            first_name,
+            last_name,
+            email,
+            role,
+            street_address,
+            city,
+            state,
+            zip_code,
         )
 
         session["user_id"] = new_id
@@ -92,6 +116,8 @@ def register():
         return redirect("/home")
 
     return render_template("register.html")
+
+
 @app.route("/login", methods=["GET", "POST"])
 def login():
     session.clear()
@@ -114,10 +140,14 @@ def login():
         return redirect("/home")
 
     return render_template("login.html")
+
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect("/")
+
+
 @app.route("/home")
 @login_required
 def home():
@@ -131,7 +161,8 @@ def home():
               AND sessions.requested_by != ?
             ORDER BY sessions.session_date, sessions.start_time
             """,
-            session["user_id"], session["user_id"],
+            session["user_id"],
+            session["user_id"],
         )
         upcoming_sessions = db.execute(
             """
@@ -176,7 +207,8 @@ def home():
               AND sessions.requested_by != ?
             ORDER BY sessions.session_date, sessions.start_time
             """,
-            session["user_id"], session["user_id"],
+            session["user_id"],
+            session["user_id"],
         )
         upcoming_sessions = db.execute(
             """
@@ -192,7 +224,11 @@ def home():
         today = date.today()
         if range_ == "month":
             window_start = today.replace(day=1)
-            window_end = date(today.year + 1, 1, 1) if today.month == 12 else date(today.year, today.month + 1, 1)
+            window_end = (
+                date(today.year + 1, 1, 1)
+                if today.month == 12
+                else date(today.year, today.month + 1, 1)
+            )
         else:
             range_ = "week"
             window_start = today
@@ -203,7 +239,9 @@ def home():
             WHERE tutor_id = ? AND status = 'confirmed'
               AND session_date >= ? AND session_date < ?
             """,
-            session["user_id"], window_start.isoformat(), window_end.isoformat(),
+            session["user_id"],
+            window_start.isoformat(),
+            window_end.isoformat(),
         )
         session_count = count_row[0]["cnt"]
         paid_sessions = db.execute(
@@ -218,7 +256,9 @@ def home():
         this_year = today.strftime("%Y")
         this_month = today.strftime("%Y-%m")
         for s in paid_sessions:
-            amount = compute_hours(s["start_time"], s["end_time"]) * (s["hourly_rate_snapshot"] or 0)
+            amount = compute_hours(s["start_time"], s["end_time"]) * (
+                s["hourly_rate_snapshot"] or 0
+            )
             revenue_total += amount
             if s["session_date"].startswith(this_year):
                 revenue_year += amount
@@ -235,6 +275,8 @@ def home():
             revenue_year=revenue_year,
             revenue_total=revenue_total,
         )
+
+
 @app.route("/find-tutors")
 @login_required
 @role_required("student")
@@ -272,6 +314,8 @@ def find_tutors():
         city_query=city_query,
         zip_query=zip_query,
     )
+
+
 @app.route("/my-tutors")
 @login_required
 @role_required("student")
@@ -293,7 +337,8 @@ def my_tutors():
         FROM connections JOIN users ON connections.tutor_id = users.id
         WHERE connections.student_id = ? AND connections.status = 'pending' AND connections.requested_by != ?
         """,
-        session["user_id"], session["user_id"],
+        session["user_id"],
+        session["user_id"],
     )
 
     pending_outgoing = db.execute(
@@ -302,12 +347,18 @@ def my_tutors():
         FROM connections JOIN users ON connections.tutor_id = users.id
         WHERE connections.student_id = ? AND connections.status = 'pending' AND connections.requested_by = ?
         """,
-        session["user_id"], session["user_id"],
+        session["user_id"],
+        session["user_id"],
     )
 
     return render_template(
-        "my_tutors.html", accepted=accepted, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing
+        "my_tutors.html",
+        accepted=accepted,
+        pending_incoming=pending_incoming,
+        pending_outgoing=pending_outgoing,
     )
+
+
 @app.route("/my-students")
 @login_required
 @role_required("tutor")
@@ -330,7 +381,8 @@ def my_students():
         FROM connections JOIN users ON connections.student_id = users.id
         WHERE connections.tutor_id = ? AND connections.status = 'pending' AND connections.requested_by != ?
         """,
-        session["user_id"], session["user_id"],
+        session["user_id"],
+        session["user_id"],
     )
 
     pending_outgoing = db.execute(
@@ -339,12 +391,18 @@ def my_students():
         FROM connections JOIN users ON connections.student_id = users.id
         WHERE connections.tutor_id = ? AND connections.status = 'pending' AND connections.requested_by = ?
         """,
-        session["user_id"], session["user_id"],
+        session["user_id"],
+        session["user_id"],
     )
 
     return render_template(
-        "my_students.html", accepted=accepted, pending_incoming=pending_incoming, pending_outgoing=pending_outgoing
+        "my_students.html",
+        accepted=accepted,
+        pending_incoming=pending_incoming,
+        pending_outgoing=pending_outgoing,
     )
+
+
 @app.route("/connect", methods=["POST"])
 @login_required
 def connect():
@@ -367,16 +425,22 @@ def connect():
     else:
         tutor_id, student_id = session["user_id"], target["id"]
 
-    existing = db.execute("SELECT id FROM connections WHERE tutor_id = ? AND student_id = ?", tutor_id, student_id)
+    existing = db.execute(
+        "SELECT id FROM connections WHERE tutor_id = ? AND student_id = ?", tutor_id, student_id
+    )
     if len(existing) > 0:
         return apology("a connection already exists with that user", 400)
 
     db.execute(
         "INSERT INTO connections (tutor_id, student_id, requested_by) VALUES (?, ?, ?)",
-        tutor_id, student_id, session["user_id"],
+        tutor_id,
+        student_id,
+        session["user_id"],
     )
 
     return redirect("/my-tutors" if session["role"] == "student" else "/my-students")
+
+
 @app.route("/connections/<int:connection_id>/respond", methods=["POST"])
 @login_required
 def respond_connection(connection_id):
@@ -395,10 +459,13 @@ def respond_connection(connection_id):
 
     db.execute(
         "UPDATE connections SET status = ? WHERE id = ?",
-        "accepted" if action == "accept" else "declined", connection_id,
+        "accepted" if action == "accept" else "declined",
+        connection_id,
     )
 
     return redirect("/my-tutors" if session["role"] == "student" else "/my-students")
+
+
 @app.route("/connections/<int:connection_id>/notes", methods=["POST"])
 @login_required
 @role_required("tutor")
@@ -407,8 +474,14 @@ def update_notes(connection_id):
     if len(rows) != 1 or rows[0]["tutor_id"] != session["user_id"]:
         return apology("not authorized", 403)
 
-    db.execute("UPDATE connections SET tutor_notes = ? WHERE id = ?", request.form.get("tutor_notes", ""), connection_id)
+    db.execute(
+        "UPDATE connections SET tutor_notes = ? WHERE id = ?",
+        request.form.get("tutor_notes", ""),
+        connection_id,
+    )
     return redirect("/my-students")
+
+
 @app.route("/calendar")
 @login_required
 def calendar_view():
@@ -428,12 +501,15 @@ def calendar_view():
           AND sessions.status IN ('requested', 'confirmed', 'completed')
         ORDER BY sessions.start_time
         """,
-        session["user_id"], f"{prefix}%",
+        session["user_id"],
+        f"{prefix}%",
     )
     sessions_by_day = {}
     for r in rows:
         day = int(r["session_date"].split("-")[2])
-        sessions_by_day.setdefault(day, []).append({"id": r["id"], "subject_name": r["subject_name"]})
+        sessions_by_day.setdefault(day, []).append(
+            {"id": r["id"], "subject_name": r["subject_name"]}
+        )
 
     if month == 1:
         prev_year, prev_month = year - 1, 12
@@ -446,10 +522,18 @@ def calendar_view():
 
     return render_template(
         "calendar.html",
-        weeks=weeks, sessions_by_day=sessions_by_day, year=year, month=month,
+        weeks=weeks,
+        sessions_by_day=sessions_by_day,
+        year=year,
+        month=month,
         month_name=pycalendar.month_name[month],
-        prev_year=prev_year, prev_month=prev_month, next_year=next_year, next_month=next_month,
+        prev_year=prev_year,
+        prev_month=prev_month,
+        next_year=next_year,
+        next_month=next_month,
     )
+
+
 @app.route("/session/new", methods=["GET", "POST"])
 @login_required
 def new_session():
@@ -492,7 +576,8 @@ def new_session():
 
         conn_check = db.execute(
             "SELECT id FROM connections WHERE tutor_id = ? AND student_id = ? AND status = 'accepted'",
-            tutor_id, student_id,
+            tutor_id,
+            student_id,
         )
         if len(conn_check) != 1:
             return apology("you must be connected with this person first", 403)
@@ -502,7 +587,10 @@ def new_session():
             WHERE tutor_id = ? AND session_date = ? AND status = 'confirmed'
               AND NOT (end_time <= ? OR start_time >= ?)
             """,
-            tutor_id, session_date, start_time, end_time,
+            tutor_id,
+            session_date,
+            start_time,
+            end_time,
         )
         if len(overlap) > 0:
             return apology("tutor already has a confirmed session at that time", 400)
@@ -516,13 +604,22 @@ def new_session():
                  requested_by, topics_to_cover, hourly_rate_snapshot)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            tutor_id, student_id, subject_name, session_date, start_time, end_time,
-            session["user_id"], topics_to_cover, rate,
+            tutor_id,
+            student_id,
+            subject_name,
+            session_date,
+            start_time,
+            end_time,
+            session["user_id"],
+            topics_to_cover,
+            rate,
         )
 
         return redirect(f"/session/{new_id}")
 
     return render_template("request_session.html", connections=connections)
+
+
 @app.route("/session/<int:session_id>")
 @login_required
 def session_detail(session_id):
@@ -545,6 +642,8 @@ def session_detail(session_id):
         return apology("not authorized", 403)
 
     return render_template("session_detail.html", s=s)
+
+
 @app.route("/session/<int:session_id>/respond", methods=["POST"])
 @login_required
 def respond_session(session_id):
@@ -563,9 +662,12 @@ def respond_session(session_id):
 
     db.execute(
         "UPDATE sessions SET status = ? WHERE id = ?",
-        "confirmed" if action == "confirm" else "declined", session_id,
+        "confirmed" if action == "confirm" else "declined",
+        session_id,
     )
     return redirect(f"/session/{session_id}")
+
+
 @app.route("/session/<int:session_id>/update", methods=["POST"])
 @login_required
 def update_session(session_id):
@@ -580,10 +682,18 @@ def update_session(session_id):
     field = request.form.get("field")
 
     if field == "topics_to_cover":
-        db.execute("UPDATE sessions SET topics_to_cover = ? WHERE id = ?", request.form.get("value", ""), session_id)
+        db.execute(
+            "UPDATE sessions SET topics_to_cover = ? WHERE id = ?",
+            request.form.get("value", ""),
+            session_id,
+        )
 
     elif field == "topics_covered":
-        db.execute("UPDATE sessions SET topics_covered = ? WHERE id = ?", request.form.get("value", ""), session_id)
+        db.execute(
+            "UPDATE sessions SET topics_covered = ? WHERE id = ?",
+            request.form.get("value", ""),
+            session_id,
+        )
     elif field == "mark_completed":
         if session["user_id"] != s["tutor_id"]:
             return apology("only the tutor can mark a session completed", 403)
@@ -598,7 +708,8 @@ def update_session(session_id):
             return apology("only the tutor can update payment status", 403)
         db.execute(
             "UPDATE sessions SET payment_status = ? WHERE id = ?",
-            "unpaid" if s["payment_status"] == "paid" else "paid", session_id,
+            "unpaid" if s["payment_status"] == "paid" else "paid",
+            session_id,
         )
 
     elif field == "cancel":
@@ -610,6 +721,8 @@ def update_session(session_id):
         return apology("unknown field", 400)
 
     return redirect(f"/session/{session_id}")
+
+
 @app.route("/messages")
 @login_required
 def messages_list():
@@ -640,7 +753,10 @@ def messages_list():
             WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
             ORDER BY created_at DESC LIMIT 1
             """,
-            session["user_id"], c["other_id"], c["other_id"], session["user_id"],
+            session["user_id"],
+            c["other_id"],
+            c["other_id"],
+            session["user_id"],
         )
         threads.append(
             {
@@ -652,6 +768,8 @@ def messages_list():
         )
 
     return render_template("messages_list.html", threads=threads)
+
+
 @app.route("/messages/<int:other_id>")
 @login_required
 def conversation(other_id):
@@ -660,7 +778,10 @@ def conversation(other_id):
         SELECT id FROM connections WHERE status = 'accepted'
           AND ((tutor_id = ? AND student_id = ?) OR (tutor_id = ? AND student_id = ?))
         """,
-        session["user_id"], other_id, other_id, session["user_id"],
+        session["user_id"],
+        other_id,
+        other_id,
+        session["user_id"],
     )
     if len(connected) != 1:
         return apology("you're not connected with this user", 403)
@@ -674,22 +795,30 @@ def conversation(other_id):
         WHERE (sender_id = ? AND recipient_id = ?) OR (sender_id = ? AND recipient_id = ?)
         ORDER BY created_at ASC
         """,
-        session["user_id"], other_id, other_id, session["user_id"],
+        session["user_id"],
+        other_id,
+        other_id,
+        session["user_id"],
     )
 
     db.execute(
         "UPDATE messages SET read_at = CURRENT_TIMESTAMP WHERE recipient_id = ? AND sender_id = ? AND read_at IS NULL",
-        session["user_id"], other_id,
+        session["user_id"],
+        other_id,
     )
 
     last_timestamp = messages[-1]["created_at"] if messages else "1970-01-01 00:00:00"
 
     return render_template(
         "conversation.html",
-        messages=messages, other_id=other_id,
-        other_first_name=other_rows[0]["first_name"], other_last_name=other_rows[0]["last_name"],
+        messages=messages,
+        other_id=other_id,
+        other_first_name=other_rows[0]["first_name"],
+        other_last_name=other_rows[0]["last_name"],
         last_timestamp=last_timestamp,
     )
+
+
 @app.route("/messages/<int:other_id>/send", methods=["POST"])
 @login_required
 def send_message(other_id):
@@ -698,7 +827,10 @@ def send_message(other_id):
         SELECT id FROM connections WHERE status = 'accepted'
           AND ((tutor_id = ? AND student_id = ?) OR (tutor_id = ? AND student_id = ?))
         """,
-        session["user_id"], other_id, other_id, session["user_id"],
+        session["user_id"],
+        other_id,
+        other_id,
+        session["user_id"],
     )
     if len(connected) != 1:
         return apology("you're not connected with this user", 403)
@@ -707,7 +839,9 @@ def send_message(other_id):
     if body:
         db.execute(
             "INSERT INTO messages (sender_id, recipient_id, body) VALUES (?, ?, ?)",
-            session["user_id"], other_id, body,
+            session["user_id"],
+            other_id,
+            body,
         )
     return redirect(f"/messages/{other_id}")
 
@@ -720,7 +854,10 @@ def poll_messages(other_id):
         SELECT id FROM connections WHERE status = 'accepted'
           AND ((tutor_id = ? AND student_id = ?) OR (tutor_id = ? AND student_id = ?))
         """,
-        session["user_id"], other_id, other_id, session["user_id"],
+        session["user_id"],
+        other_id,
+        other_id,
+        session["user_id"],
     )
     if len(connected) != 1:
         return apology("you're not connected with this user", 403)
@@ -733,7 +870,11 @@ def poll_messages(other_id):
           AND created_at > ?
         ORDER BY created_at ASC
         """,
-        session["user_id"], other_id, other_id, session["user_id"], since,
+        session["user_id"],
+        other_id,
+        other_id,
+        session["user_id"],
+        since,
     )
 
     return jsonify(
@@ -747,6 +888,8 @@ def poll_messages(other_id):
             for r in rows
         ]
     )
+
+
 @app.route("/account", methods=["GET", "POST"])
 @login_required
 def account():
@@ -766,26 +909,43 @@ def account():
             UPDATE users SET first_name = ?, last_name = ?, street_address = ?, city = ?, state = ?, zip_code = ?
             WHERE id = ?
             """,
-            first_name, last_name, street_address, city, state, zip_code, session["user_id"],
+            first_name,
+            last_name,
+            street_address,
+            city,
+            state,
+            zip_code,
+            session["user_id"],
         )
 
         if session["role"] == "tutor":
             hourly_rate = request.form.get("hourly_rate", type=float)
             bio = request.form.get("bio", "")
-            db.execute("UPDATE users SET hourly_rate = ?, bio = ? WHERE id = ?", hourly_rate, bio, session["user_id"])
+            db.execute(
+                "UPDATE users SET hourly_rate = ?, bio = ? WHERE id = ?",
+                hourly_rate,
+                bio,
+                session["user_id"],
+            )
         new_password = request.form.get("new_password")
         confirm_new_password = request.form.get("confirm_new_password")
         if new_password or confirm_new_password:
             if new_password != confirm_new_password:
                 return apology("new passwords must match", 400)
-            db.execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(new_password), session["user_id"])
+            db.execute(
+                "UPDATE users SET hash = ? WHERE id = ?",
+                generate_password_hash(new_password),
+                session["user_id"],
+            )
 
         file = request.files.get("profile_pic")
         if file and file.filename and allowed_file(file.filename):
             filename = secure_filename(f"user{session['user_id']}_{file.filename}")
             os.makedirs(UPLOAD_FOLDER, exist_ok=True)
             file.save(os.path.join(UPLOAD_FOLDER, filename))
-            db.execute("UPDATE users SET profile_pic = ? WHERE id = ?", filename, session["user_id"])
+            db.execute(
+                "UPDATE users SET profile_pic = ? WHERE id = ?", filename, session["user_id"]
+            )
 
         flash("Account updated.")
         return redirect("/account")
@@ -793,7 +953,8 @@ def account():
     subjects = []
     if session["role"] == "tutor":
         subjects = db.execute(
-            "SELECT * FROM tutor_subjects WHERE tutor_id = ? ORDER BY subject_name", session["user_id"]
+            "SELECT * FROM tutor_subjects WHERE tutor_id = ? ORDER BY subject_name",
+            session["user_id"],
         )
     return render_template("account_settings.html", user=rows[0], subjects=subjects)
 
@@ -807,13 +968,19 @@ def add_subject():
         return apology("subject name required", 400)
 
     existing = db.execute(
-        "SELECT id FROM tutor_subjects WHERE tutor_id = ? AND subject_name = ?", session["user_id"], subject_name
+        "SELECT id FROM tutor_subjects WHERE tutor_id = ? AND subject_name = ?",
+        session["user_id"],
+        subject_name,
     )
     if len(existing) == 0:
         db.execute(
-            "INSERT INTO tutor_subjects (tutor_id, subject_name) VALUES (?, ?)", session["user_id"], subject_name
+            "INSERT INTO tutor_subjects (tutor_id, subject_name) VALUES (?, ?)",
+            session["user_id"],
+            subject_name,
         )
     return redirect("/account")
+
+
 @app.route("/account/subjects/<int:subject_id>/delete", methods=["POST"])
 @login_required
 @role_required("tutor")

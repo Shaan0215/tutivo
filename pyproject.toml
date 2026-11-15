@@ -1,0 +1,17 @@
+# Settings for the project's tools. Dependencies live in requirements*.txt.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".claude"]
+
+[tool.ruff.lint]
+# E/F: real errors. I: import order. B: likely bugs. UP: modern Python.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+# The original CS50 app has long SQL strings. It is replaced in Phase 1; remove this then.
+"app.py" = ["E501"]
