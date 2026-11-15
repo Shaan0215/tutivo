@@ -76,6 +76,8 @@ def load_config(env: dict[str, str] | None = None) -> dict:
         "MAIL_BACKEND": mail_backend,
         "MAIL_FROM": env.get("MAIL_FROM", "Tutivo <notifications@example.com>"),
         "DEFAULT_TIMEZONE": env.get("DEFAULT_TIMEZONE", "America/New_York"),
+        # Urgent reports go here (TRUST_AND_SAFETY.md §8): the operator's email.
+        "OPERATOR_EMAIL": env.get("OPERATOR_EMAIL", ""),
         # Largest request body accepted, in bytes (TRUST_AND_SAFETY.md §2).
         "MAX_CONTENT_LENGTH": 6 * 1024 * 1024,
         # Cookies (TRUST_AND_SAFETY.md §2 and §5.2).
