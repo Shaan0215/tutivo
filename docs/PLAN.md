@@ -553,6 +553,8 @@ Before each sub-phase, write its flow as numbered steps and count the taps again
 
 Follow TRUST_AND_SAFETY.md.
 
+> **Order change (owner decision, 2026-11-15):** 4h (autopay), 4i (programs), and Phase 5 (real email) are waiting on accounts and on the teacher sponsor, so Phase 6 is built now, split into three sub-phases: **6a** data rights (download, delete, cookie notice, feedback), **6b** admin (reports queue, admin area, metrics), and **6c** legal pages and the data-inventory check. 4h, 4i, 4j, and 5 follow once their accounts and answers exist. Phase 6's done-when still needs the operator's approval of the legal pages.
+
 - [ ] Legal and info pages (§5.3, §5.4). Cookie notice (§5.2).
 - [ ] Download my data. Delete my account (§6).
 - [ ] Report and block flows complete. Admin reports queue with the escalation rule (§8).
