@@ -77,11 +77,11 @@ Tutivo handles information about families, children, schedules, and money. Peopl
 
 Profile pictures are kept from the original app. Initials are the default avatar until a user uploads a photo.
 
-- [ ] Account holders only (no photos on under-13 learner profiles, ever).
-- [ ] Re-encode every upload with Pillow to JPEG or WebP. This strips EXIF data (including GPS location) and neutralizes disguised files.
-- [ ] Maximum 5 MB in, resized to a maximum of 800px.
+- [x] Account holders only (no photos on under-13 learner profiles, ever).
+- [x] Re-encode every upload with Pillow to JPEG or WebP. This strips EXIF data (including GPS location) and neutralizes disguised files.
+- [x] Maximum 5 MB in, resized to a maximum of 800px.
 - [ ] Random filenames, stored in object storage (for example Cloudflare R2), never in `static/`.
-- [ ] Alt text "Photo of {first name}".
+- [x] Alt text "Photo of {first name}".
 
 ### 3.2 Third-party audit
 
@@ -120,8 +120,8 @@ Teenagers aged 13 to 17 use the app on their own as tutors and students, and you
 - Parent and sponsor accounts require 18 or older.
 
 **Protections for users aged 13 to 17 (no parent involvement needed)**
-- [ ] Shown to others as first name plus last initial.
-- [ ] In-person sessions are off by default. Turning them on shows the safety tips (§8).
+- [x] Shown to others as first name plus last initial.
+- [x] In-person sessions are off by default. Turning them on shows the safety tips (§8).
 - [ ] Tutors aged 13 to 17 never appear in public search. They are found through invite links and program rosters.
 - [ ] Students aged 13 to 17 searching for adult tutors: allowed by default (PLAN.md decision D11). When such a student sends a request to an adult they found in search, show the safety tips first.
 - [ ] A parent linked as a payer sees that student's sessions and charges, never their messages.
