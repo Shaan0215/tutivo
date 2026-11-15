@@ -372,13 +372,13 @@ Do not start a phase until the previous PR is merged. Every phase ends with the 
 
 ### Phase 0: Setup and guardrails
 
-- [ ] Install Python 3.12+ via Homebrew (ask first, explain what it is).
-- [ ] Virtual environment, pinned `requirements.txt` and `requirements-dev.txt`.
-- [ ] `.env.example` listing every setting the project will need, with a comment for each. `.env` stays gitignored.
-- [ ] `scripts/dev.sh`: one command to install, migrate, build CSS, and run.
-- [ ] ruff and pytest, with a first smoke test against the current app.
+- [x] Install Python 3.12+ via Homebrew (ask first, explain what it is).
+- [x] Virtual environment, pinned `requirements.txt` and `requirements-dev.txt`.
+- [x] `.env.example` listing every setting the project will need, with a comment for each. `.env` stays gitignored.
+- [x] `scripts/dev.sh`: one command to install, migrate, build CSS, and run.
+- [x] ruff and pytest, with a first smoke test against the current app.
 - [ ] GitHub Actions CI on every PR. Dependabot. Branch protection on `main`.
-- [ ] Create `docs/LEARNING_LOG.md`, `docs/UX_TESTS.md`, `docs/FRICTION_LOG.md`, `docs/PILOT.md`, and `CHANGELOG.md` with short headers.
+- [x] Create `docs/LEARNING_LOG.md`, `docs/UX_TESTS.md`, `docs/FRICTION_LOG.md`, `docs/PILOT.md`, and `CHANGELOG.md` with short headers.
 - [ ] Owner lesson: what a branch, commit, and pull request are. The owner makes one small commit and merges the PR themselves.
 
 **Done when:** one command runs the current app locally, CI passes, and the owner has merged their first PR.

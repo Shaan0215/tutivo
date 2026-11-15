@@ -1,5 +1,8 @@
-from flask import redirect, render_template, session
 from functools import wraps
+
+from flask import redirect, render_template, session
+
+
 def apology(message, code=400):
 
     def escape(s):
@@ -17,6 +20,8 @@ def apology(message, code=400):
         return s
 
     return render_template("apology.html", top=code, bottom=escape(message)), code
+
+
 def login_required(f):
 
     @wraps(f)
@@ -26,6 +31,8 @@ def login_required(f):
         return f(*args, **kwargs)
 
     return decorated_function
+
+
 def role_required(role):
 
     def decorator(f):

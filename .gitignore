@@ -19,3 +19,6 @@ venv/
 
 # Mac junk
 .DS_Store
+instance/
+.ruff_cache/
+.pytest_cache/
