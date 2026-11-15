@@ -65,7 +65,8 @@ def test_adult_tutors_are_listed_by_default_teens_never(db):
 def test_new_tutor_lands_on_setup(client, db):
     make_user(db, email="new@example.com")
     response = sign_in(client, email="new@example.com")
-    assert response.location.endswith("/tutor/setup")
+    assert response.location.endswith("/home")
+    assert client.get("/home").location.endswith("/tutor/setup")
     assert client.get("/tutor/setup").location.endswith("/tutor/setup/subjects")
 
 
@@ -114,8 +115,8 @@ def test_setup_needs_a_subject_or_skip(client, db, tutor):
 def test_setup_resumes_where_it_stopped(client, db, tutor):
     client.post("/tutor/setup/subjects", data={"subjects-0": "Latin"})
     client.post("/auth/logout")
-    response = sign_in(client, email="avery@example.com")
-    assert response.location.endswith("/tutor/setup")
+    sign_in(client, email="avery@example.com")
+    assert client.get("/home").location.endswith("/tutor/setup")
     assert client.get("/tutor/setup").location.endswith("/tutor/setup/where")
 
 
