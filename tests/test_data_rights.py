@@ -73,6 +73,14 @@ def test_delete_schedules_signs_out_and_emails(db, student, signed_in_student): 
     assert "scheduled for deletion" in outbox()[-1].text
 
 
+def test_delete_also_forgets_keep_me_signed_in(app, db, student):  # noqa: F811
+    browser = app.test_client()
+    sign_in(browser, email="sam@example.com", remember="y")
+    assert browser.get_cookie("remember_token") is not None
+    browser.post("/account/delete", data={"password": PASSWORD})
+    assert browser.get_cookie("remember_token") is None
+
+
 def test_signing_in_during_grace_shows_keep_my_account(app, db, student, signed_in_student):  # noqa: F811
     signed_in_student.post("/account/delete", data={"password": PASSWORD})
     browser = app.test_client()

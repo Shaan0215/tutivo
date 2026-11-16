@@ -1,6 +1,6 @@
 """Phase 6b: admin area, reports queue, escalation, users, deletions, metrics."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -204,7 +204,9 @@ def test_funnel_counts(app, client, db):
 
 
 def test_weekly_snapshot_is_one_row_per_week(db, tutor):  # noqa: F811
-    now = utcnow()
+    # A fixed Wednesday noon. With the real clock, this failed on Sunday nights
+    # (UTC), when "15 minutes later" was already next week.
+    now = datetime(2026, 11, 11, 12, 0, tzinfo=UTC)
     metrics.save_weekly_snapshot(now)
     metrics.save_weekly_snapshot(now + timedelta(minutes=15))
     assert len(db.session.scalars(select(MetricSnapshot)).all()) == 1

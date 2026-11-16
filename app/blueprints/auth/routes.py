@@ -213,8 +213,11 @@ def login():
 def logout():
     form = ButtonForm()
     if form.validate_on_submit():
-        logout_user()
+        # Clear first: logout_user() then leaves a note in the session asking
+        # for the "Keep me signed in" cookie to be deleted. Clearing after it
+        # would erase that note and keep the person signed in.
         session.clear()
+        logout_user()
         flash("You're signed out.", "success")
     return redirect(url_for("public.index"))
 
