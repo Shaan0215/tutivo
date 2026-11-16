@@ -17,12 +17,11 @@
       <h1 id="hero-title" class="hero-title">
         <span class="hero-line"><span>Scheduling</span></span>
         <span class="hero-line"><span>and payments</span></span>
-        <span class="hero-line"><span>for tutors</span></span>
+        <span class="hero-line"><span><span class="marker">for tutors</span></span></span>
       </h1>
       <div class="hero-rise">
         <p class="mt-8 max-w-[34rem] text-title-3 font-normal text-secondary">Share one link with your students. They book your open times, you see what's coming up, and everyone knows what's been paid.</p>
-        <div class="mt-8">{{ link_button("Get started", url_for('auth.signup'), kind="primary") }}</div>
-        <p class="mt-4 text-callout text-secondary">Free for independent tutors, students, and families.</p>
+        <div class="mt-8">{% if current_user.is_authenticated %}{{ link_button("Open " ~ app_name, url_for('home.index'), kind="primary") }}{% else %}{{ link_button("Get started", url_for('auth.signup'), kind="primary") }}{% endif %}</div>
       </div>
     </div>
     <div class="hero-rise">
@@ -30,7 +29,7 @@
     </div>
   </section>
 
-  <section id="tutors" class="band band-blue" aria-labelledby="invite-title">
+  <section id="tutors" class="band band-tint" aria-labelledby="invite-title">
     <div class="wrap landing-row">
       <div>
         <h2 id="invite-title" class="band-title">Invite clients with one link</h2>
@@ -41,17 +40,19 @@
   </section>
 
   <section class="band band-accent" aria-labelledby="booking-title">
-    <div class="wrap landing-row flip">
+    <div class="wrap">
+      <h2 id="booking-title" class="statement">Three taps to book.</h2>
+    </div>
+    <div class="wrap landing-row mt-12 md:mt-16">
       <div>
-        <h2 id="booking-title" class="statement">Three taps to book.</h2>
-        <p class="mt-8 max-w-[34rem] text-title-3 font-normal">Set your weekly hours once. Clients pick a time that's actually free and see the price first. From their home screen to a requested session takes three taps.</p>
+        <p class="max-w-[34rem] text-title-3 font-normal">Set your weekly hours once. Clients pick a time that's actually free and see the price first. From their home screen to a requested session takes three taps.</p>
       </div>
       {{ shot("booking", "Open times grouped by day, with lengths of 30 to 90 minutes and the price") }}
     </div>
   </section>
 
-  <section class="band band-orange" aria-labelledby="summary-title">
-    <div class="wrap landing-row">
+  <section class="band band-highlight" aria-labelledby="summary-title">
+    <div class="wrap landing-row flip">
       <div>
         <h2 id="summary-title" class="band-title">Session summaries families can see</h2>
         <p class="mt-6 text-title-3 font-normal">After a session, write a few lines about what you covered and what's next. Students and parents find them on their home screen.</p>
@@ -60,8 +61,8 @@
     </div>
   </section>
 
-  <section class="band band-purple" aria-labelledby="pay-title">
-    <div class="wrap landing-row flip">
+  <section class="band band-ink" aria-labelledby="pay-title">
+    <div class="wrap landing-row">
       <div>
         <h2 id="pay-title" class="band-title">Know who has paid</h2>
         <p class="mt-6 text-title-3 font-normal">Clients pay you the way you already accept, like Venmo, Zelle, or cash, with the amount filled in. You mark it received, and your earnings add up by month.</p>

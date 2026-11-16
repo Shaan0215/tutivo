@@ -29,8 +29,9 @@
 </form>
 {%- endmacro %}
 
-{% macro card(title=None, title_id=None) -%}
-<section class="card"{% if title %} aria-labelledby="{{ title_id or (title|lower|replace(' ', '-')) }}-title"{% endif %}>
+{# accent=True: the one cobalt card on a screen (what is next). #}
+{% macro card(title=None, title_id=None, accent=False) -%}
+<section class="card{% if accent %} card-accent{% endif %}"{% if title %} aria-labelledby="{{ title_id or (title|lower|replace(' ', '-')) }}-title"{% endif %}>
   {% if title %}
     <div class="card-header">
       <h2 id="{{ title_id or (title|lower|replace(' ', '-')) }}-title" class="text-title-3">{{ title }}</h2>

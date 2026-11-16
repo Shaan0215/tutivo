@@ -153,3 +153,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Easing curves.** `cubic-bezier(0.23, 1, 0.32, 1)` starts fast and settles slowly, so things feel quick. `ease-in` starts slowly, which feels laggy, so it's never used.
 - **`@starting-style`.** Tells the browser what an element looks like the moment it appears, so dialogs and toasts can animate in with no JavaScript.
 - **Reduced motion.** Some people get dizzy from movement. Their device setting turns every slide and scale off, and colors still change.
+
+
+## An identity of its own
+
+- **Why it looked like a template.** The first design borrowed Apple's blue, Apple's font, and iOS Settings tiles all at once. Each is fine alone. Together they say "Apple copy". An identity needs things only this product has.
+- **Three levers carry an identity:** a typeface, a small palette, and one signature. Tutivo's are Bricolage Grotesque, ink plus cobalt plus highlighter yellow, and the highlighter stroke. The signature is used in only four places, because a mark used everywhere stops meaning anything.
+- **Self-hosting a font.** A font file is served from Tutivo's own `static/fonts/` folder. Loading it from Google Fonts would tell Google about every visitor, and the Content Security Policy (the rule list saying where the page may load things from) would block it anyway. The license file sits next to the font.
+- **Variable fonts.** One file holds every weight from 200 to 800, so heavy headings and normal text cost one download.
+- **CSS variables resolve where they are declared.** `--color-text: var(--text)` on the page root is worked out once, at the root. Changing `--text` on a card deeper down doesn't change `--color-text` there. The cobalt card overrides `--color-text` itself.
+- **Contrast is arithmetic.** Every text and background pair was computed (4.5 to 1 or better for normal text) before any color went in, and the automated accessibility test caught the one pair the arithmetic missed (initials inside the cobalt card).

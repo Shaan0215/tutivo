@@ -3,7 +3,7 @@
 {% block body %}
   <header class="vt-topbar glass sticky top-0 z-40 border-b border-border">
     <nav aria-label="Main" class="mx-auto flex h-14 max-w-[1120px] items-center gap-4 px-4 md:px-8">
-      <a href="{{ url_for('public.index') }}" class="text-headline font-semibold text-text no-underline">{{ app_name }}</a>
+      <a href="{{ url_for('public.index') }}" class="wordmark">{{ app_name }}</a>
       <span class="ml-auto"></span>
       {% if current_user.is_authenticated %}
         {{ link_button("Open " ~ app_name, url_for('home.index'), kind="primary") }}

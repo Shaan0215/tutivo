@@ -109,7 +109,7 @@ The only services that touch user data are listed here and in the Privacy Policy
 
 ### 3.3 Licenses for assets and code
 
-- [x] Fonts: system fonts only, nothing bundled. SF Pro is referenced by name, never shipped (Apple's license forbids it).
+- [x] Fonts: one open-licensed typeface (Bricolage Grotesque, SIL OFL 1.1) served from Tutivo's own server, with its license in `app/static/fonts/OFL.txt`. No font is ever loaded from another company's server. SF Pro is never shipped (Apple's license forbids it).
 - [x] Icons: custom SVGs, or a permissively licensed set with the license kept in `static/icons/LICENSE`. No SF Symbols.
 - [x] Images: only screenshots of Tutivo itself. No stock or AI-generated images. *(Phase 7: the landing page's screenshots come from demo data via `scripts/landing_shots.py`.)*
 - [ ] Python and JS dependencies: run `pip-licenses` and confirm every license is permissive (MIT, BSD, Apache 2.0, or similar). Record the result in `docs/THIRD_PARTY_LICENSES.md`.

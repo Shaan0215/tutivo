@@ -4,6 +4,7 @@ Notable changes to Tutivo, newest first. During the pilot, each weekly fix is no
 
 ## Unreleased
 
+- Tutivo's own look. One typeface with a voice (Bricolage Grotesque, open-licensed and served from this site), a palette of ink, paper, cobalt, and one yellow highlighter, and a highlighter stroke that marks the name, where you are, and one line of the landing headline. Cards lost their outlines, the sidebar's colored tiles are gone, and the next session is the one cobalt card on each home screen. The landing page's hero button says "Open Tutivo" when you're already signed in.
 - Fixed: signing out (and deleting an account) now also forgets "Keep me signed in". Before, the 30-day cookie stayed, so the next visit signed the same person back in.
 - Design refresh, modeled on apple.com and a24films.com: light is now the default theme. Every button presses in and springs back, pages slide into each other (Back slides the other way), the sidebar and tab bar markers glide to where you went, dialogs and toasts rise and settle, totals count up, and the sidebar has colored icon tiles. The landing page has very large type and colored bands. Reduced-motion settings turn all of it off.
 - Phase 7 quality pass: a real landing page with product screenshots, two security fixes (a sign-in redirect trick and calendar-file line breaks), one-line cleanup for names and other short fields, accessibility checks on every page, tap counts and a keyboard-only booking test in CI, a speed script, and a copy-rules test.
