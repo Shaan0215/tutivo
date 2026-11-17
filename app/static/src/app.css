@@ -692,6 +692,11 @@
     left: 68px;
   }
 
+  /* Rows with 48px avatars (people lists): the hairline starts at the text. */
+  .list-row-people + .list-row-people::before {
+    left: 76px;
+  }
+
   .list-row-title {
     @apply text-headline;
   }
@@ -752,8 +757,30 @@
   }
 
   /* Stat */
+  /* Stat boxes: only on the admin metrics page now. App screens use one lead figure. */
   .stat-value {
     @apply text-title-1 font-extrabold tabular-nums;
+  }
+
+  /* Invite link chip: a readonly input that looks like a pill. */
+  .invite-chip {
+    @apply h-11 min-w-0 flex-1 truncate rounded-full border-0 bg-fill px-4 text-callout text-text md:h-9;
+  }
+
+  [data-copied] {
+    @apply inline-flex items-center gap-1;
+  }
+
+  [data-copied][hidden] {
+    display: none;
+  }
+
+  /* The one lead figure on a screen (DESIGN.md §7), on the paper, not in a card. */
+  .lead-figure {
+    @apply font-extrabold tabular-nums;
+    font-size: 3.5rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
   }
 
   /* Empty state: one sentence on the paper and one action (DESIGN.md §7). No box. */
