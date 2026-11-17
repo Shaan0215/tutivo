@@ -129,7 +129,7 @@ font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto
 | Footnote | 13 / 18 | 400 | 0 | Metadata, helper text |
 | Caption | 12 / 16 | 500 | 0.01em | Labels, tab bar labels. Nothing smaller than 12px. |
 
-Weights in use: 400, 500, 600 (buttons, labels), 700 (section and card titles), 800 (page titles, the wordmark, the large number on a stat card, landing headlines). Body text is never set in all caps. Captions can be uppercase sparingly, as section headers in grouped lists (like iOS Settings).
+Weights in use: 400, 500, 600 (buttons, labels), 700 (section and card titles), 800 (page titles, the wordmark, the large number on a stat card, landing headlines). Body text is never set in all caps, and neither are labels or section headings. Section headings above lists are sentence case Headline text, bold, in `--text` (`.section-title`, §5).
 
 ---
 
@@ -141,11 +141,12 @@ Weights in use: 400, 500, 600 (buttons, labels), 700 (section and card titles), 
 - **Radii:** cards, sheets, and list groups `rounded-2xl` (20px). Buttons are pills (fully round, like Apple's). Inputs and segmented controls `rounded-lg` (8px). Avatars, status dots, status capsules, and toasts fully round. Still no "pill badge" above a headline (§10).
 - **Layout widths:** the app content area is max 1120px, reading text max 680px, and auth cards 400px.
 - **App shell:**
-  - Desktop (1024px and up): a 240px frosted sidebar on the left (app name, nav items, a "New session" primary button, and the account menu at the bottom), with the content on the canvas.
+  - Desktop (1024px and up): a 240px frosted sidebar on the left (app name, nav items, and the account menu at the bottom), with the content on the canvas. The nav items sit in three groups separated by 16px of extra space and no captions: your day (Home, Sessions, Messages), your work (the role's own pages), and you (Profile, Settings). Something waiting on you (unread messages, session requests) shows as a small count at the right end of the item; in the icon rail it becomes a dot on the icon.
   - Tablet (768 to 1023px): a 72px icon rail, which expands on hover or focus.
-  - Mobile (under 768px): a frosted top bar with the page title, and a frosted bottom tab bar with 4 or 5 items (icon plus caption) that respects `env(safe-area-inset-bottom)`.
+  - Mobile (under 768px): a frosted top bar with the wordmark (the page's `<h1>` is the only title, so it never shows twice), and a frosted bottom tab bar (a dot on a tab's icon when something there is waiting) with 4 or 5 items (icon plus caption) that respects `env(safe-area-inset-bottom)`.
 - **Touch targets:** at least 44 × 44px for anything tappable (Apple HIG).
-- **Grouped lists** (iOS Settings style) are the main pattern for settings, client lists, and session lists: rows inside a rounded `--surface` container, with hairline separators inset to the text start.
+- **Grouped lists** (iOS Settings style) are the main pattern for settings, client lists, and session lists: rows inside a rounded `--surface` container, with hairline separators inset to the text start. The heading above a list is `.section-title`: sentence case, Headline size, bold, `--text`, 12px above the list, lined up with the rows' text. Never small uppercase captions.
+- **App footer:** inside the app, one quiet line under the content: who runs Tutivo, Contact, Send feedback, and a "Legal and policies" disclosure holding the other legal links. Public, sign-in, and setup pages keep the full footer.
 
 ---
 
@@ -250,6 +251,8 @@ The list targets lazy defaults. Frosted glass on navigation chrome stays (§3). 
 - [ ] Serif italic accent words in headlines
 - [ ] Space Grotesk, Instrument Serif, or similar trend pairings
 - [ ] Grain or noise texture over a gradient
+- [ ] Small uppercase labels above sections ("THIS MONTH", "YOUR TUTORS")
+- [ ] Grids of identical stat cards
 - [ ] Also check: centered everything, oversized hero with no product shown, testimonial carousel, "Get started for free" plus "Book a demo" double CTAs, footer with dead links, lorem ipsum, and placeholder images
 
 ### Landing page structure (to avoid the template look)
