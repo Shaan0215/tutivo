@@ -18,7 +18,7 @@
         <p class="text-body">Body text for paragraphs and default content.</p>
         <p class="text-callout">Callout for secondary blocks.</p>
         <p class="text-footnote text-secondary">Footnote for metadata and helper text.</p>
-        <p class="text-caption font-medium uppercase text-secondary">Caption</p>
+        <p class="text-caption text-secondary">Caption</p>
         <p class="text-body tabular-nums">Tabular numbers: 4:00 to 5:00 PM · $1,234.50</p>
       </div>
     </section>
@@ -79,11 +79,13 @@
           {{ list_row("Jordan D.", "Chemistry · Thu, Nov 20", "$45.00", leading=avatar("Jordan", "D")) }}
         {% endcall %}
         <div class="card flex flex-col gap-3">
+          <h3 class="section-title px-0">Section title</h3>
           {{ status("Pending", "orange") }}
           {{ status("Confirmed", "green") }}
           {{ status("Live now", "red") }}
           {{ status("Completed") }}
           {{ status("Payment due", "orange") }}
+          <p class="flex items-center gap-3 text-callout">Needs you <span class="count">2</span><span class="sr-only"> waiting</span></p>
           <div class="mt-2 flex items-center gap-3">
             {{ avatar("Avery", "Demo", size=32) }}{{ avatar("Avery", "Demo", size=40) }}{{ avatar("Avery", "Demo", size=48) }}{{ avatar("Avery", "Demo", size=64) }}
           </div>

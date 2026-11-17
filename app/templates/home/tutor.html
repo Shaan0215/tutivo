@@ -78,7 +78,7 @@
     {% if home.earnings %}
       <a href="{{ url_for('tutor.earnings') }}" class="card flex items-center gap-4 text-text no-underline">
         <span class="flex flex-col">
-          <span class="text-caption font-medium uppercase text-secondary">This month</span>
+          <span class="text-callout font-semibold text-secondary">This month</span>
           <span class="text-title-2 font-semibold tabular-nums">{{ format_cents(home.earnings.month.collected) }}</span>
           <span class="text-footnote text-secondary tabular-nums">collected{% if home.earnings.month.outstanding %} · {{ format_cents(home.earnings.month.outstanding) }} still due{% endif %}</span>
         </span>
@@ -87,7 +87,7 @@
     {% elif home.hours %}
       <a href="{{ url_for('tutor.earnings') }}" class="card flex items-center gap-4 text-text no-underline">
         <span class="flex flex-col">
-          <span class="text-caption font-medium uppercase text-secondary">Hours this month</span>
+          <span class="text-callout font-semibold text-secondary">Hours this month</span>
           <span class="text-title-2 font-semibold tabular-nums">{{ format_hours(home.hours.month) }}</span>
         </span>
         <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
@@ -100,7 +100,7 @@
         <ul class="flex flex-col gap-3 text-callout">
           {% for label, done in checklist %}
             <li class="flex items-center gap-3 {{ 'text-secondary' if done }}">
-              <span class="flex size-6 items-center justify-center rounded-full {{ 'bg-green text-white' if done else 'border border-border' }}">{% if done %}{{ icon("check", size=16) }}{% endif %}</span>
+              <span class="flex size-6 items-center justify-center rounded-full {{ 'bg-text text-surface' if done else 'border border-border' }}">{% if done %}{{ icon("check", size=16) }}{% endif %}</span>
               {% if not done %}<a href="{{ url_for('tutor.open_times') if 'open times' in label else url_for('tutor.profile') }}">{{ label }}</a>{% else %}{{ label }}<span class="sr-only"> (done)</span>{% endif %}
             </li>
           {% endfor %}
