@@ -5,6 +5,7 @@ Emails here are security emails: they always send and can't be turned off
 """
 
 from flask import current_app, url_for
+from sqlalchemy.exc import IntegrityError
 
 from app.extensions import db
 from app.models import User
@@ -72,7 +73,13 @@ def sign_up(
     )
     user.set_password(password)
     db.session.add(user)
-    db.session.flush()
+    try:
+        db.session.flush()
+    except IntegrityError:
+        # The same email signed up a moment ago (two taps, two tabs). Answer
+        # exactly as for an existing account.
+        db.session.rollback()
+        return None
     track("signup.completed", user_id=user.id, role=role)
     db.session.commit()
     send_verification_email(user)

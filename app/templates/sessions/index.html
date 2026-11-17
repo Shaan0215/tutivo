@@ -26,6 +26,9 @@
           </a>
         {% endfor %}
       </div>
+      {% if show_more %}
+        <p class="text-callout"><a href="{{ url_for('sessions.index', view=view if view == 'past' else None, show=show_more) }}">Show {{ "earlier" if view == "past" else "more" }} sessions</a></p>
+      {% endif %}
     {% else %}
       {% call card() %}
         {% if view == 'upcoming' %}

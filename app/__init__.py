@@ -184,6 +184,62 @@ def _register_error_pages(app: Flask) -> None:
     def server_error(error):
         return render_template("errors/500.html"), 500
 
+    from flask_wtf.csrf import CSRFError
+
+    def other_error(status: int, heading: str, message: str):
+        from urllib.parse import urlsplit
+
+        from flask import request
+
+        from app.security import is_safe_next_url
+
+        # Back to the page they came from, when it's on this site.
+        back = urlsplit(request.referrer or "")
+        back_path = back.path + (f"?{back.query}" if back.query else "")
+        if back.netloc == request.host and is_safe_next_url(back_path):
+            back_url, back_label = back_path, "Go back"
+        else:
+            back_url, back_label = "/", "Go to the home page"
+        page = render_template(
+            "errors/error.html",
+            heading=heading,
+            message=message,
+            back_url=back_url,
+            back_label=back_label,
+        )
+        return page, status
+
+    @app.errorhandler(CSRFError)
+    def form_expired(error):
+        return other_error(
+            400,
+            "This form expired",
+            "The page was open too long, so the form stopped working. Go back, reload the "
+            "page, and try again. Nothing was changed.",
+        )
+
+    @app.errorhandler(400)
+    def bad_request(error):
+        return other_error(
+            400, "Something went wrong", "That request couldn't be understood. Nothing was changed."
+        )
+
+    @app.errorhandler(403)
+    def forbidden(error):
+        return other_error(403, "No access", "You don't have access to that page.")
+
+    @app.errorhandler(405)
+    def wrong_method(error):
+        return other_error(405, "Page not found", "That page can't be opened this way.")
+
+    @app.errorhandler(413)
+    def too_large(error):
+        return other_error(
+            413,
+            "That file is too large",
+            "Photos can be up to 5 MB. Choose a smaller one and try again.",
+        )
+
 
 @event.listens_for(Engine, "connect")
 def _enable_sqlite_foreign_keys(dbapi_connection, connection_record):

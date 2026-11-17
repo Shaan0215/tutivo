@@ -20,6 +20,9 @@ from app.services import booking, connections
 from app.utils.timeutil import utc_to_local, utcnow
 
 clients_only = role_required("student", "parent")
+# Sessions shown per "Show earlier" step on the list, and the most at once.
+PAGE = 50
+MAX_SHOWN = 1000
 
 
 def _from_timestamp(value) -> datetime | None:
@@ -71,8 +74,18 @@ def index():
         query = query.where(
             (TutoringSession.ends_at <= now) | TutoringSession.status.notin_(booking.ACTIVE)
         ).order_by(TutoringSession.starts_at.desc())
-    sessions = [s for s in db.session.scalars(query.limit(100)) if _can_see(s)]
-    return render_template("sessions/index.html", sessions=sessions, view=view, now=now)
+    if current_user.role == "tutor":
+        # Requests held until the client confirms their email stay hidden (in SQL,
+        # so the page size is exact).
+        query = query.join(User, User.id == TutoringSession.client_id).where(
+            (TutoringSession.status != "requested") | User.email_verified_at.isnot(None)
+        )
+    show = min(max(request.args.get("show", type=int) or PAGE, PAGE), MAX_SHOWN)
+    rows = list(db.session.scalars(query.limit(show + 1)))
+    more = show + PAGE if len(rows) > show and show < MAX_SHOWN else None
+    return render_template(
+        "sessions/index.html", sessions=rows[:show], view=view, now=now, show_more=more
+    )
 
 
 # --- Booking --------------------------------------------------------------------

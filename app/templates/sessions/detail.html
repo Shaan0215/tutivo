@@ -25,6 +25,9 @@
       {% if s.status == "cancelled" %}
         <p class="text-callout text-secondary">Cancelled by {{ "you" if s.cancelled_by == current_user.id else other.first_name }}{% if s.is_late_cancel %}, inside the {{ late_window }}-hour window (a late cancellation){% endif %}.{% if s.cancel_reason %} Reason: {{ s.cancel_reason }}{% endif %}</p>
       {% endif %}
+      {% if s.status == "declined" and s.cancel_reason %}
+        <p class="text-callout text-secondary">{{ s.cancel_reason }}</p>
+      {% endif %}
       {% if s.status == "requested" and not current_user.is_verified and not is_tutor %}
         <p class="text-callout" role="alert">Confirm your email to send this request. <a href="{{ url_for('account.settings') }}">Resend the link</a></p>
       {% endif %}

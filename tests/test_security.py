@@ -122,3 +122,17 @@ def test_signup_collapses_line_breaks_in_names(client, db):
         form = SignupDetailsForm(meta={"csrf": False})
         form.validate()
         assert (form.first_name.data, form.last_name.data) == ("Ann Lee", "Ng")
+
+
+def test_signed_in_people_on_one_network_have_their_own_limits(strict_app):
+    """A school is one IP address. One busy student mustn't lock out the rest."""
+    strict_app.config["WTF_CSRF_ENABLED"] = False
+    make_user(_db, email="a@example.com")
+    make_user(_db, email="b@example.com")
+    first, second = strict_app.test_client(), strict_app.test_client()
+    sign_in(first, email="a@example.com")
+    sign_in(second, email="b@example.com")
+    for _ in range(10):
+        assert first.get("/account/download").status_code == 200
+    assert first.get("/account/download").status_code == 429
+    assert second.get("/account/download").status_code == 200

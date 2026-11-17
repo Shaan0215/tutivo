@@ -34,5 +34,20 @@ login_manager.login_message = "Sign in to see that page."
 login_manager.login_message_category = "info"
 # Protects every form from cross-site request forgery.
 csrf = CSRFProtect()
+
+
+def rate_limit_key() -> str:
+    """Whose budget a request counts against.
+
+    Signed-in people each get their own, because a whole school shares one
+    internet address (one IP), and counting by IP there would lock out a
+    classroom. Signed-out requests count by IP."""
+    from flask_login import current_user
+
+    if current_user and current_user.is_authenticated:
+        return f"user:{current_user.id}"
+    return f"ip:{get_remote_address()}"
+
+
 # Rate limits. Storage comes from RATELIMIT_STORAGE_URI (shared on real servers).
-limiter = Limiter(key_func=get_remote_address)
+limiter = Limiter(key_func=rate_limit_key)

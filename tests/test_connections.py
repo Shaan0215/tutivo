@@ -9,6 +9,7 @@ from sqlalchemy import select
 from app.models import Connection, Learner, User
 from app.services import connections
 from app.services import tutors as tutor_service
+from app.utils.timeutil import utcnow
 from tests.test_auth import finish_signup, make_user, sign_in, start_signup
 from tests.test_tutor import image_bytes
 
@@ -21,6 +22,8 @@ def make_tutor(db, email="tutor@example.com", birth_year=1990, subjects=("Latin"
     tutor_profile = tutor_service.get_or_create_profile(user)
     for name in subjects:
         tutor_service.add_subject(tutor_profile, name, None)
+    # Search only lists tutors who finished setup (audit stage 1, M6).
+    tutor_profile.setup_completed_at = utcnow()
     for key, value in profile.items():
         setattr(tutor_profile, key, value)
     db.session.commit()

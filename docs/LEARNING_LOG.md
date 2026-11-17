@@ -173,3 +173,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **`:has()` in CSS.** Lets a style depend on what else is on the page. The cookie notice uses `body:has(.vt-tabbar)` to sit on the tab bar only where there is one.
 - **Contrast depends on the background.** A yellow count on the yellow "you are here" stroke disappeared, so on the current item it flips to ink with yellow numbers.
 
+
+## Audit stage 1: pilot blockers
+
+- **Rate limit keys.** A rate limit counts requests per "key". Counting by IP address treats a whole school as one person, because everyone on the school Wi-Fi shares one public address. Signed-in requests now count per account.
+- **Race conditions.** Two requests that both check "is this time free?" before either saves can both see "yes". A row lock (`SELECT ... FOR UPDATE`) makes the second one wait until the first finishes, then check again. The test for it only runs on PostgreSQL, because SQLite allows one writer at a time anyway.
+- **Scheduled jobs must be safe to run twice.** `expire_requests` only touches sessions still marked "requested", so a second run finds nothing to do.
+- **Paging.** Lists showed the first 100 rows and stopped. "Show earlier" asks for more rows each time, with a cap so one page can't ask for everything.
+- **LIKE wildcards.** In SQL, `%` and `_` in a search pattern mean "anything". User input has them escaped so they only match themselves.
+- **Health checks.** `/healthz` lets an uptime service ask "are you alive, and can you reach the database?" every minute.
+

@@ -23,14 +23,21 @@ def search_tutors(subject: str = "", city: str = "", zip_code: str = "") -> list
             User.deactivated_at.is_(None),
             User.deletion_requested_at.is_(None),
             User.role == "tutor",
+            # Only tutors someone could actually book: setup finished, email
+            # confirmed, and at least one subject.
+            TutorProfile.setup_completed_at.isnot(None),
+            User.email_verified_at.isnot(None),
+            TutorProfile.user_id.in_(db.select(TutorSubject.tutor_id)),
         )
     )
     if subject:
-        pattern = f"%{subject.lower()}%"
+        # "%" and "_" are wildcards in LIKE, so a typed "%" must match only itself.
+        escaped = subject.lower().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        pattern = f"%{escaped}%"
         matching = (
             db.select(TutorSubject.tutor_id)
             .join(Subject, Subject.id == TutorSubject.subject_id)
-            .where(func.lower(Subject.name).like(pattern))
+            .where(func.lower(Subject.name).like(pattern, escape="\\"))
         )
         query = query.where(TutorProfile.user_id.in_(matching))
     if city:
