@@ -176,3 +176,40 @@ def format_minutes(minute: int) -> str:
     if minute == 1440:
         return "12:00 AM"
     return format_time(time(minute // 60, minute % 60))
+
+
+def open_windows(tutor, days: int = 7, now: datetime | None = None) -> list[Slot]:
+    """The tutor's open hours over the next few days, as whole blocks
+    ("Open, 4:00 to 6:00 PM"), minus days off and hours already gone.
+
+    Shown as a quiet preview when the tutor has nothing booked. Bookings are
+    not taken out: this is "when you're open", not "what's left"."""
+    now = now or utcnow()
+    tz_name = tutor.timezone
+    today = utc_to_local(now, tz_name).date()
+    blocked = [(b.starts_at, b.ends_at) for b in blocks_for(tutor.id, after=now)]
+    windows: list[Slot] = []
+    rules = rules_for(tutor.id)
+    for offset in range(days):
+        day = today + timedelta(days=offset)
+        for rule in rules:
+            if rule.weekday != day.weekday():
+                continue
+            try:
+                start = local_to_utc(day, _clock(rule.start_minute), tz_name)
+                end = (
+                    _start_of_day(day + timedelta(days=1), tz_name)
+                    if rule.end_minute == 1440
+                    else local_to_utc(day, _clock(rule.end_minute), tz_name)
+                )
+            except NonexistentLocalTime:  # the hours start or end inside a clock change
+                continue
+            if end <= now or _overlaps(start, end, blocked):
+                continue
+            windows.append(Slot(start, end))
+    windows.sort(key=lambda w: w.starts_at)
+    return windows
+
+
+def _clock(minute: int) -> time:
+    return time(minute // 60, minute % 60)

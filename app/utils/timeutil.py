@@ -6,6 +6,7 @@ tutor's zone" into a stored moment.
 """
 
 import re
+from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError, available_timezones
 
@@ -116,3 +117,34 @@ def _offset_differs(moment: datetime, tz_a: str, tz_b: str) -> bool:
     offset_a = utc_to_local(moment, tz_a).utcoffset() or timedelta(0)
     offset_b = utc_to_local(moment, tz_b).utcoffset() or timedelta(0)
     return offset_a != offset_b
+
+
+@dataclass(frozen=True)
+class AgendaDay:
+    """One day of an agenda: the date in the viewer's zone and what's on it."""
+
+    day: date
+    relative: str | None  # "Today" or "Tomorrow", otherwise None
+    label: str  # "Tue, Nov 17"
+    items: list
+
+
+def group_by_local_day(items, tz_name: str, now: datetime, start=lambda item: item.starts_at):
+    """Group items by the viewer's local calendar day, keeping their order.
+
+    Used by the Home and Sessions agendas. A session at 11:30 PM in New York is
+    on that New York day, even though it's the next day in UTC."""
+    today = utc_to_local(now, tz_name).date()
+    days: dict[date, list] = {}
+    for item in items:
+        days.setdefault(utc_to_local(start(item), tz_name).date(), []).append(item)
+    relative = {today: "Today", today + timedelta(days=1): "Tomorrow"}
+    return [
+        AgendaDay(day=day, relative=relative.get(day), label=format_date(day), items=entries)
+        for day, entries in days.items()
+    ]
+
+
+def long_date(day: date | datetime) -> str:
+    """Tuesday, Nov 17"""
+    return f"{day:%A}, {day:%b} {day.day}"
