@@ -191,3 +191,10 @@ The key ideas from each phase, written so the owner can explain the project with
 - **`<progress>`.** A built-in HTML element for "how far along". Using it instead of a styled `<div>` means screen readers announce it, and no inline style is needed (the Content Security Policy forbids those).
 - **Design for the longest text.** "1:30 AM" fit in the time column but "11:00 PM" didn't. Screenshots with real data caught it.
 
+
+## Makeover C: the ledger
+
+- **One grouped query instead of many.** "When do I next see each client?" is one `GROUP BY` query that returns the earliest upcoming session per person, instead of one query per row in the list (the "N+1 queries" problem).
+- **Show one thing, copy another.** The invite chip shows the address without "https://" so it fits, and the Copy button copies the full address from a `data-copy-value` attribute. The field stays a real input, so it can still be selected with the keyboard.
+- **A rule for the highlighter.** Yellow now means "this is waiting on you". If it marked everything, it would mean nothing, so DESIGN.md limits it to counts and amounts.
+

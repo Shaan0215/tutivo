@@ -194,7 +194,9 @@ def test_bad_fixed_price_is_refused(db, tutor, browsers):  # noqa: F811
 def test_balance_per_client_on_clients_page(db, done, tutor, student, browsers):  # noqa: F811
     tutor_browser, _ = browsers
     assert payments.balance(tutor.id, student.id) == 4500
-    assert "Owes $45.00" in tutor_browser.get("/tutor/clients").get_data(as_text=True)
+    # The amount owed is on the highlighter (makeover C).
+    page = tutor_browser.get("/tutor/clients").get_data(as_text=True)
+    assert 'Owes <span class="marker ml-1">$45.00</span>' in page
     payments.confirm_received(done.payment, tutor)
     assert payments.balance(tutor.id, student.id) == 0
 
