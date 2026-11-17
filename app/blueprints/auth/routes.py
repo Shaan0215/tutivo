@@ -91,7 +91,7 @@ def signed_in_users_skip_auth_pages():
 
 
 @bp.route("/signup", methods=["GET", "POST"])
-@limiter.limit("20 per hour", methods=["POST"])
+@limiter.limit("60 per hour", methods=["POST"])
 def signup():
     if session.get(AGE_BLOCK_KEY):
         return render_template("auth/too_young.html"), 403
@@ -122,7 +122,7 @@ def signup():
 
 
 @bp.route("/signup/details", methods=["GET", "POST"])
-@limiter.limit("10 per hour", methods=["POST"])
+@limiter.limit("60 per hour", methods=["POST"])
 def signup_details():
     if session.get(AGE_BLOCK_KEY):
         return render_template("auth/too_young.html"), 403
@@ -184,7 +184,7 @@ def verify_email(token):
 
 
 @bp.route("/login", methods=["GET", "POST"])
-@limiter.limit("30 per 15 minutes", methods=["POST"])
+@limiter.limit("100 per 15 minutes", methods=["POST"])
 @limiter.limit(
     "5 per 15 minutes", key_func=_login_email_key, methods=["POST"], deduct_when=_failed_login
 )
@@ -223,7 +223,7 @@ def logout():
 
 
 @bp.route("/forgot", methods=["GET", "POST"])
-@limiter.limit("10 per hour", methods=["POST"])
+@limiter.limit("30 per hour", methods=["POST"])
 @limiter.limit("3 per hour", key_func=_forgot_email_key, methods=["POST"])
 def forgot_password():
     form = ForgotPasswordForm()
@@ -234,7 +234,7 @@ def forgot_password():
 
 
 @bp.route("/reset/<token>", methods=["GET", "POST"])
-@limiter.limit("10 per hour", methods=["POST"])
+@limiter.limit("30 per hour", methods=["POST"])
 def reset_password(token):
     found = tokens.read_token(tokens.RESET_PASSWORD, token)
     if found is None:
