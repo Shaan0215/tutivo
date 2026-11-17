@@ -1,0 +1,11 @@
+{# Shared page for the less common errors (400, 403, 405, 413). #}
+{% extends "layouts/marketing.html" %}
+{% from "components/ui.html" import link_button %}
+{% block title %}{{ heading }} · {{ app_name }}{% endblock %}
+{% block content %}
+  <section class="max-w-[680px] py-12">
+    <h1 class="text-title-1">{{ heading }}</h1>
+    <p class="mt-4 text-callout text-secondary">{{ message }}</p>
+    <div class="mt-8">{{ link_button(back_label, back_url, kind="primary") }}</div>
+  </section>
+{% endblock %}
