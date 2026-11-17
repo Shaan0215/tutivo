@@ -12,7 +12,7 @@ This document is binding for all UI work. If something here seems wrong for a sp
 
 1. **Content first, three colors.** Ink for words, cobalt for the one action that matters, and the highlighter for "this is the thing". Content sits on white blocks on pale blue-gray paper. No gradients.
 2. **The highlighter is the signature.** A slightly uneven yellow stroke, always with ink text on top, in both themes. It marks exactly four things: the name (a stroke under the wordmark), where you are (the current sidebar item and tab), one line of the landing headline, and selected text. Nowhere else, or it stops meaning anything.
-3. **Quiet depth.** Blocks are separated from the paper by their color, not by outlines or shadows. On each home screen, the next session is the one cobalt block.
+3. **Quiet depth.** Blocks are separated from the paper by their color, not by outlines or shadows. On each home screen, the next session is the one cobalt block. Each screen takes the shape of the paper object it replaces, not a stack of cards: Home is today's planner page, Sessions is a timetable, and Earnings and Payments are a ledger.
 4. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
 5. **Precise type.** One typeface, heavy and tight in headings, and tabular numbers for anything that lines up (times, prices, totals).
 6. **Alive, not flashy.** Everything you touch answers: buttons press in and spring back, toggles stretch, markers slide to where you went, and pages glide into each other. Motion always explains something (what you pressed, where you went, what changed). Nothing loops or follows the cursor.
@@ -146,6 +146,8 @@ Weights in use: 400, 500, 600 (buttons, labels), 700 (section and card titles), 
   - Mobile (under 768px): a frosted top bar with the wordmark (the page's `<h1>` is the only title, so it never shows twice), and a frosted bottom tab bar (a dot on a tab's icon when something there is waiting) with 4 or 5 items (icon plus caption) that respects `env(safe-area-inset-bottom)`.
 - **Touch targets:** at least 44 × 44px for anything tappable (Apple HIG).
 - **Grouped lists** (iOS Settings style) are the main pattern for settings, client lists, and session lists: rows inside a rounded `--surface` container, with hairline separators inset to the text start. The heading above a list is `.section-title`: sentence case, Headline size, bold, `--text`, 12px above the list, lined up with the rows' text. Never small uppercase captions.
+- **Agenda** (Home "Coming up" and Sessions): one section per day of the viewer's own calendar, headed "Today Tue, Nov 17" ("Today" or "Tomorrow" bold, the date secondary; other days just the date, bold). Under it, one rounded `--surface` block of rows. Each row is one link: a time column (100px on phones, 112px from 768px, so "11:00 PM" stays on one line) with the start time in bold Headline and the length in Footnote, a 1px `--border` margin line running the full height of the block, then the title, "for {learner}", and the status label. Grouping happens in Python (`timeutil.group_by_local_day`), never in the template. Open times shown as a preview use the same rows with a dashed 1px outline, secondary text, and no links.
+- **Ledger row:** what it is on the left (title and an optional subtitle), the amount on the right in bold Headline `tabular-nums`. An amount waiting on the viewer is on the highlighter.
 - **App footer:** inside the app, one quiet line under the content: who runs Tutivo, Contact, Send feedback, and a "Legal and policies" disclosure holding the other legal links. Public, sign-in, and setup pages keep the full footer.
 
 ---
@@ -181,14 +183,15 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 - **Button:** a pill. `primary` (cobalt fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 20px, 15px text at weight 600. Loading replaces the label with a small spinner and keeps the same width. Motion in §6.
 - **Focus ring:** `outline: 2px solid var(--accent); outline-offset: 2px` on `:focus-visible`, the same on every focusable element.
 - **Text field:** 1px `--border`, `--surface` background, `rounded-lg`, 40px tall, and a label above it (never placeholder-only). Helper or error text below it, linked with `aria-describedby`. Errors show a red text message and a red border, with an explanation of how to fix it.
-- **Segmented control:** a `--fill` track with a `--surface` sliding selection. Used for Upcoming / Past, Week / Month, and Light / Dark / System.
+- **Segmented control:** a `--fill` track with a `--surface` sliding selection. Sessions has one, "Upcoming, Past, Week, Month" (44px tall on phones, fits at 390px). Also used for Light / Dark / System.
+- **Meter:** a native `<progress>` 8px tall and fully round, an ink bar on a `--fill` track. Always next to the same numbers in words ("2 of 5 done") and labelled for screen readers.
 - **Toggle:** iOS-style switch with a green on-state (`--green`) and an accessible `role="switch"`.
 - **Card:** `--surface`, no outline, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action. `accent=True` makes it the cobalt card: at most one per screen, used for the next session, with the time as its largest text.
 - **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
 - **Status label:** an 8px dot and a 13px label (§2.2).
 - **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text` initials (§2.3). No random colors per user.
 - **Stat:** a caption label, a large `tabular-nums` number, and an optional footnote comparison ("+2 vs last week"). Never a fake trend.
-- **Empty state:** one short sentence saying what will appear here, and one action. No illustrations, mascots, or emojis.
+- **Empty state:** one short sentence in Title 3 directly on the paper (no box around it), and one action under it. Where the app already knows something real, show it as a quiet preview under the sentence: a tutor's open times this week, or a client's tutors with Book buttons. No illustrations, mascots, or emojis.
 - **Dialog:** native `<dialog>` with focus trapping, Escape to close, and focus returned to the trigger. Destructive confirmations name the exact thing being deleted.
 - **Toast:** bottom center, auto-dismisses after 4 seconds, uses `role="status"`, and includes an undo when possible.
 - **Calendar:** the week view is a time grid with sessions as `--surface` blocks with a left status dot, plus a "now" line in `--red`. The month view is a grid with up to 3 sessions per day, then "+N more".
