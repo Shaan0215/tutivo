@@ -756,9 +756,123 @@
     @apply text-title-1 font-extrabold tabular-nums;
   }
 
-  /* Empty state */
+  /* Empty state: one sentence on the paper and one action (DESIGN.md §7). No box. */
   .empty {
-    @apply flex flex-col items-start gap-4 py-8 text-callout text-secondary;
+    @apply flex flex-col items-start gap-4 text-title-3 font-semibold text-text;
+  }
+
+  /* Agenda (DESIGN.md §5): a planner page. Each day has a heading, then one
+     rounded block of rows with the time in a left column and a 1px margin
+     line between the time and the session. */
+  .agenda {
+    @apply flex flex-col gap-6;
+  }
+
+  .agenda-date {
+    @apply mb-3 flex items-baseline gap-2 px-4 text-headline font-normal text-secondary;
+  }
+
+  .agenda-date strong {
+    @apply font-bold text-text;
+  }
+
+  .agenda-list {
+    @apply overflow-hidden rounded-2xl bg-surface;
+  }
+
+  .agenda-row {
+    @apply relative grid min-h-11 text-text no-underline;
+    /* Wide enough for "11:00 PM" on one line. */
+    grid-template-columns: 100px 1fr;
+  }
+
+  @media (min-width: 768px) {
+    .agenda-row {
+      grid-template-columns: 112px 1fr;
+    }
+  }
+
+  a.agenda-row {
+    transition:
+      background-color 200ms ease-out,
+      transform 200ms ease-out;
+  }
+
+  a.agenda-row:hover {
+    @apply bg-surface-2;
+  }
+
+  a.agenda-row:active {
+    transform: scale(0.98);
+  }
+
+  .agenda-time {
+    @apply flex flex-col whitespace-nowrap py-3 pl-3 pr-2 tabular-nums md:pl-4;
+    border-right: 1px solid var(--border);
+  }
+
+  .agenda-start {
+    @apply text-headline font-bold;
+  }
+
+  .agenda-length {
+    @apply text-footnote text-secondary;
+  }
+
+  .agenda-body {
+    @apply relative flex min-w-0 flex-col items-start gap-1 py-3 pl-4 pr-4;
+  }
+
+  /* Hairlines between rows stop at the margin line, so the line runs unbroken. */
+  .agenda-list > li + li .agenda-body::before {
+    content: "";
+    @apply absolute left-0 right-0 top-0 h-px bg-border;
+  }
+
+  .agenda-list > li + li .agenda-time {
+    box-shadow: inset 0 1px 0 var(--border);
+  }
+
+  /* Open times shown as a preview: a dashed outline, secondary text, not links. */
+  .agenda-open .agenda-list {
+    @apply bg-transparent;
+    border: 1px dashed var(--border);
+  }
+
+  .agenda-open .agenda-row {
+    @apply text-secondary;
+  }
+
+  /* Ledger row: what it is on the left, the amount on the right (DESIGN.md §5). */
+  .ledger-row {
+    @apply flex items-start gap-4;
+  }
+
+  .ledger-amount {
+    @apply ml-auto shrink-0 text-headline font-bold tabular-nums;
+  }
+
+  /* Meter: a native <progress>, always with the same numbers in text nearby. */
+  .meter {
+    @apply block h-2 w-full overflow-hidden rounded-full;
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+  }
+
+  .meter::-webkit-progress-bar {
+    background: var(--fill);
+    border-radius: 9999px;
+  }
+
+  .meter::-webkit-progress-value {
+    background: var(--text);
+    border-radius: 9999px;
+  }
+
+  .meter::-moz-progress-bar {
+    background: var(--text);
+    border-radius: 9999px;
   }
 
   /* Dialog */
@@ -1536,7 +1650,8 @@ html:active-view-transition-type(back)::view-transition-new(root) {
   .cal-block:active,
   .day-toggle:active span,
   a.list-row:active,
-  button.list-row:active {
+  button.list-row:active,
+  a.agenda-row:active {
     transform: none !important;
   }
 }

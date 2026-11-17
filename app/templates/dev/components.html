@@ -98,9 +98,40 @@
       <div class="grid gap-6 md:grid-cols-3">
         {{ stat("This week", "$180.00", "4 sessions") }}
         {{ stat("Hours", "12.5") }}
-        {% call card("Clients") %}
-          {{ empty_state("Your clients will appear here.", "Send invite", "#cards-title") }}
-        {% endcall %}
+        {{ empty_state("Your clients will appear here.", "Send invite", "#cards-title") }}
+      </div>
+    </section>
+
+    <section aria-labelledby="planner-title">
+      <h2 id="planner-title" class="mb-6 text-title-2">Agenda, ledger, and meter</h2>
+      <div class="grid gap-6 md:grid-cols-2">
+        <div class="agenda">
+          <section aria-labelledby="demo-day">
+            <h3 id="demo-day" class="agenda-date"><strong>Today</strong><span>Tue, Nov 17</span></h3>
+            <ul class="agenda-list" role="list">
+              <li><a href="#planner-title" class="agenda-row"><span class="agenda-time"><span class="agenda-start">4:00 PM</span><span class="agenda-length">60 min</span></span><span class="agenda-body"><span class="text-headline">Latin with Sam D.</span>{{ status("Confirmed", "green") }}</span></a></li>
+              <li><a href="#planner-title" class="agenda-row"><span class="agenda-time"><span class="agenda-start">6:30 PM</span><span class="agenda-length">45 min</span></span><span class="agenda-body"><span class="text-headline">Algebra with Pat R. <span class="text-secondary">for Jo</span></span>{{ status("Pending", "orange") }}</span></a></li>
+            </ul>
+          </section>
+        </div>
+        <div class="flex flex-col gap-6">
+          <div class="list-group">
+            <div class="list-row items-start">
+              <span class="flex flex-col gap-1"><span class="list-row-title">This month</span><span class="list-row-subtitle tabular-nums"><span class="marker">$45.00</span> still due</span></span>
+              <span class="ledger-amount">$180.00</span>
+            </div>
+          </div>
+          <div>
+            <p id="demo-meter" class="mb-2 text-callout text-secondary">2 of 5 done</p>
+            <progress class="meter" value="2" max="5" aria-labelledby="demo-meter"></progress>
+          </div>
+          <div class="agenda agenda-open">
+            <section aria-labelledby="demo-open">
+              <h3 id="demo-open" class="agenda-date"><strong>Thu, Nov 19</strong></h3>
+              <ul class="agenda-list" role="list"><li class="agenda-row"><span class="agenda-time"><span class="agenda-start">4:00 PM</span></span><span class="agenda-body">Open, 4:00 to 6:00 PM</span></li></ul>
+            </section>
+          </div>
+        </div>
       </div>
     </section>
 
