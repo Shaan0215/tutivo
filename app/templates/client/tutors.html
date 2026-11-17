@@ -7,11 +7,12 @@
     {% if connected %}
       <div class="list-group" role="list">
         {% for c in connected %}
-          <div class="list-row list-row-inset" role="listitem">
-            {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+          <div class="list-row list-row-people" role="listitem">
+            {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor), size=48) }}
             <a href="{{ url_for('public.tutor_profile', slug=c.tutor.tutor_profile.slug) }}" class="flex min-w-0 flex-col text-text no-underline">
               <span class="list-row-title truncate">{{ c.tutor.display_name }}</span>
-              {% if c.tutor.tutor_profile.headline %}<span class="list-row-subtitle truncate">{{ c.tutor.tutor_profile.headline }}</span>{% endif %}
+              {% if next_times.get(c.tutor_id) %}<span class="list-row-subtitle truncate tabular-nums">Next: {{ next_times[c.tutor_id]|day_label_local }} · {{ next_times[c.tutor_id]|clock_local }}</span>
+              {% elif c.tutor.tutor_profile.headline %}<span class="list-row-subtitle truncate">{{ c.tutor.tutor_profile.headline }}</span>{% endif %}
             </a>
             <a href="{{ url_for('sessions.book', tutor_id=c.tutor_id) }}" class="btn btn-secondary ml-auto shrink-0" aria-label="Book a session with {{ c.tutor.first_name }}">Book</a>
           </div>
@@ -23,11 +24,11 @@
 
     {% if pending %}
       <div>
-        <h2 class="list-caption">Waiting for an answer</h2>
+        <h2 class="section-title">Waiting for an answer</h2>
         <div class="list-group" role="list">
           {% for c in pending %}
-            <div class="list-row list-row-inset" role="listitem">
-              {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+            <div class="list-row list-row-people" role="listitem">
+              {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor), size=48) }}
               <span class="flex min-w-0 flex-col">
                 <span class="list-row-title truncate">{{ c.tutor.display_name }}</span>
                 <span class="list-row-subtitle">{{ status("Pending", "orange") }}</span>
@@ -44,7 +45,7 @@
 
     {% if declined %}
       <div>
-        <h2 class="list-caption">Not accepted</h2>
+        <h2 class="section-title">Not accepted</h2>
         <div class="list-group" role="list">
           {% for c in declined %}
             <div class="list-row" role="listitem"><span class="list-row-title">{{ c.tutor.display_name }}</span><span class="ml-auto">{{ status("Declined") }}</span></div>
