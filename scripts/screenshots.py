@@ -9,8 +9,9 @@ accounts, so nothing real is touched:
   in the week, one request waiting, one completed session with payment due,
   one paid session, and one unread message,
 - the student (--as student) is one of that tutor's clients,
+- the parent (--as parent) books for a learner, Jo, with that tutor,
 - the fresh tutor (--as fresh) has finished setup and has nothing else yet,
-  for empty-state pictures.
+  and the new student (--as new-student) has no tutors, for empty-state pictures.
 
 With no paths, it takes the main pages. "{tutor}", "{student}", and
 "{session}" in a path are replaced with ids.
@@ -68,7 +69,9 @@ def start_server():
         db.session.add_all([user, student])
         riley = _person("riley@example.com", "student", "Riley", 15)
         fresh = _person("fresh@example.com", "tutor", "Jamie", 28)
-        db.session.add_all([riley, fresh])
+        parent = _person("pat@example.com", "parent", "Pat", 42)
+        new_student = _person("new@example.com", "student", "Casey", 15)
+        db.session.add_all([riley, fresh, parent, new_student])
         db.session.commit()
 
         from datetime import timedelta
@@ -90,8 +93,13 @@ def start_server():
             for weekday in range(7):
                 availability.add_rule(tutor.id, weekday, 15 * 60 + 30, 19 * 60)
         db.session.commit()
-        for client in (student, riley):
+        for client in (student, riley, parent):
             connections.connect_via_invite(connections.link_invite(user), client)
+        from app.models import Learner
+
+        learner = Learner(parent_id=parent.id, first_name="Jo", grade_level="8")
+        db.session.add(learner)
+        db.session.commit()
         app.config["SCREENSHOT_TUTOR_ID"] = user.id
         app.config["SCREENSHOT_STUDENT_ID"] = student.id
 
@@ -105,8 +113,9 @@ def start_server():
         now = utcnow()
         soon = now.replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
 
-        def session(client, start, minutes=60, status="confirmed", subject="Latin"):
+        def session(client, start, minutes=60, status="confirmed", subject="Latin", learner=None):
             row = TutoringSession(
+                learner_id=learner.id if learner else None,
                 tutor_id=user.id,
                 client_id=client.id,
                 subject=subject,
@@ -127,6 +136,8 @@ def start_server():
         session(student, soon + timedelta(days=2))
         session(riley, soon + timedelta(days=4), minutes=45)
         session(riley, soon + timedelta(days=3, hours=1), status="requested")
+        session(parent, soon + timedelta(days=1, hours=1), minutes=45, learner=learner)
+        session(parent, soon + timedelta(days=5), minutes=45, learner=learner)
 
         due = session(student, now - timedelta(minutes=90))
         booking.complete(due, user)
@@ -153,7 +164,12 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     args = sys.argv[2:]
     email = "avery@example.com"
-    accounts = {"student": "sam@example.com", "fresh": "fresh@example.com"}
+    accounts = {
+        "student": "sam@example.com",
+        "parent": "pat@example.com",
+        "fresh": "fresh@example.com",
+        "new-student": "new@example.com",
+    }
     if args[:1] == ["--as"] and len(args) > 1 and args[1] in accounts:
         email, args = accounts[args[1]], args[2:]
     paths = args or DEFAULT_PATHS
