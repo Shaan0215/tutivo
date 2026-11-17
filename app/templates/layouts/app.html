@@ -9,12 +9,19 @@
       <a href="{{ url_for('public.index') }}" class="flex h-16 items-center px-5 no-underline">
         <span class="wordmark"><span class="nav-label">{{ app_name }}</span><span class="rail-only" aria-hidden="true">{{ app_name[:1] }}</span></span>
       </a>
-      <nav aria-label="Main" class="flex flex-1 flex-col gap-1 px-3">
-        {% for item in items %}
-          <a href="{{ url_for(item.endpoint) }}" class="nav-item"{% if is_current(item) %} aria-current="page"{% endif %}>
-            {% if is_current(item) %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
-            <span class="nav-icon" aria-hidden="true">{{ icon(item.icon, size=20) }}</span><span class="nav-label">{{ item.label }}</span>
-          </a>
+      {% set counts = nav_counts() %}
+      <nav aria-label="Main" class="flex flex-1 flex-col gap-4 px-3">
+        {% for group in nav_groups(items) %}
+          <div class="flex flex-col gap-1">
+            {% for item in group %}
+              {% set n = counts.get(item.endpoint) %}
+              <a href="{{ url_for(item.endpoint) }}" class="nav-item"{% if is_current(item) %} aria-current="page"{% endif %}>
+                {% if is_current(item) %}<span class="nav-indicator" aria-hidden="true"></span>{% endif %}
+                <span class="nav-icon" aria-hidden="true">{{ icon(item.icon, size=20) }}{% if n %}<span class="nav-dot"></span>{% endif %}</span><span class="nav-label">{{ item.label }}</span>
+                {% if n %}<span class="count nav-count">{{ n }}</span><span class="sr-only"> {{ nav_count_word(item) }}</span>{% endif %}
+              </a>
+            {% endfor %}
+          </div>
         {% endfor %}
       </nav>
       <div class="flex flex-col gap-1 border-t border-border p-3">
@@ -30,23 +37,24 @@
       </div>
     </aside>
 
-    {# Phone: frosted top bar with the page title. #}
+    {# Phone: frosted top bar with the wordmark. The <h1> below is the only page title. #}
     <header class="vt-topbar glass sticky top-0 z-30 flex h-14 items-center border-b border-border px-4 md:hidden">
-      <p class="text-headline font-semibold" aria-hidden="true">{{ self.page_title() }}</p>
+      <a href="{{ url_for('home.index') if current_user.role in ('tutor', 'student', 'parent') else url_for('public.index') }}" class="flex min-h-11 items-center no-underline" aria-label="{{ app_name }}, home"><span class="wordmark">{{ app_name }}</span></a>
     </header>
 
     <main id="content" class="mx-auto w-full max-w-[1120px] px-4 pb-32 pt-8 md:px-8 md:pb-12 md:pt-12">
       <h1 class="mb-8 text-title-1">{% block page_title %}{% endblock %}</h1>
       {% include "components/messages.html" %}
       {% block content %}{% endblock %}
-      {% with footer_inline = true %}{% include "components/footer.html" %}{% endwith %}
+      {% with footer_compact = true %}{% include "components/footer.html" %}{% endwith %}
     </main>
 
     {# Phone: frosted bottom tab bar. #}
     <nav aria-label="Tabs" class="vt-tabbar glass fixed inset-x-0 bottom-0 z-40 flex border-t border-border pb-[env(safe-area-inset-bottom)] md:hidden">
       {% for item in items if item.in_tab_bar %}
+        {% set n = counts.get(item.endpoint) %}
         <a href="{{ url_for(item.endpoint) }}" class="tab-item py-2"{% if is_current(item) %} aria-current="page"{% endif %}>
-          <span class="tab-icon">{% if is_current(item) %}<span class="tab-indicator" aria-hidden="true"></span>{% endif %}{{ icon(item.icon, size=24) }}</span><span>{{ item.label }}</span>
+          <span class="tab-icon">{% if is_current(item) %}<span class="tab-indicator" aria-hidden="true"></span>{% endif %}{{ icon(item.icon, size=24) }}{% if n %}<span class="nav-dot" aria-hidden="true"></span>{% endif %}</span><span>{{ item.label }}</span>{% if n %}<span class="sr-only"> {{ n }} {{ nav_count_word(item) }}</span>{% endif %}
         </a>
       {% endfor %}
     </nav>

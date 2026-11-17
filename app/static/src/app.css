@@ -48,6 +48,9 @@
   /* Landing page bands. The cobalt and highlighter bands use the tokens above. */
   --band-tint: #ffffff;
   --band-ink: #14172b;
+
+  /* The phone tab bar's height above the safe area, so the cookie notice can sit on it. */
+  --tabbar-height: 67px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -603,8 +606,49 @@
     @apply overflow-hidden rounded-2xl bg-surface;
   }
 
+  /* Section headings above lists: sentence case, in ink, lined up with the
+     list's text (DESIGN.md §5). .list-caption is the older name for the same look. */
+  .section-title,
   .list-caption {
-    @apply mb-2 px-4 text-caption font-medium uppercase text-secondary;
+    @apply mb-3 px-4 text-headline font-bold text-text;
+  }
+
+  /* A "needs you" number on the highlighter: always ink on yellow, and always
+     followed by screen-reader words ("2 waiting"). */
+  .count {
+    @apply inline-flex h-6 min-w-6 shrink-0 items-center justify-center rounded-full px-1.5
+      text-footnote font-bold tabular-nums;
+    background: var(--highlight);
+    color: var(--on-highlight);
+  }
+
+  /* Where there's no room for the number (icon rail, tab bar), a dot on the icon. */
+  .nav-dot {
+    @apply absolute size-2 rounded-full;
+    top: 2px;
+    right: 2px;
+    background: var(--highlight);
+    box-shadow: 0 0 0 1.5px var(--on-highlight);
+  }
+
+  .nav-count {
+    @apply ml-auto;
+  }
+
+  /* On the current item the row is already yellow, so the count flips to ink. */
+  .nav-item[aria-current="page"] .count {
+    background: var(--on-highlight);
+    color: var(--highlight);
+  }
+
+  .nav-icon,
+  .tab-icon {
+    position: relative;
+  }
+
+  .tab-icon .nav-dot {
+    top: 3px;
+    right: 14px;
   }
 
   .list-row {
@@ -909,6 +953,85 @@
     .sidebar:not(:hover):not(:focus-within) .nav-indicator {
       @apply inset-x-1.5;
     }
+
+    .sidebar:not(:hover):not(:focus-within) .nav-count {
+      @apply sr-only;
+    }
+  }
+
+  /* The dot only shows in the icon rail; the full sidebar shows the number. */
+  .sidebar .nav-dot {
+    display: none;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .sidebar:not(:hover):not(:focus-within) .nav-dot {
+      display: block;
+    }
+  }
+
+  /* App footer: one quiet line, legal pages folded away (TRUST_AND_SAFETY.md §5.4). */
+  .footer-link {
+    @apply inline-flex min-h-11 cursor-pointer items-center gap-1 text-secondary no-underline;
+  }
+
+  .footer-link:hover {
+    @apply text-text underline;
+  }
+
+  .footer-legal summary {
+    list-style: none;
+  }
+
+  .footer-legal summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .footer-legal[open] {
+    flex-basis: 100%;
+  }
+
+  .footer-chevron {
+    @apply inline-flex;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .footer-legal[open] .footer-chevron {
+    transform: rotate(90deg);
+  }
+
+  /* Cookie notice. Phones: a strip on the tab bar's top edge (or the bottom of
+     the screen where there's no tab bar). From md: a small corner card. */
+  .cookie-notice {
+    @apply fixed inset-x-0 bottom-0 z-50 flex items-center gap-3 border-t border-border bg-surface
+      px-4 py-2 text-footnote;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+
+  body:has(.vt-tabbar) .cookie-notice {
+    bottom: calc(var(--tabbar-height) + env(safe-area-inset-bottom));
+    padding-bottom: 0.5rem;
+  }
+
+  /* While the notice shows, phones get room under the content for it. */
+  body:has(.cookie-notice:not([hidden])) main {
+    padding-bottom: calc(8rem + 4rem);
+  }
+
+  @media (min-width: 768px) {
+    .cookie-notice,
+    body:has(.vt-tabbar) .cookie-notice {
+      @apply inset-x-auto right-6 bottom-6 max-w-[360px] rounded-xl border px-4 py-3;
+    }
+
+    body:has(.cookie-notice:not([hidden])) main {
+      padding-bottom: 3rem;
+    }
+  }
+
+  /* A smaller button that still keeps a 44px tap height on phones. */
+  .btn-compact {
+    @apply px-4;
   }
 
   /* Day toggles for open times: real checkboxes underneath. */

@@ -1,5 +1,30 @@
-{# Every page: who runs Tutivo, the legal pages, and Contact (TRUST_AND_SAFETY.md §5.4). #}
-<footer class="{{ 'mt-12 border-t border-border pt-6' if footer_inline else 'mx-auto w-full max-w-[1120px] px-4 py-8 md:px-8' }} text-footnote text-secondary">
+{# Every page: who runs Tutivo, the legal pages, and Contact (TRUST_AND_SAFETY.md §5.4).
+   Inside the app (footer_compact) it is one quiet line, with the legal pages
+   folded into "Legal and policies". Every link is still in the page. #}
+{% set feedback_href = url_for('public.feedback', **({'from': request.path} if request.path != url_for('public.feedback') else {})) %}
+{% if footer_compact %}
+{% from "components/icons.html" import icon %}
+<footer class="footer-compact mt-12 border-t border-border pt-2 text-footnote text-secondary">
+  <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-4">
+    <p class="py-3">{{ app_name }} is run by {{ operator_name }}.</p>
+    <a href="{{ url_for('public.contact') }}" class="footer-link">Contact</a>
+    <a href="{{ feedback_href }}" class="footer-link">Send feedback</a>
+    <details class="footer-legal">
+      <summary class="footer-link">Legal and policies<span class="footer-chevron" aria-hidden="true">{{ icon("chevron-right", size=14) }}</span></summary>
+      <div class="flex flex-wrap gap-x-4">
+        <a href="{{ url_for('public.about') }}" class="footer-link">About</a>
+        <a href="{{ url_for('public.terms') }}" class="footer-link">Terms</a>
+        <a href="{{ url_for('public.privacy') }}" class="footer-link">Privacy</a>
+        <a href="{{ url_for('public.refunds') }}" class="footer-link">Refunds</a>
+        <a href="{{ url_for('public.guidelines') }}" class="footer-link">Community Guidelines</a>
+        <a href="{{ url_for('public.accessibility') }}" class="footer-link">Accessibility</a>
+        <a href="{{ url_for('public.cookies') }}" class="footer-link">Cookies</a>
+      </div>
+    </details>
+  </nav>
+</footer>
+{% else %}
+<footer class="mx-auto w-full max-w-[1120px] px-4 py-8 md:px-8 text-footnote text-secondary">
   <nav aria-label="Footer" class="flex flex-wrap gap-x-6 gap-y-2">
     <a href="{{ url_for('public.about') }}" class="text-secondary">About</a>
     <a href="{{ url_for('public.contact') }}" class="text-secondary">Contact</a>
@@ -9,7 +34,8 @@
     <a href="{{ url_for('public.guidelines') }}" class="text-secondary">Community Guidelines</a>
     <a href="{{ url_for('public.accessibility') }}" class="text-secondary">Accessibility</a>
     <a href="{{ url_for('public.cookies') }}" class="text-secondary">Cookies</a>
-    <a href="{{ url_for('public.feedback', **({'from': request.path} if request.path != url_for('public.feedback') else {})) }}" class="text-secondary">Send feedback</a>
+    <a href="{{ feedback_href }}" class="text-secondary">Send feedback</a>
   </nav>
   <p class="mt-4">{{ app_name }} is run by {{ operator_name }}.</p>
 </footer>
+{% endif %}

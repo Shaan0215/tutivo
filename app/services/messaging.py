@@ -135,3 +135,25 @@ def inbox(user: User) -> list[dict]:
         )
         rows.append({"conversation": conversation, "other": other, "last": last, "unread": unread})
     return rows
+
+
+def unread_count(user: User) -> int:
+    """Messages waiting for this person, in one COUNT query (for the navigation).
+
+    Skips people this person blocked, the same as the inbox does."""
+    from app.models.messaging import Block
+
+    blocked = db.select(Block.blocked_id).where(Block.blocker_id == user.id)
+    return (
+        db.session.scalar(
+            db.select(func.count(Message.id))
+            .join(Conversation, Conversation.id == Message.conversation_id)
+            .where(
+                (Conversation.user_a_id == user.id) | (Conversation.user_b_id == user.id),
+                Message.sender_id != user.id,
+                Message.read_at.is_(None),
+                Message.sender_id.not_in(blocked),
+            )
+        )
+        or 0
+    )

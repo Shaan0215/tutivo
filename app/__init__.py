@@ -45,7 +45,13 @@ def create_app(overrides: dict | None = None) -> Flask:
     _register_blueprints(app)
     _register_commands(app)
 
-    from app.navigation import is_current, nav_for_current_user
+    from app.navigation import (
+        is_current,
+        nav_count_word,
+        nav_counts,
+        nav_for_current_user,
+        nav_groups,
+    )
     from app.utils.money import format_cents, format_cents_prose
 
     _register_filters(app)
@@ -57,6 +63,9 @@ def create_app(overrides: dict | None = None) -> Flask:
             "operator_name": app.config["OPERATOR_NAME"] or "its operator",
             "nav_items": nav_for_current_user,
             "is_current": is_current,
+            "nav_counts": nav_counts,
+            "nav_groups": nav_groups,
+            "nav_count_word": nav_count_word,
             "show_test_banner": app.config["SHOW_TEST_BANNER"],
             "photo_url": _photo_url,
             "format_cents": format_cents,

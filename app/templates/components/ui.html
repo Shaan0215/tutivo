@@ -61,7 +61,7 @@
 
 {% macro stat(label, value, note=None) -%}
 <div class="card">
-  <p class="text-caption font-medium uppercase text-secondary">{{ label }}</p>
+  <p class="text-callout font-semibold text-secondary">{{ label }}</p>
   <p class="stat-value mt-2" data-count-up>{{ value }}</p>
   {% if note %}<p class="mt-1 text-footnote text-secondary">{{ note }}</p>{% endif %}
 </div>

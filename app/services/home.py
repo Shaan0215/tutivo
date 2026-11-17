@@ -102,3 +102,25 @@ def build(user: User) -> Home:
             )
         )
     return home
+
+
+def requests_waiting_count(tutor: User) -> int:
+    """Session requests waiting for this tutor, in one COUNT query (for the navigation).
+
+    Matches the "Needs you" list: upcoming, and only from clients who confirmed
+    their email (booking.visible_to_tutor)."""
+    from sqlalchemy import func
+
+    return (
+        db.session.scalar(
+            db.select(func.count(TutoringSession.id))
+            .join(User, User.id == TutoringSession.client_id)
+            .where(
+                TutoringSession.tutor_id == tutor.id,
+                TutoringSession.status == "requested",
+                TutoringSession.ends_at > utcnow(),
+                User.email_verified_at.isnot(None),
+            )
+        )
+        or 0
+    )

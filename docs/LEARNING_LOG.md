@@ -163,3 +163,13 @@ The key ideas from each phase, written so the owner can explain the project with
 - **Variable fonts.** One file holds every weight from 200 to 800, so heavy headings and normal text cost one download.
 - **CSS variables resolve where they are declared.** `--color-text: var(--text)` on the page root is worked out once, at the root. Changing `--text` on a card deeper down doesn't change `--color-text` there. The cobalt card overrides `--color-text` itself.
 - **Contrast is arithmetic.** Every text and background pair was computed (4.5 to 1 or better for normal text) before any color went in, and the automated accessibility test caught the one pair the arithmetic missed (initials inside the cobalt card).
+
+
+## Makeover A: the frame
+
+- **Counting in the database, not in Python.** The numbers in the sidebar run on every page, so each one is a single `COUNT` query: the database counts the rows and sends back one number, instead of sending every message to Python to count. `messaging.unread_count` and `home.requests_waiting_count` are the two.
+- **Context processors.** A Flask function that hands values to every template. `nav_counts` is one, so the layout can show counts without each page passing them in.
+- **`<details>` and `<summary>`.** A built-in HTML open-and-close box. "Legal and policies" uses it, so it works with the keyboard and screen readers with no JavaScript, and every link stays in the page (which a test and a promise in TRUST_AND_SAFETY.md §5 rely on).
+- **`:has()` in CSS.** Lets a style depend on what else is on the page. The cookie notice uses `body:has(.vt-tabbar)` to sit on the tab bar only where there is one.
+- **Contrast depends on the background.** A yellow count on the yellow "you are here" stroke disappeared, so on the current item it flips to ink with yellow numbers.
+
