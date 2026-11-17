@@ -1,15 +1,35 @@
 {# The payment for a completed session (PLAN.md §2.2). Hidden in free mode. #}
 {% from "components/ui.html" import button, card, status %}
-{% macro payment_card(p, is_tutor, options, next=None) -%}
-<div class="flex flex-col gap-4">
+{#
+  With a title, it's a ledger row (DESIGN.md §5): what it is on the left, the
+  amount on the right, on the highlighter when it's waiting on the viewer, and
+  the actions below. Without one, it's the block on the session page.
+#}
+{% macro payment_status(p) -%}
+  {% if p.status == "unpaid" %}{{ status("Payment due", "orange") }}
+  {% elif p.status == "client_reported" %}{{ status("Marked paid by client", "orange") }}
+  {% elif p.status == "paid" %}{{ status("Paid") }}
+  {% elif p.status == "waived" %}{{ status("Waived") }}
+  {% else %}{{ status(p.status|replace("_", " ")|capitalize) }}{% endif %}
+{%- endmacro %}
+{% macro payment_card(p, is_tutor, options, next=None, title=None, subtitle=None, href=None) -%}
+{% set waiting_on_me = (is_tutor and p.status == "client_reported") or (not is_tutor and p.status == "unpaid") %}
+<div class="flex w-full flex-col gap-4">
+  {% if title %}
+  <div class="ledger-row">
+    <span class="flex min-w-0 flex-col items-start gap-1">
+      <a href="{{ href }}" class="list-row-title text-text no-underline">{{ title }}</a>
+      {% if subtitle %}<span class="list-row-subtitle tabular-nums">{{ subtitle }}</span>{% endif %}
+      {{ payment_status(p) }}
+    </span>
+    <span class="ledger-amount">{% if waiting_on_me %}<span class="marker">{{ format_cents(p.amount_cents) }}</span>{% else %}{{ format_cents(p.amount_cents) }}{% endif %}</span>
+  </div>
+  {% else %}
   <div class="flex flex-wrap items-baseline justify-between gap-2">
     <span class="text-title-3 font-semibold tabular-nums">{{ format_cents(p.amount_cents) }}</span>
-    {% if p.status == "unpaid" %}{{ status("Payment due", "orange") }}
-    {% elif p.status == "client_reported" %}{{ status("Marked paid by client", "orange") }}
-    {% elif p.status == "paid" %}{{ status("Paid") }}
-    {% elif p.status == "waived" %}{{ status("Waived") }}
-    {% else %}{{ status(p.status|replace("_", " ")|capitalize) }}{% endif %}
+    {{ payment_status(p) }}
   </div>
+  {% endif %}
   {% macro act(action, label, kind="secondary") -%}
     <form method="post" action="{{ url_for('sessions.payment_action', payment_id=p.id, action=action) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

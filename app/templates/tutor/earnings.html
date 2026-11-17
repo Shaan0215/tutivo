@@ -1,36 +1,55 @@
 {% extends "layouts/app.html" %}
-{% from "components/ui.html" import card, stat %}
 {% from "components/payment_card.html" import payment_card with context %}
 {% block title %}{{ "Hours" if free else "Earnings" }} · {{ app_name }}{% endblock %}
 {% block page_title %}{{ "Hours" if free else "Earnings" }}{% endblock %}
 {% block content %}
-  {% set periods = [("week", "This week"), ("month", "This month"), ("year", "This year"), ("all", "All time")] %}
-  <div class="flex max-w-[880px] flex-col gap-6">
+  {% set periods = [("week", "This week"), ("year", "This year"), ("all", "All time")] %}
+  <div class="flex max-w-[680px] flex-col gap-8">
     {% if free %}
-      <p class="text-callout text-secondary">Hours from completed sessions. You tutor for free, so no money is shown anywhere.</p>
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
-        {% for key, label in periods %}{{ stat(label, format_hours(hours[key])) }}{% endfor %}
-      </div>
-    {% else %}
-      <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section aria-labelledby="lead-label" class="flex flex-col gap-2 px-4">
+        <p id="lead-label" class="text-headline font-bold">Hours this month</p>
+        <p class="lead-figure" data-count-up>{{ format_hours(hours.month) }}</p>
+        <p class="text-callout text-secondary">From completed sessions. You tutor for free, so no money is shown anywhere.</p>
+      </section>
+      <div class="list-group" role="list">
         {% for key, label in periods %}
-          {{ stat(label, format_cents(totals[key].collected), "Collected" ~ (" · " ~ format_cents(totals[key].outstanding) ~ " still due" if totals[key].outstanding else "")) }}
+          <div class="list-row" role="listitem"><span class="list-row-title">{{ label }}</span><span class="ledger-amount">{{ format_hours(hours[key]) }}</span></div>
         {% endfor %}
       </div>
-      <p class="text-footnote text-secondary">By the date of each session. Hours this month: {{ format_hours(hours.month) }}.</p>
+    {% else %}
+      {% set month = totals.month %}
+      <section aria-labelledby="lead-label" class="flex flex-col gap-2 px-4">
+        <p id="lead-label" class="text-headline font-bold">Collected this month</p>
+        <p class="lead-figure" data-count-up>{{ format_cents(month.collected) }}</p>
+        {% if month.collected + month.outstanding %}
+          <progress class="meter my-2" value="{{ month.collected }}" max="{{ month.collected + month.outstanding }}" aria-labelledby="lead-summary"></progress>
+        {% endif %}
+        <p id="lead-summary" class="text-callout text-secondary tabular-nums">{{ format_cents(month.collected) }} collected, {% if month.outstanding %}<span class="marker">{{ format_cents(month.outstanding) }}</span>{% else %}{{ format_cents(0) }}{% endif %} still due</p>
+      </section>
+      <div class="list-group" role="list">
+        {% for key, label in periods %}
+          <div class="list-row" role="listitem">
+            <span class="flex min-w-0 flex-col gap-1">
+              <span class="list-row-title">{{ label }}</span>
+              {% if totals[key].outstanding %}<span class="list-row-subtitle tabular-nums">{{ format_cents(totals[key].outstanding) }} still due</span>{% endif %}
+            </span>
+            <span class="ledger-amount">{{ format_cents(totals[key].collected) }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="px-4 text-footnote text-secondary">By the date of each session. Hours this month: {{ format_hours(hours.month) }}.</p>
       <section aria-labelledby="due-title">
-        <h2 id="due-title" class="list-caption">Still due</h2>
+        <h2 id="due-title" class="section-title">Still due</h2>
         {% if outstanding %}
-          <div class="flex flex-col gap-3">
+          <div class="list-group" role="list">
             {% for p in outstanding %}
-              <div class="card flex flex-col gap-3">
-                <a href="{{ url_for('sessions.detail', session_id=p.session_id) }}" class="text-headline text-text no-underline">{{ p.session.subject }} with {{ p.payer.display_name }} <span class="font-normal text-secondary tabular-nums">· {{ p.session.starts_at|day_label_local }}</span></a>
-                {{ payment_card(p, True, [], next="earnings") }}
+              <div class="list-row" role="listitem">
+                {{ payment_card(p, True, [], next="earnings", title=p.session.subject ~ " with " ~ p.payer.display_name, subtitle=p.session.starts_at|day_label_local, href=url_for('sessions.detail', session_id=p.session_id)) }}
               </div>
             {% endfor %}
           </div>
         {% else %}
-          {% call card() %}<p class="text-callout text-secondary">Nothing is due. Payments appear here when you mark a session completed.</p>{% endcall %}
+          <p class="px-4 text-callout text-secondary">Nothing is due. Payments appear here when you mark a session completed.</p>
         {% endif %}
       </section>
     {% endif %}
