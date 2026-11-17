@@ -10,7 +10,7 @@ from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models import Connection, Learner, User
 from app.models.user import TEEN
-from app.services import connections
+from app.services import booking, connections
 from app.services.search import search_tutors
 
 clients_only = role_required("student", "parent")
@@ -31,6 +31,7 @@ def tutors():
     return render_template(
         "client/tutors.html",
         connected=[c for c in rows if c.status == "accepted"],
+        next_times=booking.next_session_times(current_user),
         pending=[c for c in rows if c.status == "pending"],
         declined=[c for c in rows if c.status == "declined"],
         button_form=ButtonForm(formdata=None),

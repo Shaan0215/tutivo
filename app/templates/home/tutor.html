@@ -1,6 +1,7 @@
 {% extends "layouts/app.html" %}
 {% from "components/ui.html" import card, link_button %}
 {% from "components/agenda.html" import agenda with context %}
+{% from "components/invite_link.html" import invite_link %}
 {% from "components/icons.html" import icon %}
 {% from "home/macros.html" import one_tap, session_row with context %}
 {% block title %}Home · {{ app_name }}{% endblock %}
@@ -130,11 +131,7 @@
       {% if not invite_url %}
         <p class="text-callout">Confirm your email to get your invite link. <a href="{{ url_for('account.settings') }}">Resend the link</a></p>
       {% else %}
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <label for="invite-link" class="sr-only">Your invite link</label>
-        <input id="invite-link" class="input" value="{{ invite_url }}" readonly>
-        <button type="button" class="btn {{ 'btn-secondary' if first_primary.used or home.needs_action else 'btn-primary' }} shrink-0" data-copy="invite-link" data-copied-label="Copied">Copy link</button>
-      </div>
+      {{ invite_link(invite_url, primary=not (first_primary.used or home.needs_action)) }}
       <p class="mt-3 text-footnote text-secondary">Students and families who sign up with it are connected to you right away.</p>
       {% endif %}
     {% endcall %}

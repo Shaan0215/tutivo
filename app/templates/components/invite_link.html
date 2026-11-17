@@ -1,0 +1,17 @@
+{#
+  The invite link as a chip: the address without "https://" in a --fill pill,
+  and Copy beside it. The field stays a real, selectable input, and Copy
+  always copies the full address (data-copy-value).
+#}
+{% from "components/icons.html" import icon %}
+{% macro invite_link(url, primary=False) -%}
+{% set shown = url.split("://", 1)[-1] %}
+<div class="flex items-center gap-2">
+  <label for="invite-link" class="sr-only">Your invite link</label>
+  <input id="invite-link" class="invite-chip" value="{{ shown }}" data-copy-value="{{ url }}" readonly>
+  <button type="button" class="btn {{ 'btn-primary' if primary else 'btn-secondary' }} shrink-0" data-copy="invite-link" aria-live="polite">
+    <span data-copy-label>Copy link</span>
+    <span data-copied hidden>{{ icon("check", size=18) }}Copied</span>
+  </button>
+</div>
+{%- endmacro %}

@@ -11,7 +11,11 @@ This document is binding for all UI work. If something here seems wrong for a sp
 ## 1. Principles
 
 1. **Content first, three colors.** Ink for words, cobalt for the one action that matters, and the highlighter for "this is the thing". Content sits on white blocks on pale blue-gray paper. No gradients.
-2. **The highlighter is the signature.** A slightly uneven yellow stroke, always with ink text on top, in both themes. It marks exactly four things: the name (a stroke under the wordmark), where you are (the current sidebar item and tab), one line of the landing headline, and selected text. Nowhere else, or it stops meaning anything.
+2. **The highlighter is the signature.** A slightly uneven yellow stroke, always with ink text on top, in both themes. It marks two kinds of things, the way a student uses one:
+   - *Who and where:* the name (a stroke under the wordmark), where you are (the current sidebar item and tab), one line of the landing headline, and selected text.
+   - *What needs you:* a count or an amount that is waiting on the person looking at it (requests waiting, unread messages, money still due).
+
+   Limits: only on a number or a short count label, never on a sentence, a button, a whole row, or a card. Never inside the cobalt card. If nothing is waiting, there is no yellow in the content area.
 3. **Quiet depth.** Blocks are separated from the paper by their color, not by outlines or shadows. On each home screen, the next session is the one cobalt block. Each screen takes the shape of the paper object it replaces, not a stack of cards: Home is today's planner page, Sessions is a timetable, and Earnings and Payments are a ledger.
 4. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
 5. **Precise type.** One typeface, heavy and tight in headings, and tabular numbers for anything that lines up (times, prices, totals).
@@ -190,7 +194,7 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 - **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
 - **Status label:** an 8px dot and a 13px label (§2.2).
 - **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text` initials (§2.3). No random colors per user.
-- **Stat:** a caption label, a large `tabular-nums` number, and an optional footnote comparison ("+2 vs last week"). Never a fake trend.
+- **Lead figure:** one per screen at most (Earnings: "Collected this month"). A Headline label, the number at 3.5rem extra bold `tabular-nums` directly on the paper, then a meter and one line of text when they help. Other figures are ledger rows, never a grid of equal stat boxes. (The admin metrics page keeps its stat boxes; it is an internal tool.) Never a fake trend.
 - **Empty state:** one short sentence in Title 3 directly on the paper (no box around it), and one action under it. Where the app already knows something real, show it as a quiet preview under the sentence: a tutor's open times this week, or a client's tutors with Book buttons. No illustrations, mascots, or emojis.
 - **Dialog:** native `<dialog>` with focus trapping, Escape to close, and focus returned to the trigger. Destructive confirmations name the exact thing being deleted.
 - **Toast:** bottom center, auto-dismisses after 4 seconds, uses `role="status"`, and includes an undo when possible.

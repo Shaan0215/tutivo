@@ -276,6 +276,26 @@ def expire_requests(now: datetime | None = None) -> int:
     return len(stale)
 
 
+def next_session_times(user: User) -> dict[int, datetime]:
+    """When each of this person's tutors (or clients) is next seen, in one
+    grouped query: {other person's id: start of the next confirmed session}."""
+    mine, other = (
+        (TutoringSession.tutor_id, TutoringSession.client_id)
+        if user.role == "tutor"
+        else (TutoringSession.client_id, TutoringSession.tutor_id)
+    )
+    rows = db.session.execute(
+        db.select(other, db.func.min(TutoringSession.starts_at))
+        .where(
+            mine == user.id,
+            TutoringSession.status == "confirmed",
+            TutoringSession.starts_at > utcnow(),
+        )
+        .group_by(other)
+    )
+    return {other_id: start for other_id, start in rows}
+
+
 def visible_to_tutor(session: TutoringSession) -> bool:
     """A request stays hidden from the tutor until the client confirms their email."""
     return session.status != "requested" or session.client.is_verified

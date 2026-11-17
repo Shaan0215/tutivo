@@ -29,7 +29,7 @@ from app.models import (
 )
 from app.models.availability import WEEKDAYS
 from app.models.user import TEEN
-from app.services import availability, connections, payments, photos
+from app.services import availability, booking, connections, payments, photos
 from app.services import tutors as tutor_service
 from app.services.events import track
 from app.utils.timeutil import utc_to_local, utcnow
@@ -365,6 +365,7 @@ def clients():
     return render_template(
         "tutor/clients.html",
         balances=balances,
+        next_times=booking.next_session_times(current_user),
         connected=connected,
         pending=[c for c in rows if c.status == "pending"],
         learners=learners,

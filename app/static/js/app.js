@@ -141,13 +141,22 @@ function setupCopyButtons() {
     const field = document.getElementById(button.dataset.copy);
     if (!field || !navigator.clipboard) return;
     const label = button.textContent;
+    const idle = button.querySelector("[data-copy-label]");
+    const done = button.querySelector("[data-copied]");
+    const show = (copied) => {
+      if (idle && done) {
+        idle.hidden = copied;
+        done.hidden = !copied;
+      } else {
+        button.textContent = copied ? button.dataset.copiedLabel || "Copied" : label;
+      }
+    };
     button.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(field.value);
-        button.textContent = button.dataset.copiedLabel || "Copied";
-        setTimeout(() => {
-          button.textContent = label;
-        }, 2000);
+        // The field can show a shorter address; the full one is copied.
+        await navigator.clipboard.writeText(field.dataset.copyValue || field.value);
+        show(true);
+        setTimeout(() => show(false), 2000);
       } catch (error) {
         field.select();
       }

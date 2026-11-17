@@ -74,7 +74,9 @@ def test_inbox_shows_unread_counts(db, tutor, student, pair):  # noqa: F811
     messaging.send(student, tutor, "One")
     messaging.send(student, tutor, "Two")
     page = tutor_browser.get("/messages").get_data(as_text=True)
-    assert "2 new" in page and "Two" in page
+    # The count is shown on the highlighter, with "new" for screen readers.
+    assert '<span class="count">2</span><span class="sr-only"> new</span>' in page
+    assert "Two" in page
 
 
 def test_empty_and_too_long_messages_are_refused(db, tutor, student):  # noqa: F811

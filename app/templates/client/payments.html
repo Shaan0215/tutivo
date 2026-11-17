@@ -1,5 +1,5 @@
 {% extends "layouts/app.html" %}
-{% from "components/ui.html" import card %}
+{% from "components/ui.html" import empty_state %}
 {% from "components/payment_card.html" import payment_card with context %}
 {% block title %}Payments · {{ app_name }}{% endblock %}
 {% block page_title %}Payments{% endblock %}
@@ -7,14 +7,15 @@
   <div class="flex max-w-[680px] flex-col gap-6">
     {% if due %}
       <p class="text-callout text-secondary">Money goes straight to your tutor. {{ app_name }} never handles it and takes no cut.</p>
-      {% for p in due %}
-        <div class="card flex flex-col gap-3">
-          <a href="{{ url_for('sessions.detail', session_id=p.session_id) }}" class="text-headline text-text no-underline">{{ p.session.subject }} with {{ p.tutor.display_name }} <span class="font-normal text-secondary tabular-nums">· {{ p.session.starts_at|day_label_local }}</span></a>
-          {{ payment_card(p, False, pay_options(p.tutor, p.amount_cents, p.session.subject), next="payments") }}
-        </div>
-      {% endfor %}
+      <div class="list-group" role="list">
+        {% for p in due %}
+          <div class="list-row" role="listitem">
+            {{ payment_card(p, False, pay_options(p.tutor, p.amount_cents, p.session.subject), next="payments", title=p.session.subject ~ " with " ~ p.tutor.display_name, subtitle=p.session.starts_at|day_label_local, href=url_for('sessions.detail', session_id=p.session_id)) }}
+          </div>
+        {% endfor %}
+      </div>
     {% else %}
-      {% call card() %}<p class="text-callout text-secondary">You're all paid up.</p>{% endcall %}
+      {{ empty_state("You're all paid up.") }}
     {% endif %}
   </div>
 {% endblock %}
