@@ -16,8 +16,8 @@ from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models import Learner, RescheduleProposal, TutoringSession, User
 from app.models.sessions import DURATIONS
-from app.services import booking, connections
-from app.utils.timeutil import utc_to_local, utcnow
+from app.services import availability, booking, connections
+from app.utils.timeutil import group_by_local_day, utc_to_local, utcnow
 
 clients_only = role_required("student", "parent")
 # Sessions shown per "Show earlier" step on the list, and the most at once.
@@ -83,8 +83,27 @@ def index():
     show = min(max(request.args.get("show", type=int) or PAGE, PAGE), MAX_SHOWN)
     rows = list(db.session.scalars(query.limit(show + 1)))
     more = show + PAGE if len(rows) > show and show < MAX_SHOWN else None
+    sessions = rows[:show]
+    # Empty states show something real: the tutor's open times, or the client's tutors.
+    open_days, tutors, has_open_times = [], [], False
+    if not sessions and view == "upcoming":
+        if current_user.role == "tutor":
+            has_open_times = bool(availability.rules_for(current_user.id))
+            open_days = group_by_local_day(
+                availability.open_windows(current_user, now=now), current_user.timezone, now
+            )
+        else:
+            tutors = connections.connections_for(current_user, "accepted")
     return render_template(
-        "sessions/index.html", sessions=rows[:show], view=view, now=now, show_more=more
+        "sessions/index.html",
+        days=group_by_local_day(sessions, current_user.timezone, now),
+        has_sessions=bool(sessions),
+        has_open_times=has_open_times,
+        open_days=open_days,
+        tutors=tutors,
+        view=view,
+        now=now,
+        show_more=more,
     )
 
 

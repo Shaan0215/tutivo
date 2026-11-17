@@ -135,6 +135,18 @@ The admin account is created only from the command line (`flask create-admin`) a
 5. **Feedback:** what people sent with "Send feedback".
 6. **Metrics:** the numbers from PLAN.md Phase 6, a weekly snapshot saved by the scheduled job, and a CSV download.
 
+### Makeover B: Home as a planner, Sessions as a timetable
+
+Nothing moves further away. Checked against the tap-count tests in `tests/browser/test_ux_targets.py`, which pass unchanged.
+
+1. Tutor confirms a request: Home, "Confirm" in Needs you. **1 tap** (unchanged).
+2. Tutor marks a session completed: Home, "Mark completed" in Needs you. **1 tap** (unchanged).
+3. Client books: Home, "Book" next to the tutor, an open time, "Request session". **3 taps** (unchanged).
+4. Open a later session: Home, its row in "Coming up". **1 tap** (before: "See all upcoming", then the row, 2 taps).
+5. Switch Sessions between upcoming, past, week, and month: **1 tap** on the one switch (before: up to 2, "List" then "Past").
+6. Tutor with nothing booked: Sessions shows their open times for the week, and "Share your invite link" goes straight to it on Home. **1 tap**.
+7. Client with nothing booked: Sessions shows their tutors with Book buttons. Booking from there is **3 taps**, the same as from Home.
+
 ## §11.1 targets as measured (Phase 7, 2026-11-15)
 
 Measured by `tests/browser/test_ux_targets.py`, which does each task in a real browser and counts every tap. These run in CI, so a change that adds a tap fails the build. Machine time isn't human time: the "under N minutes" targets still need the hallway tests below.

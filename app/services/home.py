@@ -1,13 +1,17 @@
 """What each person's home screen shows. Phase 4e."""
 
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import RescheduleProposal, TutoringSession, User
 from app.services import booking, connections, payments
-from app.utils.timeutil import utcnow
+from app.utils.timeutil import group_by_local_day, long_date, utc_to_local, utcnow
+
+# How many sessions after the next one the Home "Coming up" agenda shows.
+COMING_UP = 5
 
 
 @dataclass
@@ -24,6 +28,22 @@ class Home:
     payments_due: list = field(default_factory=list)
     earnings: dict | None = None
     hours: dict | None = None
+    # Upcoming sessions after the next one, for the "Coming up" agenda.
+    upcoming: list = field(default_factory=list)
+    upcoming_days: list = field(default_factory=list)
+    # The headline: "Tuesday, Nov 17" above "2 sessions today".
+    date_line: str = ""
+    headline: str = ""
+
+    @property
+    def needs_count(self) -> int:
+        return (
+            len(self.session_requests)
+            + len(self.to_complete)
+            + len(self.proposals)
+            + len(self.connection_requests)
+            + len(self.payments_reported)
+        )
 
     @property
     def needs_action(self) -> bool:
@@ -56,6 +76,9 @@ def build(user: User) -> Home:
     confirmed = [s for s in upcoming if s.status == "confirmed"]
     home.next_session = confirmed[0] if confirmed else None
     home.upcoming_count = len(upcoming)
+    home.upcoming = [s for s in upcoming if s is not home.next_session][:COMING_UP]
+    home.upcoming_days = group_by_local_day(home.upcoming, user.timezone, now)
+    home.date_line, home.headline = headline(user, now)
 
     home.proposals = list(
         db.session.scalars(
@@ -102,6 +125,31 @@ def build(user: User) -> Home:
             )
         )
     return home
+
+
+def headline(user: User, now) -> tuple[str, str]:
+    """("Tuesday, Nov 17", "2 sessions today"), in the person's own time zone.
+
+    Counts confirmed sessions that start on today's local date, including ones
+    that already happened today."""
+    today = utc_to_local(now, user.timezone).date()
+    starts = db.session.scalars(
+        _mine(user)
+        .with_only_columns(TutoringSession.starts_at)
+        .where(
+            TutoringSession.status.in_(("confirmed", "completed")),
+            TutoringSession.starts_at > now - timedelta(days=2),
+            TutoringSession.starts_at < now + timedelta(days=2),
+        )
+    )
+    count = sum(1 for start in starts if utc_to_local(start, user.timezone).date() == today)
+    if count == 0:
+        text = "Nothing today"
+    elif count == 1:
+        text = "1 session today"
+    else:
+        text = f"{count} sessions today"
+    return long_date(today), text
 
 
 def requests_waiting_count(tutor: User) -> int:

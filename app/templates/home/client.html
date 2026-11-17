@@ -2,8 +2,10 @@
 {% from "components/ui.html" import avatar, card, empty_state, link_button %}
 {% from "components/icons.html" import icon %}
 {% from "home/macros.html" import one_tap, session_row with context %}
+{% from "components/agenda.html" import agenda with context %}
 {% block title %}Home · {{ app_name }}{% endblock %}
-{% block page_title %}Hi, {{ current_user.first_name }}{% endblock %}
+{% block above_title %}<p class="mb-1 text-callout text-secondary">{{ home.date_line }}</p>{% endblock %}
+{% block page_title %}{{ home.headline }}{% endblock %}
 {% block content %}
   <div class="flex max-w-[680px] flex-col gap-6">
     {% if home.held_requests %}
@@ -12,7 +14,7 @@
 
     {% if home.proposals %}
       <section aria-labelledby="needs-title">
-        <h2 id="needs-title" class="list-caption">Needs you</h2>
+        <h2 id="needs-title" class="section-title flex items-center gap-2">Needs you <span class="count">{{ home.proposals|length }}</span><span class="sr-only"> waiting</span></h2>
         <div class="list-group" role="list">
           {% for p in home.proposals %}
             <div class="list-row flex-wrap" role="listitem">
@@ -28,13 +30,16 @@
     {% endif %}
 
     {% if home.payments_due %}
-      <a href="{{ url_for('client.payments') }}" class="card flex items-center gap-4 text-text no-underline">
-        <span class="flex flex-col gap-1">
-          <span class="text-headline">Payment due</span>
-          <span class="status"><span class="status-dot bg-orange" aria-hidden="true"></span>{{ home.payments_due|length }} session{{ '' if home.payments_due|length == 1 else 's' }} · <span class="tabular-nums">{{ format_cents(home.payments_due|sum(attribute='amount_cents')) }}</span></span>
-        </span>
-        <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
-      </a>
+      <div class="list-group">
+        <a href="{{ url_for('client.payments') }}" class="list-row">
+          <span class="flex min-w-0 flex-col gap-1">
+            <span class="list-row-title">Payment due</span>
+            <span class="list-row-subtitle">{{ home.payments_due|length }} session{{ '' if home.payments_due|length == 1 else 's' }}</span>
+          </span>
+          <span class="ledger-amount"><span class="marker">{{ format_cents(home.payments_due|sum(attribute='amount_cents')) }}</span></span>
+          <span class="list-chevron text-tertiary">{{ icon("chevron-right", size=18) }}</span>
+        </a>
+      </div>
     {% endif %}
 
     {% call card("Next session", title_id="next", accent=home.next_session is not none) %}
@@ -48,7 +53,6 @@
           </span>
           <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
         </a>
-        {% if home.upcoming_count > 1 %}<p class="mt-4 text-callout"><a href="{{ url_for('sessions.index') }}">See all {{ home.upcoming_count }} upcoming</a></p>{% endif %}
       {% elif home.upcoming_count %}
         <p class="text-callout text-secondary">Your request is waiting for your tutor to confirm.</p>
         <p class="mt-3 text-callout"><a href="{{ url_for('sessions.index') }}">See your sessions</a></p>
@@ -58,7 +62,7 @@
     {% endcall %}
 
     <section aria-labelledby="tutors-title">
-      <h2 id="tutors-title" class="list-caption">Your tutors</h2>
+      <h2 id="tutors-title" class="section-title">Your tutors</h2>
       {% if tutors %}
         <div class="list-group" role="list">
           {% for c in tutors %}
@@ -70,13 +74,21 @@
           {% endfor %}
         </div>
       {% else %}
-        {% call card() %}{{ empty_state("Connect with a tutor using their invite link, or find one.", "Find a tutor", url_for('client.find')) }}{% endcall %}
+        {{ empty_state("Connect with a tutor using their invite link, or find one.", "Find a tutor", url_for('client.find')) }}
       {% endif %}
     </section>
 
+    {% if home.upcoming_days and home.upcoming_count > 1 %}
+      <section aria-labelledby="coming-title">
+        <h2 id="coming-title" class="section-title">Coming up</h2>
+        {{ agenda(home.upcoming_days, now, level=3, prefix="coming") }}
+        {% if home.upcoming_count > home.upcoming|length + 1 %}<p class="mt-3 px-4 text-callout"><a href="{{ url_for('sessions.index') }}">See all {{ home.upcoming_count }} upcoming</a></p>{% endif %}
+      </section>
+    {% endif %}
+
     {% if home.recent_summaries %}
       <section aria-labelledby="summaries-title">
-        <h2 id="summaries-title" class="list-caption">Recent summaries</h2>
+        <h2 id="summaries-title" class="section-title">Recent summaries</h2>
         <div class="flex flex-col gap-3">
           {% for s in home.recent_summaries %}
             <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="card block text-text no-underline">

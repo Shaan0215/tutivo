@@ -1,0 +1,60 @@
+{#
+  The agenda (DESIGN.md §5): a planner page, grouped by the viewer's day.
+  `days` comes from timeutil.group_by_local_day(), worked out in Python.
+
+  agenda(days, now)                      sessions, each row a link
+  open_agenda(days)                      open times preview, not links
+  level sets the heading level of the day titles (2 on Sessions, 3 on Home).
+#}
+{% from "components/session_status.html" import session_status %}
+
+{% macro day_heading(d, level, prefix) -%}
+<h{{ level }} id="{{ prefix }}-{{ d.day.isoformat() }}" class="agenda-date">
+  {%- if d.relative %}<strong>{{ d.relative }}</strong><span>{{ d.label }}</span>{% else %}<strong>{{ d.label }}</strong>{% endif -%}
+</h{{ level }}>
+{%- endmacro %}
+
+{% macro agenda(days, now, level=2, prefix="day") -%}
+<div class="agenda">
+  {% for d in days %}
+    <section aria-labelledby="{{ prefix }}-{{ d.day.isoformat() }}">
+      {{ day_heading(d, level, prefix) }}
+      <ul class="agenda-list" role="list">
+        {% for s in d.items %}
+          {% set other = s.other_party(current_user.id) %}
+          <li>
+            <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="agenda-row">
+              <span class="agenda-time">
+                <span class="agenda-start">{{ s.starts_at|clock_local }}</span>
+                <span class="agenda-length">{{ s.duration_minutes }} min</span>
+              </span>
+              <span class="agenda-body">
+                <span class="min-w-0 max-w-full truncate text-headline">{{ s.subject }} with {{ other.display_name }}{% if s.learner %} <span class="text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
+                {{ session_status(s, now) }}
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro open_agenda(days, level=2, prefix="open") -%}
+<div class="agenda agenda-open">
+  {% for d in days %}
+    <section aria-labelledby="{{ prefix }}-{{ d.day.isoformat() }}">
+      {{ day_heading(d, level, prefix) }}
+      <ul class="agenda-list" role="list">
+        {% for w in d.items %}
+          <li class="agenda-row">
+            <span class="agenda-time"><span class="agenda-start">{{ w.starts_at|clock_local }}</span></span>
+            <span class="agenda-body">Open, {{ w.starts_at|clock_local }} to {{ w.ends_at|clock_local }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endfor %}
+</div>
+{%- endmacro %}

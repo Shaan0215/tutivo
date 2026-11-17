@@ -183,3 +183,11 @@ The key ideas from each phase, written so the owner can explain the project with
 - **LIKE wildcards.** In SQL, `%` and `_` in a search pattern mean "anything". User input has them escaped so they only match themselves.
 - **Health checks.** `/healthz` lets an uptime service ask "are you alive, and can you reach the database?" every minute.
 
+
+## Makeover B: the planner
+
+- **Group in Python, show in the template.** `group_by_local_day` sorts sessions into days in the viewer's own time zone. A session at 11:30 PM in New York is 4:30 AM the next day in UTC, so grouping by the stored UTC date would put it on the wrong day. The tests check exactly that case.
+- **Template macros and context.** A Jinja macro imported from another file can't see `current_user` unless it's imported `with context`. The agenda macro needs it to know who "the other person" is.
+- **`<progress>`.** A built-in HTML element for "how far along". Using it instead of a styled `<div>` means screen readers announce it, and no inline style is needed (the Content Security Policy forbids those).
+- **Design for the longest text.** "1:30 AM" fit in the time column but "11:00 PM" didn't. Screenshots with real data caught it.
+

@@ -1,9 +1,14 @@
-{# List, Week, Month switcher for the Sessions tab. #}
-{% set views = [("list", "List", url_for('sessions.index')), ("week", "Week", url_for('sessions.calendar_view', view='week')), ("month", "Month", url_for('sessions.calendar_view', view='month'))] %}
-{% set current = view if view in ('week', 'month') else 'list' %}
-<nav aria-label="Session views" class="segmented segmented-links self-start" data-count="3">
-  <span class="segmented-thumb seg-{{ ['list', 'week', 'month'].index(current) }}" aria-hidden="true"></span>
+{# One switch for the Sessions tab: Upcoming, Past, Week, Month. #}
+{% set views = [
+  ("upcoming", "Upcoming", url_for('sessions.index')),
+  ("past", "Past", url_for('sessions.index', view='past')),
+  ("week", "Week", url_for('sessions.calendar_view', view='week')),
+  ("month", "Month", url_for('sessions.calendar_view', view='month')),
+] %}
+{% set current = view if view in ('past', 'week', 'month') else 'upcoming' %}
+<nav aria-label="Session views" class="segmented segmented-links self-start" data-count="4">
+  <span class="segmented-thumb seg-{{ ['upcoming', 'past', 'week', 'month'].index(current) }}" aria-hidden="true"></span>
   {% for key, label, href in views %}
-    <a href="{{ href }}" class="relative z-10 flex h-10 min-w-20 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if key == current %} aria-current="page"{% endif %}>{{ label }}</a>
+    <a href="{{ href }}" class="relative z-10 flex h-11 min-w-[76px] items-center justify-center rounded-md px-2 text-footnote font-medium text-text no-underline md:h-8 md:min-w-20 md:px-3"{% if key == current %} aria-current="page"{% endif %}>{{ label }}</a>
   {% endfor %}
 </nav>
