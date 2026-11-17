@@ -18,7 +18,7 @@ def test_both_dark_themes_set_the_same_colors():
     chosen = _block(':root[data-theme="dark"] {')
     system = _block(':root[data-theme="system"] {')
     assert chosen == system
-    assert {"--band-blue", "--tint-blue", "--canvas"} <= chosen
+    assert {"--band-ink", "--accent-fill", "--canvas"} <= chosen
 
 
 def test_light_is_the_default():

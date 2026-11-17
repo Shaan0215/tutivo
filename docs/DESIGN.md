@@ -1,8 +1,8 @@
 # Tutivo Design System
 
-The goal is for opening Tutivo to feel as refined and focused as opening a MacBook Pro. It follows the spirit of macOS Sonoma and Sequoia and Apple's Human Interface Guidelines: calm, precise, and built around the content (sessions, people, times, money). There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
+Tutivo should look like Tutivo and nothing else. Its look comes from a student's desk: dark ink, clean paper, a cobalt pen, and one yellow highlighter. Content (sessions, people, times, money) comes first, set in one typeface with a strong voice. There's no cartoonish ed-tech clutter, loud gradients, or heavy shadows.
 
-**Inspiration (owner's decision, November 2026):** [apple.com](https://www.apple.com/) and [a24films.com](https://a24films.com/). From Apple: pill buttons, colored product panels, eased menus. From A24: very large type and pages that slide into each other. The owner asked for more life than the first version had: every button responds, moving between screens has motion so you never get lost, and color is used with confidence. The AI-look list in §10 still applies.
+**History (owner's decisions).** The first version followed Apple's look closely (system font, Apple's blue, iOS Settings icon tiles). In November 2026 the owner asked for motion and color, inspired by [apple.com](https://www.apple.com/) and [a24films.com](https://a24films.com/), and then for an identity of its own, because the result still read as an Apple template. What stays from Apple and A24: pill buttons, frosted navigation, very large type, and pages that slide into each other. What is Tutivo's own: the typeface (§4), the ink, cobalt, and highlighter palette (§2), and the highlighter stroke (§1).
 
 This document is binding for all UI work. If something here seems wrong for a specific screen, raise it rather than deviating silently.
 
@@ -10,12 +10,13 @@ This document is binding for all UI work. If something here seems wrong for a sp
 
 ## 1. Principles
 
-1. **Content first, with confident color.** Content sits on calm, neutral surfaces. Color marks meaning: the primary action, where you are (colored icon tiles in the sidebar, like iOS Settings), status capsules, and the landing page's colored bands. No gradients.
-2. **Quiet depth.** Surfaces are separated by 1px hairline borders and a slight change in surface color, never by heavy shadows.
-3. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
-4. **Precise type.** System fonts, tight tracking on headings, and tabular numbers for anything that lines up (times, prices, totals).
-5. **Alive, not flashy.** Everything you touch answers: buttons press in and spring back, toggles stretch, markers slide to where you went, and pages glide into each other. Motion always explains something (what you pressed, where you went, what changed). Nothing loops or follows the cursor.
-6. **Accessible by default.** Every color pair meets WCAG 2.2 AA (§2.3). Every interaction works by keyboard. Motion respects reduced-motion settings.
+1. **Content first, three colors.** Ink for words, cobalt for the one action that matters, and the highlighter for "this is the thing". Content sits on white blocks on pale blue-gray paper. No gradients.
+2. **The highlighter is the signature.** A slightly uneven yellow stroke, always with ink text on top, in both themes. It marks exactly four things: the name (a stroke under the wordmark), where you are (the current sidebar item and tab), one line of the landing headline, and selected text. Nowhere else, or it stops meaning anything.
+3. **Quiet depth.** Blocks are separated from the paper by their color, not by outlines or shadows. On each home screen, the next session is the one cobalt block.
+4. **Generous, consistent space.** One spacing scale is used everywhere (§5). When in doubt, add space instead of a divider.
+5. **Precise type.** One typeface, heavy and tight in headings, and tabular numbers for anything that lines up (times, prices, totals).
+6. **Alive, not flashy.** Everything you touch answers: buttons press in and spring back, toggles stretch, markers slide to where you went, and pages glide into each other. Motion always explains something (what you pressed, where you went, what changed). Nothing loops or follows the cursor.
+7. **Accessible by default.** Every color pair meets WCAG 2.2 AA (§2.3). Every interaction works by keyboard. Motion respects reduced-motion settings.
 
 ---
 
@@ -25,29 +26,30 @@ This document is binding for all UI work. If something here seems wrong for a sp
 
 Define these as CSS variables in `static/src/app.css` and expose them to Tailwind through `@theme`. Components use the tokens, never raw hex values.
 
-| Token | Light | Dark ("Space Black") | Use |
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `--canvas` | `#F5F5F7` | `#000000` | Page background |
-| `--surface` | `#FFFFFF` | `#1C1C1E` | Cards, sheets, dialogs, list groups |
-| `--surface-2` | `#FAFAFC` | `#2C2C2E` | Nested surfaces, table header, hover row |
-| `--fill` | `#E8E8ED` | `#2C2C2E` | Secondary button, segmented control track, inputs on canvas |
-| `--fill-hover` | `#DCDCE1` | `#3A3A3C` | Hover state for `--fill` |
-| `--text` | `#1D1D1F` | `#F5F5F7` | Primary text |
-| `--text-secondary` | `#6E6E73` | `#8E8E93` | Secondary and muted text (**see §2.3** for why light mode isn't `#86868B`) |
-| `--text-tertiary` | `#86868B` | `#636366` | **Large text (18px and up) and disabled states only** |
-| `--border` | `#D2D2D7` | `#38383A` | Hairline borders (1px) |
-| `--accent` | `#0071E3` | `#0A84FF` | Active tab indicator, focus ring, selected state |
-| `--accent-fill` | `#0071E3` | `#0071E3` | Primary button background (**see §2.3**) |
-| `--accent-fill-hover` | `#0068D6` | `#0068D6` | Primary button hover (**see §2.3**) |
-| `--accent-text` | `#0066CC` | `#0A84FF` | Text links |
+| `--canvas` | `#EEF0F8` | `#0B0D17` | Page background (the paper) |
+| `--surface` | `#FFFFFF` | `#161927` | Cards, sheets, dialogs, list groups, inputs |
+| `--surface-2` | `#F6F7FC` | `#1F2335` | Nested surfaces, table header, hover row |
+| `--fill` | `#E2E5F2` | `#252A42` | Secondary button, segmented control track |
+| `--fill-hover` | `#D5D9EA` | `#30365A` | Hover state for `--fill` |
+| `--text` | `#14172B` | `#EEF0FA` | Primary text (the ink) |
+| `--text-secondary` | `#585C75` | `#A0A5C2` | Secondary and muted text |
+| `--text-tertiary` | `#7C8098` | `#6F7494` | **Large text (18px and up) and disabled states only** |
+| `--border` | `#CDD1E2` | `#2E3350` | Hairlines: inputs, dividers, chrome edges |
+| `--accent` | `#2540E6` | `#8C9CFF` | Focus ring, selected state |
+| `--accent-fill` | `#2540E6` | `#3048E8` | Primary button, the cobalt card, the cobalt band |
+| `--accent-fill-hover` | `#1B32C2` | `#2A40D4` | Primary button hover |
+| `--accent-text` | `#2038D4` | `#9AA8FF` | Text links |
 | `--on-accent` | `#FFFFFF` | `#FFFFFF` | Text on the accent fill |
+| `--highlight` | `#FFE45C` | `#FFE45C` | The highlighter (§1). Same in both themes. |
+| `--on-highlight` | `#14172B` | `#14172B` | Text on the highlighter: always ink |
 | `--green` | `#34C759` | `#30D158` | Status dot: confirmed / online |
 | `--orange` | `#FF9F0A` | `#FF9F0A` | Status dot: pending / upcoming / payment due |
 | `--red` | `#FF3B30` | `#FF453A` | Status dot: live now / alert. Error borders. |
-| `--red-text` | `#B8000F` | `#FF8A80` | Destructive button text and error messages (**see §2.3**) |
-| `--glass` | `rgb(255 255 255 / 0.75)` | `rgb(28 28 30 / 0.75)` | Sticky header, sidebar, and tab bar only |
-| `--tint-*` | Apple system colors (blue `#007AFF`, red, green, teal, indigo, orange, purple, pink, gray) | Their dark-mode versions | Sidebar icon tiles only. White glyphs, always beside a text label. |
-| `--band-*` | Soft washes (`#EAF3FF` blue, `#E8F7ED` green, `#FFF1E0` orange, `#F3EBFB` purple) | Deep versions (`#0B1A2C` and so on) | Landing page bands only |
+| `--red-text` | `#B8000F` | `#FF8A80` | Destructive button text and error messages |
+| `--glass` | `rgb(255 255 255 / 0.78)` | `rgb(22 25 39 / 0.78)` | Sticky header, sidebar, and tab bar only |
+| `--band-tint`, `--band-ink` | `#FFFFFF`, `#14172B` | `#161927`, `#1F2335` | Landing page bands only (with the cobalt and highlighter bands) |
 
 **Default theme: light.** New accounts and visitors see light. Settings offers Light, Dark, and System (System follows the device). Both ways of getting dark must set every token; `tests/test_design_tokens.py` checks this.
 
@@ -72,72 +74,62 @@ Define these as CSS variables in `static/src/app.css` and expose them to Tailwin
 - Links inside sentences are underlined, so color isn't the only clue (WCAG 1.4.1). Navigation links and buttons aren't.
 - No gradients anywhere, including buttons, backgrounds, text, and borders.
 
-### 2.3 Contrast decisions (deviations from the original spec, and why)
+### 2.3 Contrast
 
-The original palette was checked against WCAG 2.2 AA, which requires 4.5:1 for normal text and 3:1 for large text and UI elements. Three pairs failed, so they were adjusted:
+WCAG 2.2 AA requires 4.5:1 for normal text and 3:1 for large text. Measured for the current palette (light / dark):
 
-| Pair | Ratio | Result | Decision |
-|---|---|---|---|
-| `#86868B` text on `#F5F5F7` | about 3.3:1 | Fails | Secondary text in light mode is `#6E6E73` instead (about 4.7:1 on canvas, about 5.1:1 on white). This is the gray Apple itself uses for secondary text on apple.com. `#86868B` is kept only for large text and disabled states. |
-| `#0071E3` link text on `#F5F5F7` | about 4.3:1 | Fails (just under) | Text links use `#0066CC` (about 5.1:1 on canvas). `#0071E3` is still used for button fills, where white-on-blue is about 4.7:1. |
-| White text on `#0A84FF` | about 3.6:1 | Fails | In dark mode, primary buttons use the `#0071E3` fill (white text about 4.7:1). `#0A84FF` stays for links, focus rings, and active indicators, where it is about 5.8:1 on black and about 4.7:1 on `#1C1C1E`. |
+| Pair | Ratio |
+|---|---|
+| `--text` on canvas, surface, fill | 15.5, 17.7, 14.1 / 17.0, 15.4, 12.4 |
+| `--text-secondary` on canvas, surface, fill | 5.8, 6.6, 5.2 / 8.0, 7.2, 5.8 |
+| `--accent-text` on canvas, surface, fill-hover | 7.2, 8.2, 5.8 / 8.7, 7.8, 5.2 |
+| White on `--accent-fill` and its hover | 7.1, 9.2 / 6.5, 7.6 |
+| White at 82% on the cobalt card (secondary text there) | 5.3 / 4.9 |
+| Ink on the highlighter | 13.9 (both) |
+| `--red-text` on fill, fill-hover | 5.5, 4.9 / 6.2, 5.1 |
 
-Pairs that pass and are used as specified: `#1D1D1F` on light surfaces, `#F5F5F7` on dark surfaces, `#8E8E93` on black (about 6.4:1) and on `#1C1C1E` (about 5.2:1).
-
-The status dots (orange about 2.1:1 and green about 2.2:1 on white) don't reach 3:1. That's why status is never conveyed by color alone.
-
-Found by the automated accessibility check in Phase 3 and fixed (approved by the owner):
-
-| Pair | Ratio | Decision |
-|---|---|---|
-| `#FF3B30` text on `--fill` | about 3.0:1 | Destructive text uses `--red-text`: `#B8000F` in light (about 5.1:1 on `--fill-hover`), `#FF8A80` in dark (about 5.0:1 on `#3A3A3C`). |
-| `--text-secondary` initials on `--fill` | 4.15:1 light, 4.27:1 dark | Avatar initials use `--text`. |
-| White text on `#0077ED` (primary hover) | 4.32:1 | Found in Phase 4f. The hover fill is a slightly darker `#0068D6` (5.31:1), so a button stays readable while the pointer rests on it. |
-| `#0A84FF` text on `#2C2C2E` | 3.82:1 | The current nav item keeps `--text` for its label; only its icon is accent. |
-
-Phase 7 re-verifies every pair with an automated contrast check.
+Rules that came from earlier accessibility checks and still hold: status is never color alone (the dots are under 3:1 on white); avatar initials use `--text`; `--text-tertiary` is for large text and disabled states only; text on the highlighter is always ink, in dark mode too. The automated check (axe) runs on every page in light and dark in CI.
 
 ---
 
 ## 3. Materials and depth
 
 - **Frosted glass is for chrome only:** the sticky top header, the desktop sidebar, and the mobile tab bar. Use `background: var(--glass)` with `backdrop-filter: saturate(180%) blur(20px)`, plus a 1px `--border` hairline on the edge that touches content.
-- **Cards are never glass.** Cards are solid `--surface` with a 1px `--border`. Translucent cards are one of the AI-generated tells (§10).
+- **Cards are never glass.** Cards are solid `--surface` blocks with no outline; the paper color around them does the separating. Translucent cards are one of the AI-generated tells (§10).
 - Fallbacks: when `backdrop-filter` isn't supported, or the user has `prefers-reduced-transparency: reduce`, chrome uses a solid `--surface`.
 - Shadows: none on cards. Dialogs, popovers, and menus get exactly one soft shadow (`0 8px 30px rgb(0 0 0 / 0.12)` in light mode, none in dark, where the border does the work).
-- Elevation in dark mode comes from surface color (`#000` to `#1C1C1E` to `#2C2C2E`), not shadows.
+- Elevation in dark mode comes from surface color (`#0B0D17` to `#161927` to `#1F2335`), not shadows.
 
 ---
 
 ## 4. Typography
 
-### 4.1 Font stack
+### 4.1 Typeface
 
 ```css
-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-             system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+font-family: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 ```
 
-- On Apple devices this renders San Francisco, the real macOS and iOS font.
-- **SF Pro is referenced, never bundled.** Apple's license doesn't allow serving SF font files from a website. Never download SF Pro and put it in `static/`.
-- On Windows and Android it falls back to each system's own UI font (Segoe UI, Roboto). This was chosen deliberately over Inter. Inter everywhere is a common AI-generated tell, and system fonts need no downloads and no third-party font requests. If Inter is ever added, it must be **self-hosted** (its SIL Open Font License allows that), with the license file kept in the repo.
+- **Bricolage Grotesque** (by Mathieu Triay, SIL Open Font License 1.1) is the only typeface. It is a variable font: one file covers weights 200 to 800, and its shapes get more characterful as the size grows, so headings have a voice while small text stays plain and readable.
+- It is **served from this site** (`app/static/fonts/`, about 77 KB, with its license in `OFL.txt`), never from Google Fonts or any other server, so no visitor's address is shared with a third party. It is preloaded and uses `font-display: swap`: the system font shows until it arrives, and if it can't load.
+- Never bundle SF Pro (Apple's license forbids it).
 - Numbers: use `font-variant-numeric: tabular-nums` (Tailwind's `tabular-nums`) for times, dates in lists, prices, totals, counts in tables, and timers.
 
 ### 4.2 Type scale
 
 | Name | Size / line height | Weight | Tracking | Use |
 |---|---|---|---|---|
-| Display | 56 / 60 (40 / 44 on mobile) | 600 | -0.025em | Landing page headline only |
-| Title 1 | 32 / 38 | 600 | -0.02em | Page titles |
-| Title 2 | 24 / 30 | 600 | -0.015em | Section titles |
-| Title 3 | 20 / 26 | 600 | -0.01em | Card titles |
+| Display | up to 88 / 0.98 | 800 | -0.03em | Landing page headline only |
+| Title 1 | 40 / 44 | 800 | -0.035em | Page titles |
+| Title 2 | 24 / 30 | 700 | -0.025em | Section titles |
+| Title 3 | 20 / 26 | 700 | -0.02em | Card titles |
 | Headline | 17 / 24 | 600 | -0.01em | List row titles, emphasized body |
 | Body | 16 / 24 | 400 | 0 | Default text |
 | Callout | 15 / 22 | 400 | 0 | Secondary blocks |
 | Footnote | 13 / 18 | 400 | 0 | Metadata, helper text |
 | Caption | 12 / 16 | 500 | 0.01em | Labels, tab bar labels. Nothing smaller than 12px. |
 
-Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card. Body text is never set in all caps. Captions can be uppercase sparingly, as section headers in grouped lists (like iOS Settings).
+Weights in use: 400, 500, 600 (buttons, labels), 700 (section and card titles), 800 (page titles, the wordmark, the large number on a stat card, landing headlines). Body text is never set in all caps. Captions can be uppercase sparingly, as section headers in grouped lists (like iOS Settings).
 
 ---
 
@@ -146,7 +138,7 @@ Weights in use: 400, 500, 600. Use 700 only for the large number on a stat card.
 - **Spacing scale (px):** 4, 8, 12, 16, 24, 32, 48, 64, 96. Nothing else.
   - Inside cards: `p-6` (24px). Between cards: `gap-6`. Between page sections: 48px. Landing page bands: 80px on phones, 112px on wide screens.
   - Form fields: label to input 8px, field to field 24px. Group related fields in a card.
-- **Radii:** cards and sheets `rounded-2xl` (16px). List groups `rounded-xl` (12px). Buttons are pills (fully round, like Apple's). Inputs and segmented controls `rounded-lg` (8px). Avatars, status dots, status capsules, and toasts fully round. Still no "pill badge" above a headline (§10).
+- **Radii:** cards, sheets, and list groups `rounded-2xl` (20px). Buttons are pills (fully round, like Apple's). Inputs and segmented controls `rounded-lg` (8px). Avatars, status dots, status capsules, and toasts fully round. Still no "pill badge" above a headline (§10).
 - **Layout widths:** the app content area is max 1120px, reading text max 680px, and auth cards 400px.
 - **App shell:**
   - Desktop (1024px and up): a 240px frosted sidebar on the left (app name, nav items, a "New session" primary button, and the account menu at the bottom), with the content on the canvas.
@@ -167,13 +159,13 @@ Motion explains what happened. Values come from Emil Kowalski's animation standa
 
 **Every button and tappable thing:**
 - Press: scales to 0.96 (rows 0.98, tabs 0.92) and springs back. Transitions, not keyframes, so a quick tap reverses smoothly.
-- Hover (pointer devices only, `@media (hover: hover)`): the fill changes color, never opacity. Plain buttons draw an underline in from the left. Icons inside buttons nudge: a plus turns 90°, a chevron moves 2px, a calendar tilts. List-row chevrons slide 3px. Sidebar tiles grow 8%.
+- Hover (pointer devices only, `@media (hover: hover)`): the fill changes color, never opacity. Plain buttons draw an underline in from the left. Icons inside buttons nudge: a plus turns 90°, a chevron moves 2px, a calendar tilts. List-row chevrons slide 3px. Sidebar icons grow 10% and tilt.
 - Focus: the ring settles in from 6px out, so the eye finds where focus went.
 - Submitting: the label is replaced by a spinner that fades in, at the same width.
 
-**Moving between pages:** cross-document view transitions (CSS only). The menus and tab bar stay still. The old page fades out drifting 24px left while the new one glides in from 40px right, and Back reverses the direction. The gray "you are here" marker in the sidebar and the capsule behind the current tab slide to the new item. The sign-in card and setup card reshape to the next step's size, and the newly reached segment of the setup progress bar fills in.
+**Moving between pages:** cross-document view transitions (CSS only). The menus and tab bar stay still. The old page fades out drifting 24px left while the new one glides in from 40px right, and Back reverses the direction. The highlighter stroke on the current sidebar item and behind the current tab slides to the new item. The sign-in card and setup card reshape to the next step's size, and the newly reached segment of the setup progress bar fills in.
 
-**Things that appear:** dialogs rise 8px and scale from 0.96 as the backdrop fades in, and sink away when closed. Toasts slide up from the bottom edge and slip back down when they go. Content that htmx swaps in rises 6px into place. Money totals count up once when a page opens. On the landing page, the headline's lines rise once when the page opens.
+**Things that appear:** dialogs rise 8px and scale from 0.96 as the backdrop fades in, and sink away when closed. Toasts slide up from the bottom edge and slip back down when they go. Content that htmx swaps in rises 6px into place. Money totals count up once when a page opens. On the landing page, the headline's lines rise once when the page opens, then the highlighter is drawn across the last line from left to right.
 
 **Never:** fade-in or slide-up on scroll, parallax, cursor-following effects, looping or attention-seeking animation, animated gradients, confetti, or `scale(0)`.
 
@@ -185,12 +177,12 @@ Motion explains what happened. Values come from Emil Kowalski's animation standa
 
 Each component is a Jinja macro in `app/templates/components/`. Every component has visible default, hover, active, focus-visible, disabled, and (where relevant) error and loading states.
 
-- **Button:** a pill. `primary` (accent fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 20px, 15px text at weight 500. Loading replaces the label with a small spinner and keeps the same width. Motion in §6.
+- **Button:** a pill. `primary` (cobalt fill, white text), `secondary` (`--fill`, `--text`), `plain` (text only, `--accent-text`), and `destructive` (`--fill` with `--red` text). Height 36px (44px on touch layouts), horizontal padding 20px, 15px text at weight 600. Loading replaces the label with a small spinner and keeps the same width. Motion in §6.
 - **Focus ring:** `outline: 2px solid var(--accent); outline-offset: 2px` on `:focus-visible`, the same on every focusable element.
 - **Text field:** 1px `--border`, `--surface` background, `rounded-lg`, 40px tall, and a label above it (never placeholder-only). Helper or error text below it, linked with `aria-describedby`. Errors show a red text message and a red border, with an explanation of how to fix it.
 - **Segmented control:** a `--fill` track with a `--surface` sliding selection. Used for Upcoming / Past, Week / Month, and Light / Dark / System.
 - **Toggle:** iOS-style switch with a green on-state (`--green`) and an accessible `role="switch"`.
-- **Card:** `--surface`, a 1px `--border`, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action.
+- **Card:** `--surface`, no outline, `rounded-2xl`, `p-6`. An optional header row holds a title and one plain action. `accent=True` makes it the cobalt card: at most one per screen, used for the next session, with the time as its largest text.
 - **List row:** a leading avatar or icon (optional), title and subtitle, and trailing metadata (time or price in `tabular-nums`, or a status label), plus a chevron if it navigates.
 - **Status label:** an 8px dot and a 13px label (§2.2).
 - **Avatar:** a circle with the user's photo, or initials when there is none (the first letter of the first and last name), using `--fill` with `--text` initials (§2.3). No random colors per user.
@@ -209,7 +201,7 @@ Each component is a Jinja macro in `app/templates/components/`. Every component 
 - Icons are `aria-hidden="true"` when next to a text label. Icon-only buttons have an `aria-label`.
 - **No stock photos** (especially no smiling-student-with-laptop photos) and no AI-generated illustrations. The landing page shows **real screenshots of the product** taken from demo data, in a device-free frame (rounded corners plus a hairline border).
 - Every `<img>` has meaningful `alt` text, or `alt=""` if it's decorative.
-- Logo: a simple wordmark in the system font at weight 600. Don't invent a mascot or a gradient mark.
+- Logo: the wordmark. The name in weight 800 with a highlighter stroke under it (`.wordmark`). Don't invent a mascot or a gradient mark.
 
 ---
 
@@ -236,12 +228,12 @@ Tutivo sounds like a calm, competent assistant.
 
 Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the owner explicitly asked for it.
 
-**Apple's design language wins.** If something on this list is also what Apple's Human Interface Guidelines call for (frosted glass on navigation chrome, for example), keep the Apple pattern. The list targets lazy defaults, not Apple conventions.
+The list targets lazy defaults. Frosted glass on navigation chrome stays (§3). Added in November 2026: looking like a copy of another company's product (Apple's blue, system font, and iOS Settings tiles together) is also a tell.
 
 - [ ] Purple-to-blue (or any) gradient backgrounds
 - [ ] Gradient text in a hero or heading
 - [ ] Emojis in headings, buttons, or emails
-- [ ] Inter (or any single trendy font) everywhere
+- [ ] Inter (or another default font) everywhere, or the plain system font with nothing of its own
 - [ ] Cards with colored borders or a colored left stripe
 - [ ] Glassmorphism on cards (glass is for chrome only)
 - [ ] Low-contrast dark mode (gray text on dark gray failing 4.5:1)
@@ -263,8 +255,8 @@ Run this on every page in Phase 3 and Phase 7. Any hit gets fixed unless the own
 ### Landing page structure (to avoid the template look)
 
 1. Frosted top nav: wordmark, "For tutors", "Sign in", and the primary button "Get started".
-2. Hero, left-aligned on desktop: a very large headline (up to 88px, tight tracking, like A24), one sentence of explanation, one primary button, and a real product screenshot beside it.
-3. Four **full-width colored bands with alternating text and screenshots**, one per real workflow (invite clients, booking, session summaries, payment tracking), like Apple's product panels. Booking's band is solid accent blue with an oversized true statement ("Three taps to book.", measured in `tests/browser/test_ux_targets.py`). No icon grid, no gradients.
+2. Hero, left-aligned on desktop: a very large headline (up to 88px, weight 800) whose last line gets the highlighter, one sentence of explanation, one primary button, and a real product screenshot beside it. Nothing else in the hero.
+3. Four **full-width bands**, one per real workflow, each in one of the four brand surfaces: white (invite clients), cobalt (booking), highlighter yellow (session summaries), and ink (payment tracking). Booking's band opens with an oversized true statement across the full width ("Three taps to book.", measured in `tests/browser/test_ux_targets.py`). The others alternate text and screenshot. No icon grid, no gradients.
 4. An honest pricing line: "Free for tutors, students, and families. Tutivo takes no cut. With autopay, the card processor's fee applies and is shown up front."
 5. A short "Who builds this" paragraph (business details, see TRUST_AND_SAFETY.md §5).
 6. Footer: About, Contact, Privacy, Terms, Refunds and cancellations, Cookies, Accessibility, and Community guidelines. Every link works.

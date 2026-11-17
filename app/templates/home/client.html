@@ -37,14 +37,14 @@
       </a>
     {% endif %}
 
-    {% call card("Next session", title_id="next") %}
+    {% call card("Next session", title_id="next", accent=home.next_session is not none) %}
       {% if home.next_session %}
         {% set s = home.next_session %}
         <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="flex items-center gap-3 text-text no-underline">
           {{ avatar(s.tutor.first_name, s.tutor.last_name, photo_url(s.tutor)) }}
           <span class="flex min-w-0 flex-col">
-            <span class="text-headline">{{ s.subject }} with {{ s.tutor.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
-            <span class="text-callout text-secondary tabular-nums">{{ s|when }}</span>
+            <span class="text-balance text-title-2 font-extrabold tabular-nums">{{ s|when }}</span>
+            <span class="text-callout text-secondary">{{ s.subject }} with {{ s.tutor.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
           </span>
           <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
         </a>

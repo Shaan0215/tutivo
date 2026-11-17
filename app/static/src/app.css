@@ -18,113 +18,88 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f5f5f7;
+  /* Ink, paper, a cobalt pen, and one highlighter (DESIGN.md §2). */
+  --canvas: #eef0f8;
   --surface: #ffffff;
-  --surface-2: #fafafc;
-  --fill: #e8e8ed;
-  --fill-hover: #dcdce1;
-  --text: #1d1d1f;
-  --text-secondary: #6e6e73;
-  --text-tertiary: #86868b;
-  --border: #d2d2d7;
-  --accent: #0071e3;
-  --accent-fill: #0071e3;
-  --accent-fill-hover: #0068d6;
-  --accent-text: #0066cc;
+  --surface-2: #f6f7fc;
+  --fill: #e2e5f2;
+  --fill-hover: #d5d9ea;
+  --text: #14172b;
+  --text-secondary: #585c75;
+  --text-tertiary: #7c8098;
+  --border: #cdd1e2;
+  --accent: #2540e6;
+  --accent-fill: #2540e6;
+  --accent-fill-hover: #1b32c2;
+  --accent-text: #2038d4;
   --on-accent: #ffffff;
+  /* The highlighter is the same in light and dark, always with ink on top. */
+  --highlight: #ffe45c;
+  --on-highlight: #14172b;
   --green: #34c759;
   --orange: #ff9f0a;
   --red: #ff3b30;
   /* Red text on gray buttons must pass 4.5:1, so it is darker than the dot red. */
   --red-text: #b8000f;
-  --glass: rgb(255 255 255 / 0.75);
-  --dialog-shadow: 0 8px 30px rgb(0 0 0 / 0.12);
-  --shot-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.28);
+  --glass: rgb(255 255 255 / 0.78);
+  --dialog-shadow: 0 8px 30px rgb(20 23 43 / 0.14);
+  --shot-shadow: 0 24px 60px -24px rgb(20 23 43 / 0.35);
 
-  /* Tile colors (the sidebar's icon tiles, like iOS Settings). */
-  --tint-blue: #007aff;
-  --tint-red: #ff3b30;
-  --tint-green: #34c759;
-  --tint-teal: #30b0c7;
-  --tint-indigo: #5856d6;
-  --tint-orange: #ff9500;
-  --tint-purple: #af52de;
-  --tint-pink: #ff2d55;
-  --tint-gray: #8e8e93;
-
-  /* Landing page bands: soft washes of the tile colors. */
-  --band-blue: #eaf3ff;
-  --band-green: #e8f7ed;
-  --band-orange: #fff1e0;
-  --band-purple: #f3ebfb;
+  /* Landing page bands. The cobalt and highlighter bands use the tokens above. */
+  --band-tint: #ffffff;
+  --band-ink: #14172b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
     color-scheme: dark;
-    --canvas: #000000;
-    --surface: #1c1c1e;
-    --surface-2: #2c2c2e;
-    --fill: #2c2c2e;
-    --fill-hover: #3a3a3c;
-    --text: #f5f5f7;
-    --text-secondary: #8e8e93;
-    --text-tertiary: #636366;
-    --border: #38383a;
-    --accent: #0a84ff;
-    --accent-text: #0a84ff;
+    --canvas: #0b0d17;
+    --surface: #161927;
+    --surface-2: #1f2335;
+    --fill: #252a42;
+    --fill-hover: #30365a;
+    --text: #eef0fa;
+    --text-secondary: #a0a5c2;
+    --text-tertiary: #6f7494;
+    --border: #2e3350;
+    --accent: #8c9cff;
+    --accent-fill: #3048e8;
+    --accent-fill-hover: #2a40d4;
+    --accent-text: #9aa8ff;
     --green: #30d158;
     --red: #ff453a;
     --red-text: #ff8a80;
-    --glass: rgb(28 28 30 / 0.75);
+    --glass: rgb(22 25 39 / 0.78);
     --dialog-shadow: none;
     --shot-shadow: none;
-    --tint-blue: #0a84ff;
-    --tint-red: #ff453a;
-    --tint-green: #30d158;
-    --tint-teal: #40c8e0;
-    --tint-indigo: #5e5ce6;
-    --tint-orange: #ff9f0a;
-    --tint-purple: #bf5af2;
-    --tint-pink: #ff375f;
-    --band-blue: #0b1a2c;
-    --band-green: #0b2013;
-    --band-orange: #241606;
-    --band-purple: #1b1026;
+    --band-tint: #161927;
+    --band-ink: #1f2335;
   }
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #000000;
-  --surface: #1c1c1e;
-  --surface-2: #2c2c2e;
-  --fill: #2c2c2e;
-  --fill-hover: #3a3a3c;
-  --text: #f5f5f7;
-  --text-secondary: #8e8e93;
-  --text-tertiary: #636366;
-  --border: #38383a;
-  --accent: #0a84ff;
-  --accent-text: #0a84ff;
+  --canvas: #0b0d17;
+  --surface: #161927;
+  --surface-2: #1f2335;
+  --fill: #252a42;
+  --fill-hover: #30365a;
+  --text: #eef0fa;
+  --text-secondary: #a0a5c2;
+  --text-tertiary: #6f7494;
+  --border: #2e3350;
+  --accent: #8c9cff;
+  --accent-fill: #3048e8;
+  --accent-fill-hover: #2a40d4;
+  --accent-text: #9aa8ff;
   --green: #30d158;
   --red: #ff453a;
   --red-text: #ff8a80;
-  --glass: rgb(28 28 30 / 0.75);
+  --glass: rgb(22 25 39 / 0.78);
   --dialog-shadow: none;
   --shot-shadow: none;
-  --tint-blue: #0a84ff;
-  --tint-red: #ff453a;
-  --tint-green: #30d158;
-  --tint-teal: #40c8e0;
-  --tint-indigo: #5e5ce6;
-  --tint-orange: #ff9f0a;
-  --tint-purple: #bf5af2;
-  --tint-pink: #ff375f;
-  --band-blue: #0b1a2c;
-  --band-green: #0b2013;
-  --band-orange: #241606;
-  --band-purple: #1b1026;
+  --band-tint: #161927;
+  --band-ink: #1f2335;
 }
 
 @theme {
@@ -143,6 +118,8 @@
   --color-accent-fill-hover: var(--accent-fill-hover);
   --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
+  --color-highlight: var(--highlight);
+  --color-on-highlight: var(--on-highlight);
   --color-green: var(--green);
   --color-orange: var(--orange);
   --color-red: var(--red);
@@ -151,23 +128,23 @@
   --color-white: #ffffff;
   --color-black: #000000;
 
-  /* System fonts only (DESIGN.md §4.1). SF Pro is named, never shipped. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Bricolage Grotesque, served from this site (DESIGN.md §4.1). The system
+     font shows until it loads, and if it can't. */
+  --font-sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* Type scale (DESIGN.md §4.2). */
   --text-display: 2.5rem;
   --text-display--line-height: 2.75rem;
   --text-display--letter-spacing: -0.025em;
-  --text-title-1: 2rem;
-  --text-title-1--line-height: 2.375rem;
-  --text-title-1--letter-spacing: -0.02em;
+  --text-title-1: 2.5rem;
+  --text-title-1--line-height: 2.75rem;
+  --text-title-1--letter-spacing: -0.035em;
   --text-title-2: 1.5rem;
   --text-title-2--line-height: 1.875rem;
-  --text-title-2--letter-spacing: -0.015em;
+  --text-title-2--letter-spacing: -0.025em;
   --text-title-3: 1.25rem;
   --text-title-3--line-height: 1.625rem;
-  --text-title-3--letter-spacing: -0.01em;
+  --text-title-3--letter-spacing: -0.02em;
   --text-headline: 1.0625rem;
   --text-headline--line-height: 1.5rem;
   --text-headline--letter-spacing: -0.01em;
@@ -183,7 +160,7 @@
 
   --radius-lg: 8px;
   --radius-xl: 12px;
-  --radius-2xl: 16px;
+  --radius-2xl: 20px;
 
   /* Motion (DESIGN.md §6). Strong curves: built-in CSS easings feel weak. */
   --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -195,6 +172,14 @@
 
 /* ---------- Base ---------- */
 
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -205,10 +190,18 @@
     @apply bg-canvas text-text font-sans text-body antialiased;
   }
 
-  h1,
+  h1 {
+    @apply font-extrabold;
+  }
+
   h2,
   h3 {
-    @apply font-semibold;
+    @apply font-bold;
+  }
+
+  ::selection {
+    background: var(--highlight);
+    color: var(--on-highlight);
   }
 
   a {
@@ -262,7 +255,7 @@
      shifts on hover, the button presses in on tap and springs back. */
   .btn {
     @apply inline-flex h-11 select-none items-center justify-center gap-2 rounded-full px-5
-      text-callout font-medium no-underline md:h-9;
+      text-callout font-semibold no-underline md:h-9;
     transition:
       background-color 200ms ease,
       background-size 280ms var(--ease-out),
@@ -547,16 +540,67 @@
 
   /* Card */
   .card {
-    @apply rounded-2xl border border-border bg-surface p-6;
+    @apply rounded-2xl bg-surface p-6;
   }
 
   .card-header {
     @apply mb-4 flex items-center justify-between gap-4;
   }
 
+  /* The one card that matters most on a screen (what's next). Cobalt, with
+     the text colors swapped underneath so everything inside stays readable. */
+  .card-accent {
+    @apply bg-accent-fill;
+    --color-text: #ffffff;
+    --color-secondary: rgb(255 255 255 / 0.82);
+    --color-tertiary: rgb(255 255 255 / 0.82);
+    --color-accent-text: #ffffff;
+    --accent: #ffffff;
+    color: #ffffff;
+  }
+
+  /* Initials sit on their own gray circle, so they keep the page's ink. */
+  .card-accent .avatar {
+    color: var(--text);
+  }
+
+  /* The highlighter (DESIGN.md §1): a marker stroke behind the words that
+     matter. It is always the highlight color with ink on top. */
+  .marker {
+    @apply relative isolate inline-block;
+    color: var(--on-highlight);
+  }
+
+  .marker::before {
+    content: "";
+    @apply absolute -z-10;
+    inset: 0.06em -0.14em 0.02em;
+    background: var(--highlight);
+    border-radius: 0.14em 0.22em 0.16em 0.26em / 0.24em 0.14em 0.26em 0.16em;
+    transform: rotate(-0.8deg);
+    transform-origin: left center;
+  }
+
+  /* The name: heavy letters with a marker stroke under them. */
+  .wordmark {
+    @apply relative isolate inline-block font-extrabold text-text no-underline;
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.03em;
+  }
+
+  .wordmark::after {
+    content: "";
+    @apply absolute -z-10;
+    inset: 74% -0.1em 0%;
+    background: var(--highlight);
+    border-radius: 0.1em 0.2em 0.12em 0.22em / 0.2em 0.1em 0.22em 0.12em;
+    transform: rotate(-1.5deg);
+  }
+
   /* Grouped list (iOS Settings style). */
   .list-group {
-    @apply overflow-hidden rounded-xl border border-border bg-surface;
+    @apply overflow-hidden rounded-2xl bg-surface;
   }
 
   .list-caption {
@@ -665,7 +709,7 @@
 
   /* Stat */
   .stat-value {
-    @apply text-title-1 font-bold tabular-nums;
+    @apply text-title-1 font-extrabold tabular-nums;
   }
 
   /* Empty state */
@@ -773,62 +817,33 @@
     transform: scale(0.97);
   }
 
-  /* The current page: a gray marker that slides to the new item when the
-     page changes, so you always see where you went (view transition below).
-     Text stays --text: accent text on --fill is under 4.5:1 in dark mode. */
+  .nav-item[aria-current="page"] {
+    color: var(--on-highlight);
+  }
+
+  .nav-item[aria-current="page"]:hover {
+    @apply bg-transparent;
+  }
+
+  /* The current page is highlighted, like a line in your notes. The stroke
+     slides to the new item when the page changes (view transition below). */
   .nav-indicator {
-    @apply absolute inset-0 -z-10 rounded-lg bg-fill;
+    @apply absolute inset-0 -z-10;
+    background: var(--highlight);
+    border-radius: 9px 13px 10px 14px / 13px 9px 14px 10px;
+    transform: rotate(-0.6deg);
     view-transition-name: nav-indicator;
   }
 
-  /* Colored icon tiles, like iOS Settings. White glyphs sit beside a text
-     label, so they're decorative (aria-hidden). */
-  .nav-tile {
-    @apply inline-flex size-7 shrink-0 items-center justify-center rounded-[7px] text-white;
-    background: var(--tile, var(--tint-gray));
+  .nav-icon {
+    @apply inline-flex size-7 shrink-0 items-center justify-center;
     transition: transform 240ms var(--ease-bounce);
   }
 
   @media (hover: hover) and (pointer: fine) {
-    .nav-item:hover .nav-tile {
-      transform: scale(1.08);
+    .nav-item:hover .nav-icon {
+      transform: scale(1.1) rotate(-4deg);
     }
-  }
-
-  .tint-blue {
-    --tile: var(--tint-blue);
-  }
-
-  .tint-red {
-    --tile: var(--tint-red);
-  }
-
-  .tint-green {
-    --tile: var(--tint-green);
-  }
-
-  .tint-teal {
-    --tile: var(--tint-teal);
-  }
-
-  .tint-indigo {
-    --tile: var(--tint-indigo);
-  }
-
-  .tint-orange {
-    --tile: var(--tint-orange);
-  }
-
-  .tint-purple {
-    --tile: var(--tint-purple);
-  }
-
-  .tint-pink {
-    --tile: var(--tint-pink);
-  }
-
-  .tint-gray {
-    --tile: var(--tint-gray);
   }
 
   .tab-item {
@@ -844,7 +859,11 @@
   }
 
   .tab-item[aria-current="page"] {
-    @apply text-accent-text;
+    @apply font-bold text-text;
+  }
+
+  .tab-item[aria-current="page"] .tab-icon {
+    color: var(--on-highlight);
   }
 
   /* A capsule behind the current tab's icon. It slides between tabs. */
@@ -853,8 +872,10 @@
   }
 
   .tab-indicator {
-    @apply absolute inset-0 -z-10 rounded-full;
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    @apply absolute inset-0 -z-10;
+    background: var(--highlight);
+    border-radius: 14px 18px 15px 19px / 18px 14px 19px 15px;
+    transform: rotate(-1.5deg);
     view-transition-name: tab-indicator;
   }
 
@@ -1035,10 +1056,10 @@
   }
 
   .hero-title {
-    @apply font-semibold text-text;
+    @apply font-extrabold text-text;
     font-size: clamp(2.75rem, 6.5vw, 5.5rem);
     line-height: 0.98;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.03em;
   }
 
   .hero.landing-row {
@@ -1047,7 +1068,28 @@
 
   /* Each line rises into place once when the page opens (not on scroll). */
   .hero-line {
-    @apply block overflow-hidden pb-[0.08em];
+    @apply -mx-[0.16em] block overflow-hidden px-[0.16em] pb-[0.08em];
+  }
+
+  /* The highlighter is drawn across the last line once the words have landed. */
+  .hero-line .marker {
+    animation: marker-ink 500ms var(--ease-in-out) 620ms both;
+  }
+
+  .hero-line .marker::before {
+    animation: marker-draw 500ms var(--ease-in-out) 620ms both;
+  }
+
+  @keyframes marker-draw {
+    from {
+      transform: rotate(-0.8deg) scaleX(0);
+    }
+  }
+
+  @keyframes marker-ink {
+    from {
+      color: var(--text);
+    }
   }
 
   .hero-line > span {
@@ -1084,35 +1126,33 @@
     @apply py-20 md:py-28;
   }
 
-  .band-blue {
-    background: var(--band-blue);
-  }
-
-  .band-green {
-    background: var(--band-green);
-  }
-
-  .band-orange {
-    background: var(--band-orange);
-  }
-
-  .band-purple {
-    background: var(--band-purple);
+  .band-tint {
+    background: var(--band-tint);
   }
 
   .band-accent {
     @apply bg-accent-fill text-on-accent;
   }
 
+  .band-highlight {
+    background: var(--highlight);
+    color: var(--on-highlight);
+  }
+
+  .band-ink {
+    background: var(--band-ink);
+    color: #eef0fa;
+  }
+
   .band-title {
-    @apply font-semibold;
+    @apply font-extrabold;
     font-size: clamp(2rem, 4.5vw, 3.5rem);
     line-height: 1.05;
     letter-spacing: -0.03em;
   }
 
   .statement {
-    @apply font-semibold;
+    @apply font-extrabold;
     font-size: clamp(2.5rem, 8vw, 7rem);
     line-height: 0.95;
     letter-spacing: -0.045em;
@@ -1130,21 +1170,8 @@
     @apply max-w-[680px];
   }
 
-  .hero-shots {
-    @apply mt-16 grid grid-cols-1 items-end gap-6 sm:grid-cols-3 md:mt-20 md:gap-10;
-  }
-
-  .hero-shots .shot:not(:first-child) {
-    @apply hidden sm:block;
-  }
-
-  .hero-shots .shot:nth-child(2) {
-    @apply sm:-translate-y-10;
-  }
-
   .shot {
-    @apply mx-auto w-full max-w-[320px] overflow-hidden rounded-[28px] border border-border
-      bg-surface;
+    @apply mx-auto w-full max-w-[320px] overflow-hidden rounded-[28px] bg-surface;
     box-shadow: var(--shot-shadow);
   }
 

@@ -21,32 +21,23 @@ class NavItem:
     # The phone tab bar has room for 5 items (DESIGN.md §5). Items with
     # in_tab_bar=False are in the desktop sidebar and linked from other pages.
     in_tab_bar: bool = True
-    # The color of the icon tile in the sidebar, like the tiles in iOS Settings.
-    tint: str = "gray"
 
 
 NAV_ITEMS = [
-    NavItem("Home", "home", "home.index", roles=PEOPLE, tint="blue"),
-    NavItem("Sessions", "calendar", "sessions.index", roles=PEOPLE, tint="red"),
-    NavItem("Messages", "message", "messages.index", roles=PEOPLE, tint="green"),
-    NavItem("Clients", "people", "tutor.clients", roles=("tutor",), tint="teal"),
-    NavItem(
-        "Open times", "clock", "tutor.open_times", roles=("tutor",), in_tab_bar=False, tint="indigo"
-    ),
-    NavItem(
-        "Earnings", "wallet", "tutor.earnings", roles=("tutor",), in_tab_bar=False, tint="orange"
-    ),
-    NavItem(
-        "Profile", "person", "tutor.profile", roles=("tutor",), in_tab_bar=False, tint="purple"
-    ),
-    NavItem("Tutors", "people", "client.tutors", roles=("student", "parent"), tint="teal"),
+    NavItem("Home", "home", "home.index", roles=PEOPLE),
+    NavItem("Sessions", "calendar", "sessions.index", roles=PEOPLE),
+    NavItem("Messages", "message", "messages.index", roles=PEOPLE),
+    NavItem("Clients", "people", "tutor.clients", roles=("tutor",)),
+    NavItem("Open times", "clock", "tutor.open_times", roles=("tutor",), in_tab_bar=False),
+    NavItem("Earnings", "wallet", "tutor.earnings", roles=("tutor",), in_tab_bar=False),
+    NavItem("Profile", "person", "tutor.profile", roles=("tutor",), in_tab_bar=False),
+    NavItem("Tutors", "people", "client.tutors", roles=("student", "parent")),
     NavItem(
         "Find",
         "search",
         "client.find",
         roles=("student", "parent"),
         in_tab_bar=False,
-        tint="indigo",
     ),
     NavItem(
         "Payments",
@@ -54,22 +45,15 @@ NAV_ITEMS = [
         "client.payments",
         roles=("student", "parent"),
         in_tab_bar=False,
-        tint="orange",
     ),
-    NavItem(
-        "Learners", "person", "client.learners", roles=("parent",), in_tab_bar=False, tint="pink"
-    ),
-    NavItem("Admin", "home", "admin.index", roles=("admin",), tint="blue"),
-    NavItem("Reports", "alert", "admin.reports", roles=("admin",), tint="red"),
-    NavItem("Users", "people", "admin.users", roles=("admin",), tint="teal"),
-    NavItem("Metrics", "calendar", "admin.metrics_page", roles=("admin",), tint="purple"),
-    NavItem(
-        "Feedback", "message", "admin.feedback", roles=("admin",), in_tab_bar=False, tint="green"
-    ),
-    NavItem(
-        "Deletions", "close", "admin.deletions", roles=("admin",), in_tab_bar=False, tint="gray"
-    ),
-    NavItem("Settings", "settings", "account.settings", tint="gray"),
+    NavItem("Learners", "person", "client.learners", roles=("parent",), in_tab_bar=False),
+    NavItem("Admin", "home", "admin.index", roles=("admin",)),
+    NavItem("Reports", "alert", "admin.reports", roles=("admin",)),
+    NavItem("Users", "people", "admin.users", roles=("admin",)),
+    NavItem("Metrics", "calendar", "admin.metrics_page", roles=("admin",)),
+    NavItem("Feedback", "message", "admin.feedback", roles=("admin",), in_tab_bar=False),
+    NavItem("Deletions", "close", "admin.deletions", roles=("admin",), in_tab_bar=False),
+    NavItem("Settings", "settings", "account.settings"),
 ]
 
 
