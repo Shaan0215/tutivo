@@ -1,14 +1,36 @@
-from flask import abort, flash, redirect, render_template, request, send_file, session, url_for
+from flask import (
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    send_file,
+    session,
+    url_for,
+)
 from flask_login import current_user
 
 from app.blueprints.public import bp
 from app.extensions import db, limiter
 from app.forms import ButtonForm
 from app.models import TutorProfile, User
-from app.services import connections, legal, photos
+from app.services import availability, connections, legal, photos
 from app.services.events import track
 
 INVITE_SESSION_KEY = "invite_token"
+
+
+@bp.get("/healthz")
+@limiter.exempt
+def healthz():
+    """For the uptime check: the app is up and can reach its database."""
+    try:
+        db.session.execute(db.text("SELECT 1"))
+    except Exception:
+        current_app.logger.exception("Health check failed")
+        return {"status": "error"}, 503
+    return {"status": "ok"}
 
 
 @bp.get("/")
@@ -48,6 +70,7 @@ def tutor_profile(slug):
         tutor=tutor,
         connection=connection,
         request_blocked=request_blocked,
+        has_open_times=bool(availability.rules_for(tutor.id)),
     )
 
 

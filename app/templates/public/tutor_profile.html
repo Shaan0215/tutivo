@@ -42,6 +42,7 @@
           {% if profile.offers_in_person %}{% set _ = modes.append("In person") %}{% endif %}
           {{ modes|join(" and ") }}{% if profile.city %}<span class="text-secondary"> · {{ profile.city }}{% if profile.region %}, {{ profile.region }}{% endif %}</span>{% endif %}
         </p>
+        {% if not has_open_times %}<p class="mt-1 text-callout text-secondary">No open times yet.</p>{% endif %}
       </div>
       {% if profile.payment_mode != "free" and profile.rate_cents %}
         <div>
