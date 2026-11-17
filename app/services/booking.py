@@ -24,6 +24,12 @@ from app.utils.timeutil import utc_to_local, utcnow
 
 ACTIVE = ("requested", "confirmed")
 BOOKING_DAYS = 14
+# A client can have this many requests waiting with one tutor at a time.
+MAX_OPEN_REQUESTS = 3
+# A request still unanswered this close to its start time expires.
+REQUEST_EXPIRY = timedelta(hours=2)
+EXPIRED_REASON = "The tutor didn't answer in time, so the request expired."
+TAKEN_REASON = "Someone else booked this time before your email was confirmed."
 
 
 class BookingError(ValueError):
@@ -51,11 +57,19 @@ def quote(tutor: User, minutes: int) -> tuple[int, int | None]:
 
 
 def busy_times(tutor_id: int, exclude_id: int | None = None) -> list[tuple[datetime, datetime]]:
-    """Times already held by requested or confirmed sessions."""
-    query = db.select(TutoringSession.starts_at, TutoringSession.ends_at).where(
-        TutoringSession.tutor_id == tutor_id,
-        TutoringSession.status.in_(ACTIVE),
-        TutoringSession.ends_at > utcnow() - timedelta(days=1),
+    """Times already held by confirmed sessions and by requests the tutor can see.
+
+    A request held until the client confirms their email doesn't hold the
+    time: the tutor can't see it, so it mustn't quietly fill their week."""
+    query = (
+        db.select(TutoringSession.starts_at, TutoringSession.ends_at)
+        .join(User, User.id == TutoringSession.client_id)
+        .where(
+            TutoringSession.tutor_id == tutor_id,
+            TutoringSession.status.in_(ACTIVE),
+            TutoringSession.ends_at > utcnow() - timedelta(days=1),
+            (TutoringSession.status == "confirmed") | User.email_verified_at.isnot(None),
+        )
     )
     if exclude_id is not None:
         query = query.where(TutoringSession.id != exclude_id)
@@ -125,6 +139,13 @@ def mode_choices(tutor: User) -> list[str]:
 # --- Requesting ----------------------------------------------------------------
 
 
+def _lock_tutor(tutor_id: int) -> None:
+    """Hold the tutor's row until this change is saved, so two people can't
+    both pass the "is this time open?" check at the same moment and book the
+    same slot. PostgreSQL waits here; SQLite already allows one writer at a time."""
+    db.session.execute(db.select(User.id).where(User.id == tutor_id).with_for_update())
+
+
 def request_session(
     client: User,
     tutor: User,
@@ -143,6 +164,7 @@ def request_session(
         raise BookingError(f"You need to be connected with {tutor.first_name} to book.")
     if minutes not in DURATIONS:
         raise BookingError("Choose a session length.")
+    _lock_tutor(tutor.id)
     if subject not in subject_choices(tutor):
         raise BookingError("Choose one of the tutor's subjects.")
     if mode not in mode_choices(tutor):
@@ -152,6 +174,19 @@ def request_session(
         learner = db.session.get(Learner, learner_id) if learner_id else None
         if learner is None or learner.parent_id != client.id:
             raise BookingError("Choose which learner this session is for.")
+    waiting = db.session.scalar(
+        db.select(db.func.count(TutoringSession.id)).where(
+            TutoringSession.tutor_id == tutor.id,
+            TutoringSession.client_id == client.id,
+            TutoringSession.status == "requested",
+            TutoringSession.starts_at > utcnow(),
+        )
+    )
+    if waiting >= MAX_OPEN_REQUESTS:
+        raise BookingError(
+            f"You have {waiting} requests waiting for {tutor.first_name}. "
+            "Wait for an answer before asking for more."
+        )
     if start <= utcnow() or not is_open(tutor, start, minutes):
         raise BookingError("That time was just booked or is no longer open. Pick another time.")
     price, rate = quote(tutor, minutes)
@@ -207,7 +242,38 @@ def release_held_requests(client: User) -> None:
         )
     )
     for session in held:
+        if not is_open(
+            session.tutor, session.starts_at, session.duration_minutes, exclude_id=session.id
+        ):
+            # Held requests don't hold the time, so someone else may have taken it.
+            session.status = "declined"
+            session.cancel_reason = TAKEN_REASON
+            db.session.commit()
+            notify("declined", session, client)
+            continue
         _send_to_tutor(session)
+
+
+def expire_requests(now: datetime | None = None) -> int:
+    """Scheduled job: requests still unanswered close to their start time are
+    declined, and the client is told. Safe to run twice (only "requested"
+    sessions change)."""
+    now = now or utcnow()
+    stale = db.session.scalars(
+        db.select(TutoringSession).where(
+            TutoringSession.status == "requested",
+            TutoringSession.starts_at < now + REQUEST_EXPIRY,
+        )
+    ).all()
+    for session in stale:
+        session.status = "declined"
+        session.cancel_reason = EXPIRED_REASON
+        track("session.expired", user_id=session.client_id)
+    db.session.commit()
+    for session in stale:
+        if session.starts_at > now:
+            notify("declined", session, session.client)
+    return len(stale)
 
 
 def visible_to_tutor(session: TutoringSession) -> bool:
@@ -227,6 +293,7 @@ def confirm(session: TutoringSession, user: User) -> None:
     _require(user.id == session.tutor_id, "Only the tutor can confirm.")
     _require(session.status == "requested", "This session isn't waiting to be confirmed.")
     _require(session.starts_at > utcnow(), "This time has passed.")
+    _lock_tutor(session.tutor_id)
     overlap = any(
         s < session.ends_at and session.starts_at < e
         for s, e in _confirmed_times(session.tutor_id, session.id)
@@ -357,6 +424,7 @@ def answer_proposal(proposal: RescheduleProposal, user: User, accept: bool) -> N
     _require(user.id != proposal.proposed_by, "The other person answers a new time.")
     _require(proposal.status == "open", "This new time was already answered.")
     if accept:
+        _lock_tutor(session.tutor_id)
         _require(
             is_open(
                 session.tutor,
