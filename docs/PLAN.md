@@ -435,7 +435,7 @@ Ask before each sign-up. Present prices first (D7).
 
 - [ ] Render staging: web service (gunicorn), PostgreSQL, key-value store, cron job running `flask run-jobs`.
 - [ ] Build script: install dependencies, download the pinned Tailwind binary, build CSS, run `flask db upgrade`.
-- [ ] `/healthz` endpoint.
+- [x] `/healthz` endpoint. *(Built early in audit stage 1, with a database check.)*
 - [ ] Staging secrets set in the dashboard. Staging is password-protected or unlisted, and shows a "Test site" banner.
 - [ ] Auto-deploy `main` to staging.
 
