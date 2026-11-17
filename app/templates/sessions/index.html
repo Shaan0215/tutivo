@@ -1,46 +1,43 @@
 {% extends "layouts/app.html" %}
-{% from "components/ui.html" import card, empty_state, link_button %}
-{% from "components/session_status.html" import session_status %}
-{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import avatar, empty_state, link_button %}
+{% from "components/agenda.html" import agenda, open_agenda with context %}
 {% block title %}Sessions · {{ app_name }}{% endblock %}
 {% block page_title %}Sessions{% endblock %}
 {% block content %}
-  <div class="flex max-w-[680px] flex-col gap-6">
+  <div class="flex max-w-[680px] flex-col gap-8">
     {% include "sessions/_views.html" %}
-    <nav aria-label="Which sessions" class="segmented segmented-links self-start" data-count="2">
-      <span class="segmented-thumb seg-{{ 1 if view == 'past' else 0 }}" aria-hidden="true"></span>
-      <a href="{{ url_for('sessions.index') }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if view == 'upcoming' %} aria-current="page"{% endif %}>Upcoming</a>
-      <a href="{{ url_for('sessions.index', view='past') }}" class="relative z-10 flex h-10 min-w-24 items-center justify-center rounded-md px-3 text-footnote font-medium text-text no-underline md:h-8"{% if view == 'past' %} aria-current="page"{% endif %}>Past</a>
-    </nav>
-    {% if sessions %}
-      <div class="list-group" role="list">
-        {% for s in sessions %}
-          {% set other = s.other_party(current_user.id) %}
-          <a href="{{ url_for('sessions.detail', session_id=s.id) }}" class="list-row" role="listitem">
-            <span class="flex min-w-0 flex-col gap-1">
-              <span class="list-row-title truncate">{{ s.subject }} with {{ other.display_name }}{% if s.learner %} <span class="font-normal text-secondary">for {{ s.learner.first_name }}</span>{% endif %}</span>
-              <span class="list-row-subtitle tabular-nums">{{ s|when }}</span>
-              {{ session_status(s, now) }}
-            </span>
-            <span class="ml-auto text-tertiary">{{ icon("chevron-right", size=18) }}</span>
-          </a>
-        {% endfor %}
-      </div>
+    {% if has_sessions %}
+      {{ agenda(days, now) }}
       {% if show_more %}
         <p class="text-callout"><a href="{{ url_for('sessions.index', view=view if view == 'past' else None, show=show_more) }}">Show {{ "earlier" if view == "past" else "more" }} sessions</a></p>
       {% endif %}
-    {% else %}
-      {% call card() %}
-        {% if view == 'upcoming' %}
-          {% if current_user.role == 'tutor' %}
-            {{ empty_state("Upcoming sessions appear here once clients book your open times.", "Set your open times", url_for('tutor.open_times')) }}
-          {% else %}
-            {{ empty_state("Upcoming sessions appear here. Book one from your tutors.", "Go to your tutors", url_for('client.tutors')) }}
-          {% endif %}
-        {% else %}
-          <p class="text-callout text-secondary">Past and cancelled sessions appear here.</p>
+    {% elif view == 'past' %}
+      {{ empty_state("Past and cancelled sessions appear here.") }}
+    {% elif current_user.role == 'tutor' %}
+      {% if has_open_times %}
+        {{ empty_state("Nothing booked yet. Clients can book these open times.", "Share your invite link", url_for('home.index') ~ '#invite-title') }}
+        {% if open_days %}
+          <section aria-labelledby="open-title">
+            <h2 id="open-title" class="section-title">Your open times this week</h2>
+            {{ open_agenda(open_days, level=3) }}
+          </section>
         {% endif %}
-      {% endcall %}
+      {% else %}
+        {{ empty_state("Nothing booked yet. Set your open times so clients can book.", "Set your open times", url_for('tutor.open_times')) }}
+      {% endif %}
+    {% elif tutors %}
+      {{ empty_state("Nothing booked yet. Book a session with one of your tutors.") }}
+      <div class="list-group" role="list">
+        {% for c in tutors %}
+          <div class="list-row list-row-inset" role="listitem">
+            {{ avatar(c.tutor.first_name, c.tutor.last_name, photo_url(c.tutor)) }}
+            <span class="list-row-title min-w-0 truncate">{{ c.tutor.display_name }}</span>
+            <a href="{{ url_for('sessions.book', tutor_id=c.tutor_id) }}" class="btn {{ 'btn-primary' if loop.first else 'btn-secondary' }} ml-auto shrink-0" aria-label="Book a session with {{ c.tutor.first_name }}">Book</a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ empty_state("Nothing booked yet. Connect with a tutor to book a session.", "Find a tutor", url_for('client.find')) }}
     {% endif %}
   </div>
 {% endblock %}

@@ -37,13 +37,11 @@
     {% endif %}
 
     {% if not rows and not start_with %}
-      {% call card() %}
-        {% if current_user.role == 'tutor' %}
-          {{ empty_state("You can message clients once you're connected. Share your invite link to connect.", "Go to Clients", url_for('tutor.clients')) }}
-        {% else %}
-          {{ empty_state("You can message tutors once you're connected.", "Find a tutor", url_for('client.find')) }}
-        {% endif %}
-      {% endcall %}
+      {% if current_user.role == 'tutor' %}
+        {{ empty_state("You can message clients once you're connected. Share your invite link to connect.", "Go to Clients", url_for('tutor.clients')) }}
+      {% else %}
+        {{ empty_state("You can message tutors once you're connected.", "Find a tutor", url_for('client.find')) }}
+      {% endif %}
     {% endif %}
   </div>
 {% endblock %}

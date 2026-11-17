@@ -201,10 +201,10 @@ def test_past_sessions_page_through_earlier_ones(app, db, tutor, student):  # no
     browser = app.test_client()
     sign_in(browser, email="tutor@example.com")
     first = browser.get("/sessions?view=past").get_data(as_text=True)
-    assert first.count('class="list-row"') == PAGE
+    assert first.count('class="agenda-row"') == PAGE
     assert f"show={PAGE * 2}" in first and "Show earlier sessions" in first
     second = browser.get(f"/sessions?view=past&show={PAGE * 2}").get_data(as_text=True)
-    assert second.count('class="list-row"') == PAGE + 5
+    assert second.count('class="agenda-row"') == PAGE + 5
     assert "Show earlier" not in second
 
 

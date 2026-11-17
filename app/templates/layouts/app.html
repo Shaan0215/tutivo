@@ -43,6 +43,7 @@
     </header>
 
     <main id="content" class="mx-auto w-full max-w-[1120px] px-4 pb-32 pt-8 md:px-8 md:pb-12 md:pt-12">
+      {% block above_title %}{% endblock %}
       <h1 class="mb-8 text-title-1">{% block page_title %}{% endblock %}</h1>
       {% include "components/messages.html" %}
       {% block content %}{% endblock %}

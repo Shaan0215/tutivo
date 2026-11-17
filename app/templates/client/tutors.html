@@ -18,9 +18,7 @@
         {% endfor %}
       </div>
     {% elif not pending %}
-      {% call card() %}
-        {{ empty_state("Tutors you connect with appear here. Use a tutor's invite link, or find one.", "Find a tutor", url_for('client.find')) }}
-      {% endcall %}
+      {{ empty_state("Tutors you connect with appear here. Use a tutor's invite link, or find one.", "Find a tutor", url_for('client.find')) }}
     {% endif %}
 
     {% if pending %}
