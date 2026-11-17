@@ -9,6 +9,10 @@ from app.models.messaging import MAX_MESSAGE_LENGTH
 from app.services import connections, messaging
 from app.utils.timeutil import format_date, format_time, utc_to_local, utcnow
 
+# Messages shown per "Show earlier" step in a thread, and the most at once.
+PAGE = 100
+MAX_SHOWN = 2000
+
 
 def _other_person(user_id: int) -> User:
     other = db.session.get(User, user_id)
@@ -67,8 +71,13 @@ def thread(user_id):
     other = _other_person(user_id)
     conversation = messaging.find_conversation(current_user.id, other.id)
     history = []
+    show_more = None
     if conversation is not None:
-        history = messaging.recent_messages(conversation)
+        show = min(max(request.args.get("show", type=int) or PAGE, PAGE), MAX_SHOWN)
+        history = messaging.recent_messages(conversation, limit=show + 1)
+        if len(history) > show:
+            history = history[1:]
+            show_more = show + PAGE if show < MAX_SHOWN else None
         messaging.mark_read(conversation, current_user)
     return render_template(
         "messages/thread.html",
@@ -79,6 +88,7 @@ def thread(user_id):
         max_length=MAX_MESSAGE_LENGTH,
         label=_label,
         button_form=ButtonForm(formdata=None),
+        show_more=show_more,
     )
 
 

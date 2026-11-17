@@ -12,6 +12,9 @@
       </span>
     </div>
 
+    {% if show_more %}
+      <p class="mb-4 text-callout"><a href="{{ url_for('messages.thread', user_id=other.id, show=show_more) }}">Show earlier messages</a></p>
+    {% endif %}
     <ol id="thread" class="flex flex-col gap-2" aria-live="polite" aria-label="Messages with {{ other.first_name }}"
         data-poll-url="{{ url_for('messages.poll', user_id=other.id) }}" data-last-id="{{ last_id }}"
         data-report-base="{{ url_for('account.report', target_type='message', target_id=0)[:-1] }}">
